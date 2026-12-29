@@ -1,0 +1,42 @@
+{
+ "security": {
+  "exam": "CompTIA Security+ SY0-801", "questions": 90, "minutes": 90, "pass": 750,
+  "domains": [
+   {"id":"1","name":"General security concepts","weight":16},
+   {"id":"2","name":"Threats, vulnerabilities and attacks","weight":24},
+   {"id":"3","name":"Security architecture","weight":19},
+   {"id":"4","name":"Security operations","weight":27},
+   {"id":"5","name":"Program management and oversight","weight":14}
+  ],
+  "objectives": {
+   "1.1":"Security concepts and control types","1.2":"Change management","1.3":"Cryptography and PKI",
+   "2.1":"Threat and vulnerability characteristics, CVE, CVSS","2.2":"Threat actors and motivations","2.3":"Threat vectors","2.4":"Vulnerability types and attack surfaces","2.5":"Indicators of malicious activity","2.6":"AI threats and vulnerabilities",
+   "3.1":"Architecture models","3.2":"Securing the architecture","3.3":"Protecting data","3.4":"Resilience and recovery",
+   "4.1":"Mitigating controls and hardening","4.2":"Asset management","4.3":"Vulnerability management","4.4":"Monitoring and alerting","4.5":"Identity and access management","4.6":"Automation, orchestration and AI in operations","4.7":"Incident response","4.8":"Investigation data and evidence",
+   "5.1":"Governance, risk and compliance artifacts","5.2":"Risk management processes","5.3":"Third-party risk","5.4":"Security compliance","5.5":"Audits and assessments","5.6":"Security awareness"
+  }
+ },
+ "ccna": {
+  "exam": "Cisco CCNA 200-301 v2.0",
+  "domains": [
+   {"id":"C1","name":"Network infrastructure and connectivity","weight":25},
+   {"id":"C2","name":"Switching and network access","weight":25},
+   {"id":"C3","name":"IP routing","weight":20},
+   {"id":"C4","name":"Network services and security","weight":20},
+   {"id":"C5","name":"AI, network operations and management","weight":10}
+  ]
+ },
+ "skills": {
+  "fundamentals":"Network fundamentals","ethernet":"Ethernet and ARP","subnetting":"IP addressing and subnetting","transport":"TCP, UDP and ICMP","services":"DNS, DHCP and web services","switching":"VLANs and spanning tree","routing":"Routing","edge":"NAT, ACLs and WAN","wireless":"Wireless","netops":"Network operations","analysis":"Troubleshooting and packet analysis",
+  "concepts":"Security concepts","crypto":"Cryptography","threats":"Threats and actors","vulns":"Vulnerabilities","attacks":"Attacks and indicators","ai":"AI security","architecture":"Security architecture","resilience":"Data and resilience","hardening":"Hardening and assets","vulnmgmt":"Vulnerability management","iam":"Identity and access","monitoring":"Monitoring and SOC","incident":"Incident response","governance":"Governance and risk"
+ },
+ "phases": [
+  {"name":"Networking","from":1,"to":10},
+  {"name":"Security core","from":11,"to":12},
+  {"name":"Threats and attacks","from":13,"to":16},
+  {"name":"Architecture","from":17,"to":18},
+  {"name":"Operations and SOC","from":19,"to":22},
+  {"name":"Governance and exam","from":23,"to":24}
+ ],
+ "weeks": ["How networks work","Ethernet and ARP","IPv4 and subnetting","Transport and IPv6","Network services","Switching","Routing","Edge, wireless and WAN","Running a network","Troubleshooting and packets","Security fundamentals","Cryptography","Threat landscape","Vulnerabilities","Network and credential attacks","Malware, apps and AI","Secure architecture","Data and resilience","Hardening","Vulnerabilities and identity","Monitoring and SOC","Incident response","Governance and risk","Final review"]
+}

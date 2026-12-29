@@ -1,0 +1,48 @@
+# Packet & Shield
+
+A 24-week networking and cybersecurity course: 168 study days, 12 questions a day, interactive labs and adaptive revision. Networking comes first, then Security+ SY0-801, then SOC practice.
+
+## Run it
+
+The site is static and has no build step.
+
+```bash
+python3 -m http.server 8000 --directory site
+```
+
+Open http://localhost:8000. Progress is kept in the browser. To host it, serve the `site` folder from any static host.
+
+## Status
+
+| Phase | Weeks | Content | Labs |
+|---|---|---|---|
+| 1, done | 1 to 5 | Models, Ethernet, subnetting, transport, services (35 days, 420 questions) | Packet journey, subnet workbench, switch and ARP, TCP, DNS, packet capture, tickets |
+| 2 | 6 to 10 | Switching, routing, edge, wireless, operations, troubleshooting | Route lookup, ACL and firewall rules |
+| 3 | 11 to 16 | Security concepts, cryptography, threats, vulnerabilities, attacks, AI | Cryptography bench |
+| 4 | 17 to 22 | Architecture, resilience, hardening, IAM, monitoring, incident response | SOC console |
+| 5 | 23 to 24 | Governance, risk and final review | Security+ mock exam opens |
+
+## Add lessons
+
+Lessons live in `content/src/week-NN.txt`. The compiler turns them into JSON for the site and stops if anything is wrong.
+
+```bash
+node tools/build.mjs --report
+```
+
+```bash
+python3 tools/check_subnets.py
+```
+
+The compiler checks for 12 questions a day, four different options, an explanation, a diagram, a hands-on task, duplicate questions, balanced answer positions, and that the right answer is not usually the longest. `--full` also demands all 168 days, 2,016 questions, at least 12 questions for each of the 27 Security+ objectives, and every topic in `content/topics-sy0-801.txt` taught in a lesson with that objective's tag. That list is condensed from the official objectives, version 2.0. The day-by-day outline is in `content/plan.md`.
+
+| Line | Meaning |
+|---|---|
+| `=== 8 \| Title \| skill \| C2,2.5 \| lab` | Starts a day. Tags are CCNA domains (`C1` to `C5`) or Security+ objectives |
+| `GOAL:` and `DO:` | Learning goal and hands-on task |
+| `## `, `- `, `> `, `$ ` | Heading, bullet, key point, terminal output |
+| `FLOW\|`, `BAR\|`, `SEQ\|`, `STACK\|`, `TABLE\|` | Diagrams |
+| `T\|term\|definition` | Glossary entry |
+| `Q[skill,tag]\|question\|right\|wrong\|wrong\|wrong\|why` | Question. The right answer comes first and is shuffled |
+
+Exam weights and objective names are in `content/blueprint.json`. The objective wording is paraphrased. Check the official CompTIA and Cisco documents before you book an exam.

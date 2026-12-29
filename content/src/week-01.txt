@@ -1,0 +1,223 @@
+=== 1 | How the Internet actually works | fundamentals | C1 | journey
+GOAL: Describe what happens between typing an address and seeing a page, and name who handles each step.
+The Internet is not one network. It is tens of thousands of independently run networks, called autonomous systems, that agree to pass traffic to one another. Your home, your provider, a university and a cloud company are each separate networks. What makes them one Internet is a shared set of rules: the Internet Protocol for addressing and forwarding, and a routing protocol called BGP for telling each other which addresses live where.
+## Data travels as packets
+When you request a page, nothing opens a private line to the server. Your computer cuts the request into small **packets**, writes a source and destination address on each one, and hands them to the nearest router. Every router reads the destination, picks the next hop, and forwards. Two packets from the same page can take different paths. This is **packet switching**, and it is why the network keeps working when one link fails.
+FLOW|One request, hop by hop|Laptop: 192.168.1.20|Home router: gateway and NAT|Provider: access network|Transit: BGP between networks|Web server: 203.0.113.10
+## What happens when you open a site
+- Your device already has an address, a gateway and a DNS server, usually handed out by DHCP.
+- It asks DNS to turn the name into an IP address.
+- It sees that the address is not local, so it sends packets to the default gateway.
+- Routers forward the packets across several networks until they reach the server.
+- TCP sets up a reliable conversation, TLS encrypts it, and HTTP carries the actual request.
+## Best effort, on purpose
+IP promises very little. It does not guarantee delivery, order or timing. Reliability is added at the edges by TCP, running on your laptop and the server. Keeping the middle simple is what let the Internet grow.
+> Every step above is a place where something can break, and a place an attacker can interfere. Learn the normal path first and the abnormal one becomes obvious.
+DO: Run `tracert example.com` on Windows or `traceroute example.com` on macOS and Linux. Count the hops, find your own gateway (the first line), and note where the delay jumps.
+T|Packet|A small unit of data with its own source and destination address, forwarded independently.
+T|Router|A device that forwards packets between different networks by destination IP address.
+T|Autonomous system|A network, or group of networks, run under one routing policy and identified by a number.
+Q|What best describes the Internet?|Many independent networks that agree to exchange traffic|A single global network owned by a group of governments|A set of web servers connected to one central switch|A private backbone leased to individual service providers|It is a network of networks. Each operator runs its own part and exchanges routes with others using BGP.
+Q|Two packets from the same web page reach your laptop by different routes. What does this show?|Packet switching is working as designed|The first route has certainly failed|A routing loop exists on the path|The server has two IP addresses|Routers make a forwarding decision for each packet, so paths can differ without anything being wrong.
+Q|Which device does a home laptop send a packet to first when the destination is on the Internet?|The default gateway|The DNS root server|The destination server|The provider's mail relay|Anything outside the local network goes to the default gateway, which forwards it onward.
+Q|A user can open a site by IP address but not by name. Which step is failing?|Name resolution|Packet forwarding|TLS encryption|Address assignment|Reaching the IP proves that forwarding works. Only the name-to-address step, DNS, is missing.
+Q|Which protocol do separate networks on the Internet use to tell each other which addresses they can reach?|BGP|DHCP|ARP|HTTP|Border Gateway Protocol exchanges reachability information between autonomous systems.
+Q|IP is described as a best-effort protocol. What does that mean?|It tries to deliver but guarantees nothing|It retransmits a packet until it arrives|It always picks the fastest path available|It reserves bandwidth before sending data|IP has no delivery, order or timing guarantee. Protocols such as TCP add reliability on top.
+Q|Where is reliability added when you download a file over TCP?|On the two end hosts|On every router in the path|At the DNS resolver|Inside the network switch|TCP runs on the sender and receiver. Routers in between only forward IP packets.
+Q|In a traceroute from home, what is the first hop normally?|Your own router|The destination server|The nearest DNS server|Your provider's core router|The first device to forward your packet is the default gateway, usually your home router.
+Q|Which service usually gives a laptop its IP address, gateway and DNS server when it joins a network?|DHCP|BGP|SMTP|TLS|DHCP leases an address and supplies the other settings the host needs to communicate.
+Q|What does a router read to decide where to send a packet next?|The destination IP address|The source port number|The website's host name|The sender's MAC address|Forwarding is based on the destination IP address, matched against the routing table.
+Q|An undersea cable fails, yet most traffic keeps flowing a minute later. Why?|Routing protocols find other paths|TCP repairs the broken cable link|DNS servers resend the lost pages|Browsers cache every site in advance|Networks withdraw the failed routes and traffic moves to alternative paths.
+Q|What is an autonomous system?|A network run under one routing policy|A server that works without a network|A router that configures its own addresses|A protocol that encrypts traffic between sites|Each autonomous system has a number and announces its own address ranges to its neighbours.
+
+=== 2 | Devices, links and topologies | fundamentals | C1
+GOAL: Tell apart the devices on a network by what they read, and recognise common network layouts.
+Network devices are easiest to understand by one question: **what does this box look at before it decides what to do?** A hub looks at nothing. A switch looks at MAC addresses. A router looks at IP addresses. A firewall looks at addresses, ports, connection state and sometimes the content itself.
+TABLE|Device;Reads;Main job|Switch;MAC address;Moves frames inside one network|Router;IP address;Moves packets between networks|Firewall;IP, port, state, application;Allows or blocks traffic by policy|Access point;Wi-Fi and MAC address;Joins wireless clients to the wired network|Wireless controller;Management traffic;Configures and coordinates many access points|Hub;Nothing;Repeats every signal out of every port
+Your home router is several of these in one case: a router, a small switch, an access point, a firewall and a DHCP server. In a business they are usually separate boxes, so each can be sized, placed and replaced alone.
+## Endpoints and servers
+**Endpoints** are where traffic starts and ends: laptops, phones, printers, cameras. **Servers** are endpoints that offer a service. The difference is the role, not the hardware. A laptop sharing a folder is a server while it does so.
+## Topologies
+- **Star**: every device connects to a central switch. One cable failure affects one device.
+- **Three-tier**: access switches connect users, distribution switches apply policy and route, and a fast core joins everything.
+- **Collapsed core**: distribution and core share the same switches. Common in one-building sites.
+- **Spine-leaf**: every leaf switch connects to every spine switch, so any two servers are the same distance apart. Common in data centres.
+- **WAN**: links between sites, bought from a provider.
+FLOW|Three-tier campus design|Access: users and phones|Distribution: routing and policy|Core: fast transport|Data centre: servers
+## LAN and WAN
+A LAN covers a site you control and is fast and cheap. A WAN connects sites over distance, normally over someone else's network, so it costs more and adds delay.
+> When you meet an unfamiliar device, ask which address it reads. That tells you which problems it can cause and which it can solve.
+DO: Draw your home or office network. Mark each device, what it connects to, and whether it is acting as a switch, router, access point or several at once.
+T|Switch|A device that forwards frames within a network using MAC addresses.
+T|Spine-leaf|A data centre design where every leaf switch connects to every spine switch.
+T|Collapsed core|A campus design that merges the distribution and core layers into one.
+Q|Which device forwards traffic by reading destination MAC addresses?|Switch|Router|Hub|Modem|Switches work with Ethernet frames and learn which MAC address sits behind each port.
+Q|A small company has two IP networks that must talk to each other. Which device is required?|A router or Layer 3 switch|A second access point|An unmanaged switch|A hub with more ports|Moving traffic between IP networks is routing, so a Layer 3 device is needed.
+Q|What does a hub do with a signal it receives?|Repeats it out of all other ports|Sends it only to the correct port|Drops it unless the address is known|Encrypts it before forwarding it|A hub has no intelligence. That is why every device on it shares bandwidth and can see all traffic.
+Q|In a star topology, one user's cable is cut. What is the effect?|Only that user loses the network|All users lose the network|The core switch reboots|Traffic reroutes through other users|Each device has its own cable to the centre, so a single cable fault stays local.
+Q|Which layer of a three-tier design do users plug into?|Access|Core|Distribution|Spine|The access layer provides ports for end devices.
+Q|Why do data centres favour spine-leaf designs?|Any two servers are the same number of hops apart|They remove the need for any routing|They need only one switch in total|They use far less cabling than a star|Every leaf reaches every other leaf through one spine, giving predictable delay and easy growth.
+Q|A one-building office wants the benefits of hierarchy without buying a separate core. Which design fits?|Collapsed core|Full mesh WAN|Spine-leaf fabric|Bus topology|A collapsed core merges core and distribution, which suits a small campus.
+Q|Which device manages many access points from one place?|Wireless controller|Patch panel|Media converter|Layer 2 switch|A controller pushes configuration and coordinates channels, power and roaming.
+Q|Which statement separates a WAN from a LAN?|A WAN connects sites over distance, often on a provider's network|A WAN is always faster than a LAN|A WAN uses only wireless links|A WAN cannot carry IP packets|LANs are local and owned by you. WANs join locations, usually over leased or shared services.
+Q|A laptop shares a folder with colleagues. In networking terms, what is it acting as?|A server|A gateway|A repeater|A controller|Client and server are roles. Any host offering a service is a server for that service.
+Q|Which functions does a typical home router combine?|Routing, switching, wireless and DHCP|Routing, mail hosting and backups|Core, distribution and spine layers|Only routing, with no switching|Consumer devices pack several roles into one case. Larger networks separate them.
+Q|Which device makes decisions using IP addresses, ports and connection state?|Firewall|Hub|Access point|Repeater|A stateful firewall evaluates addresses, ports and whether traffic belongs to an existing connection.
+
+=== 3 | The OSI and TCP/IP models | fundamentals | C1
+GOAL: Place any protocol or fault at the right layer and use the layers to troubleshoot in order.
+The OSI model splits communication into seven layers. No real network is built strictly this way, but every engineer uses the layer numbers as shorthand. "It's a Layer 2 problem" tells a colleague exactly where to look.
+STACK|OSI layers, from the user down to the wire|7 Application;HTTP, DNS, SMTP: what the program wants|6 Presentation;Encoding, compression, encryption format|5 Session;Starting, keeping and ending a dialogue|4 Transport;TCP and UDP: ports, reliability. Unit: segment|3 Network;IP: addressing and routing. Unit: packet|2 Data link;Ethernet and Wi-Fi: MAC addresses. Unit: frame|1 Physical;Cables, radio, light. Unit: bits
+The TCP/IP model is what the Internet actually runs. It has four layers: **application** (OSI 5 to 7), **transport** (4), **internet** (3) and **link** (1 and 2).
+## What each layer adds
+Each layer solves one problem and trusts the layer below. Ethernet moves a frame across one link. IP moves a packet across many links. TCP makes that delivery reliable and separates conversations by port. HTTP says what to fetch. Because the layers are independent, you can swap Wi-Fi for cable without changing the browser.
+## Troubleshooting with layers
+Work from the bottom up when nothing works at all:
+- **Layer 1**: Is the link light on? Is the cable seated?
+- **Layer 2**: Is the port in the right VLAN? Is the MAC address learned?
+- **Layer 3**: Is there a valid IP address, mask and gateway? Can you ping the gateway?
+- **Layer 4**: Is the port open? Does a firewall block it?
+- **Layer 7**: Does the name resolve? Does the service return an error?
+If one application fails and everything else works, start at the top instead. The lower layers have already proved themselves.
+> A successful ping proves Layers 1 to 3 in both directions. It says nothing about ports or applications.
+DO: Take the last network fault you remember. Write which layer it was on and the one test that would have proved it fastest.
+T|OSI model|A seven-layer reference model used to describe where a network function or fault sits.
+T|Segment|The unit of data at the transport layer when TCP is used.
+T|Frame|The unit of data at Layer 2, with source and destination MAC addresses.
+Q|At which OSI layer do IP addresses operate?|Layer 3|Layer 2|Layer 4|Layer 7|The network layer handles logical addressing and routing.
+Q|A ping to a server works but its website will not load. Which layers are already proven?|Layers 1 to 3|Layers 4 to 7|Only Layer 1|All seven layers|Ping uses ICMP over IP, so the physical, data link and network layers work. Ports and applications are untested.
+Q|Which unit of data belongs to Layer 2?|Frame|Packet|Segment|Message|Layer 2 uses frames, Layer 3 packets and Layer 4 segments.
+Q|Which TCP/IP layer covers OSI layers 5, 6 and 7?|Application|Transport|Internet|Link|The TCP/IP model folds session, presentation and application functions into one layer.
+Q|A switch port has no link light. At which layer should you start?|Layer 1|Layer 3|Layer 4|Layer 7|No link means a physical problem: cable, port, transceiver or power.
+Q|Which layer uses port numbers to separate conversations?|Transport|Network|Data link|Physical|TCP and UDP ports let one host run many conversations at once.
+Q|Email works but one internal web application shows an error page. Which approach is quickest?|Start at the application layer|Replace the network cable|Check the switch's VLAN table|Renew the DHCP lease|Other traffic works and the server answered, so the lower layers are fine. Work top down.
+Q|Why can a laptop move from cable to Wi-Fi without changing its browser?|Each layer is independent of the others|Browsers contain their own Wi-Fi drivers|Wi-Fi and cable use identical signals|HTTP runs at the data link layer|Layering means a change at Layers 1 and 2 is invisible to the application.
+Q|A MAC address is missing from the switch's table. Which layer does this concern?|Layer 2|Layer 3|Layer 5|Layer 7|MAC addresses belong to the data link layer.
+Q|Which pair lists only Layer 4 protocols?|TCP and UDP|IP and ICMP|HTTP and DNS|Ethernet and Wi-Fi|TCP and UDP are the main transport protocols.
+Q|Which OSI layer turns bits into electrical, light or radio signals?|Physical|Data link|Network|Session|Layer 1 defines signals, connectors and media.
+Q|A firewall rule blocks TCP port 443 to a server. Ping still works. At which layer is the block?|Layer 4|Layer 1|Layer 2|Layer 6|The rule matches a transport port, so connectivity at Layer 3 remains.
+
+=== 4 | Encapsulation: how a packet is built | fundamentals | C1 | journey
+GOAL: Explain which headers are added, which are rewritten at each hop, and which stay the same end to end.
+When your browser sends a request, each layer wraps the data from the layer above in its own header. This is **encapsulation**. The receiver unwraps them in reverse order.
+BAR|A web request inside an Ethernet frame|Ethernet header=14 bytes|IPv4 header=20 bytes|TCP header=20 bytes|Application data=up to 1460 bytes|FCS=4 bytes
+Read that from the outside in. A switch only needs the Ethernet header. A router removes the Ethernet header to reach the IP header. The server removes all of them to reach the data.
+## The rule that explains routing
+At every router, the frame is thrown away and a new one is built. The packet inside survives.
+TABLE|Field;Changes at each router?;Why|Source and destination MAC;Yes;They only identify the two ends of one link|Source and destination IP;No;They identify the original sender and final receiver|TTL;Yes, minus one;Stops packets circling forever|Ports;No;They belong to the end hosts
+The important exception is NAT, which rewrites the source IP and often the source port at your network's edge. You will study it in week 8.
+## MTU and MSS
+Ethernet normally carries up to 1500 bytes of payload. That is the **MTU**. Take away 20 bytes of IP header and 20 bytes of TCP header and 1460 bytes remain for data: the **MSS**. Adding a VPN tunnel adds more headers, so less room remains. That is why VPNs often need a smaller MTU, and why a VPN that connects but stalls on large transfers usually has an MTU problem.
+## Integrity on each link
+The frame ends with an **FCS**, a checksum over the frame. If a bit flips on the wire, the receiving switch or host drops the frame silently. It is not asked for again at this layer. TCP notices the gap and resends.
+> MAC addresses change at every hop. IP addresses stay the same from end to end. Most routing questions are testing that one sentence.
+DO: Open the Packet journey lab. Step a packet from the laptop to the server and write down the source MAC on each of the links. Check that the IP addresses never change.
+T|Encapsulation|Wrapping data from one layer inside the header of the layer below.
+T|MTU|The largest packet a link can carry without splitting it. 1500 bytes on standard Ethernet.
+T|MSS|The largest amount of application data in one TCP segment, usually 1460 bytes on Ethernet with IPv4.
+Q|A packet crosses three routers without NAT. What happens to its source IP address?|It stays the same|It changes at every router|It becomes the last router's address|It is removed at the first router|IP addresses identify the original endpoints. Only Layer 2 addresses are replaced per hop.
+Q|What does a router do with the Ethernet header of a frame it forwards?|Removes it and builds a new one|Passes it on without any change|Encrypts it for the next hop|Copies it into the IP header|Each link needs its own frame, so the router strips the old header and creates a new one.
+Q|In a captured frame, which header comes first on the wire?|Ethernet|TCP|IPv4|HTTP|The outermost header is the Layer 2 header, followed by IP, then TCP, then data.
+Q|Why is the TCP MSS usually 1460 bytes on Ethernet?|1500 minus the IP and TCP headers|1500 minus the Ethernet header and FCS|It is the largest value TCP allows|It is half of the default window size|The 1500-byte MTU holds a 20-byte IP header and a 20-byte TCP header, leaving 1460.
+Q[transport]|Users connect to a VPN and small pages load, but large downloads stall. What is the likely cause?|The tunnel's extra headers exceed the path MTU|The DNS server is slow to answer|The users have duplicate MAC addresses|The switch has run out of ports|Tunnels add overhead. Full-size packets no longer fit and are dropped when they cannot be split.
+Q|What does the FCS at the end of an Ethernet frame do?|Detects corruption on the link|Encrypts the frame's payload|Identifies the sending application|Requests a resend from the sender|The Frame Check Sequence lets the receiver spot damage and drop the frame. It does not request a resend.
+Q|A frame arrives with a bad FCS. What happens?|The receiver drops it silently|The receiver asks the switch to resend|The receiver repairs the damaged bits|The receiver delivers it with a warning|Ethernet does not recover lost frames. A higher layer such as TCP handles it.
+Q|Which field does every router reduce by one?|TTL|Window size|FCS|Source port|Time to live falls by one per hop. At zero the packet is discarded.
+Q|A laptop sends a packet to a remote server. Whose MAC address is the destination on the first link?|The default gateway's|The remote server's|The DNS server's|The laptop's own|The frame only has to reach the next hop, which is the gateway.
+Q|What is removing headers at the receiver called?|De-encapsulation|Fragmentation|Multiplexing|Segmentation|The receiver strips each header in reverse order to recover the data.
+Q|Which device needs to read only the Ethernet header to do its basic job?|A Layer 2 switch|A router|A web server|A stateful firewall|Switches forward frames by MAC address and need nothing deeper.
+Q|What is the standard Ethernet MTU?|1500 bytes|1460 bytes|1518 bytes|9000 bytes|1500 bytes is the payload limit. 1518 includes the header and FCS, and 9000 is a common jumbo size.
+
+=== 5 | Binary and hexadecimal for networking | fundamentals | C1 | subnet
+GOAL: Convert any octet between decimal, binary and hex quickly enough to use it in subnetting.
+You need binary for one reason: a subnet mask cuts an address at a **bit**, not at a dot. If you can see the bits, subnetting becomes simple. If you cannot, it stays a list of tricks.
+## One octet
+An octet is eight bits. Each position is worth twice the one to its right.
+TABLE|128;64;32;16;8;4;2;1|1;1;0;0;0;0;0;0|1;0;1;0;1;0;0;0|0;0;0;0;1;0;1;0
+The rows above are 192 (128 + 64), 168 (128 + 32 + 8) and 10 (8 + 2). To convert decimal to binary, go left to right and ask whether the value still fits. For 172: 128 fits, leaving 44. 64 does not. 32 fits, leaving 12. 16 does not. 8 fits, leaving 4. 4 fits, leaving 0. The result is `10101100`.
+## Mask values worth memorising
+Subnet masks are always ones followed by zeros, so only nine values can appear in an octet: 0, 128, 192, 224, 240, 248, 252, 254 and 255. If someone types 255.255.253.0, it is not a valid mask, because 253 is `11111101`.
+## Powers of two
+With n bits you can count 2^n values. 8 bits give 256, 10 give 1024, 16 give 65,536. Eight host bits therefore give 256 addresses, of which 254 can be used by hosts.
+## Hexadecimal
+Hex packs four bits into one character: 0 to 9, then A to F for 10 to 15. Two hex characters make one byte. MAC addresses and IPv6 use hex because long binary strings are unreadable.
+FLOW|Binary to hex, four bits at a time|1100 = 12 = C|1010 = 10 = A|Together: 0xCA|Decimal: 202
+> Learn the eight place values by heart: 128, 64, 32, 16, 8, 4, 2, 1. Everything in week 3 is built on them.
+DO: Without a calculator, convert 10, 172, 224 and 255 to binary, and 0x1F, 0xC0 and 0xFF to decimal. Then check yourself in the Subnet workbench.
+T|Octet|Eight bits. One of the four numbers in an IPv4 address.
+T|Hexadecimal|Base 16, using 0 to 9 and A to F. One character represents four bits.
+T|Bit|A single binary digit, 0 or 1.
+Q|What is 192 in binary?|11000000|10100000|11100000|10010000|192 = 128 + 64, so the first two bits are set.
+Q|What is 10101100 in decimal?|172|168|180|164|128 + 32 + 8 + 4 = 172.
+Q|Which value can never appear in an octet of a valid subnet mask?|253|252|248|224|Masks are ones followed by zeros. 253 is 11111101, which has a zero in the middle.
+Q|How many values can 6 bits represent?|64|32|62|128|2 to the power of 6 is 64.
+Q|What is 0xFF in decimal?|255|256|240|15|F is 15, so 15 times 16 plus 15 is 255.
+Q|What is the binary value 11110000 in hexadecimal?|F0|0F|E0|FF|1111 is F and 0000 is 0.
+Q|Which decimal value is 00001010?|10|12|18|5|8 + 2 = 10.
+Q|How many bits does one hexadecimal character represent?|4|8|2|16|Sixteen possible values need exactly four bits.
+Q|What is 224 in binary?|11100000|11000000|11110000|11010000|128 + 64 + 32 = 224, so three leading ones.
+Q|How many bits are in an IPv4 address?|32|48|64|128|Four octets of eight bits. MAC addresses have 48 bits and IPv6 addresses 128.
+Q|What is 0x1F in decimal?|31|21|16|25|1 times 16 plus 15 equals 31.
+Q|Which mask octet has exactly five leading ones?|248|240|252|224|128 + 64 + 32 + 16 + 8 = 248.
+
+=== 6 | Copper, fibre and interfaces | fundamentals | C1
+GOAL: Choose the right cable for a link and recognise a physical fault from its symptoms.
+A surprising share of outages are physical: a bad cable, a dirty connector, a wrong transceiver. Knowing the limits of each medium lets you rule them in or out in seconds.
+TABLE|Medium;Typical limit;Use|Cat 5e;1 Gbps to 100 m;Older office cabling|Cat 6;1 Gbps to 100 m, 10 Gbps to about 55 m;Offices|Cat 6A;10 Gbps to 100 m;New buildings, access points|Multimode fibre;Hundreds of metres;Inside a building or data centre|Single-mode fibre;Kilometres;Between buildings and cities
+## Copper
+Twisted pair cable cancels interference by twisting each pair. **UTP** has no shield. **STP** adds one for noisy places such as factories. The 100 metre limit covers the whole channel, including patch leads. Too long, and you see errors or a link that drops to a lower speed.
+Straight-through cables join unlike devices, crossover cables like devices. Modern ports use **auto-MDIX** and work out the pairs themselves, so this now matters mainly in exams.
+## Fibre
+Fibre carries light, so it ignores electrical interference and is hard to tap without notice. **Multimode** has a wider core and cheaper optics for short runs. **Single-mode** has a very narrow core for long ones. Both ends need matching transceivers: same speed, same wavelength, same fibre type. The most common faults are dirty connectors and swapped transmit and receive strands.
+## Power over Ethernet
+PoE sends power down the data cable to phones, cameras and access points. The 802.3af standard supplies 15.4 W at the switch, 802.3at (PoE+) 30 W, and 802.3bt up to 60 or 90 W. A switch has a total power budget. When it runs out, the last device plugged in stays dark even though its port is fine.
+FLOW|Checking a dead link|Link light off?|Swap the patch cable|Try another port|Check transceiver or PoE budget|Test the run
+> Swap one thing at a time. If you change the cable and the port together and it works, you have not learned which one was faulty.
+DO: Find a cable near you and read the printing on its jacket. Note its category and whether it is UTP or shielded, then work out the fastest speed it supports at 100 metres.
+T|PoE|Power delivered to a device over the same Ethernet cable that carries its data.
+T|Single-mode fibre|Fibre with a narrow core that carries one light path over long distances.
+T|Transceiver|A pluggable module, such as an SFP, that converts signals for a given cable type.
+Q|Which cable supports 10 Gbps over a full 100 metres?|Cat 6A|Cat 5e|Cat 6|Cat 5|Cat 6 manages 10 Gbps only to about 55 metres. Cat 6A reaches 100.
+Q|Two buildings are 4 km apart. Which medium should join them?|Single-mode fibre|Multimode fibre|Cat 6A copper|Shielded twisted pair|Copper stops at 100 metres and multimode at hundreds of metres. Single-mode runs for kilometres.
+Q|What is the maximum channel length for twisted pair Ethernet?|100 metres|55 metres|185 metres|500 metres|The limit includes the fixed cable and patch leads.
+Q[switching,C2]|A new camera gets no power from a PoE switch, but a laptop works on that port. What should you check?|The switch's PoE power budget|The camera's DNS settings|The laptop's MAC address|The spanning tree root bridge|Data works, so the port is fine. The switch may have no power left to allocate.
+Q|Why does fibre suit a factory floor with heavy machinery?|It is immune to electromagnetic interference|It carries power to the machines|It is cheaper than any copper cable|It never needs a transceiver|Light in glass is not affected by electrical noise.
+Q|A new fibre link stays down. Both transceivers match and the fibre is good. What is a likely cause?|Transmit and receive strands are swapped|The subnet mask is wrong|The switch has no default route|The cable needs auto-MDIX|Each transmitter must feed the other end's receiver. Reversing one end fixes it.
+Q|What does auto-MDIX remove the need for?|Crossover cables|Fibre transceivers|Subnet masks|Patch panels|The port detects the pair arrangement and adapts.
+Q|What is the main reason pairs are twisted inside a cable?|To cancel interference|To carry more power|To make the cable stronger|To mark the wire order|Twisting makes noise affect both wires equally, so the receiver can cancel it.
+Q|How much power does 802.3at (PoE+) supply at the switch port?|30 W|15.4 W|7 W|90 W|802.3af gives 15.4 W, 802.3at 30 W and 802.3bt up to 90 W.
+Q|A 130 metre Cat 6 run links but shows many errors. What is the best explanation?|The run exceeds the distance limit|The switch has too many VLANs|The host has a duplicate IP address|The cable category is too new|Signal loss beyond 100 metres causes errors, speed drops or no link.
+Q|Which core size description matches multimode fibre?|Wider core, shorter distance|Narrower core, longer distance|No core, carries radio waves|Copper core with a glass shield|The wide core lets many light paths travel, which spreads the signal over distance.
+Q|You suspect a faulty cable or a faulty port. What is the best method?|Change one at a time and retest|Replace both together to save time|Reboot the switch and wait|Assign a static IP address|Changing one variable at a time shows which part caused the fault.
+
+=== 7 | Checkpoint: follow one packet | fundamentals | C1 | journey
+GOAL: Explain a full journey from laptop to server using every idea from this week.
+This checkpoint puts the week together. Read the case, answer it in your own words before reading on, then take the assessment.
+## The case
+Asha's laptop is 192.168.1.20 with gateway 192.168.1.1. Asha opens a page on 203.0.113.10. The home router has a private side and a provider side. The laptop is on a cable to a small switch, which connects to the router.
+SEQ|What each device does|Laptop,Switch,Router,Server|Laptop>Switch Frame to the router's MAC|Switch>Router Same frame, unchanged|Router>Server New frame, TTL minus one|Server>Router Reply to the public address|Router>Laptop New frame to the laptop's MAC
+## What should you be able to say?
+- **Why the frame goes to the router.** The server's address is not in 192.168.1.0/24, so the laptop uses its gateway. The destination IP is the server's. The destination MAC is the router's.
+- **What the switch does.** It reads the destination MAC and sends the frame out of one port. It does not touch the IP header.
+- **What the router does.** It checks the FCS, removes the frame, lowers the TTL, looks up the destination and builds a new frame for the next link.
+- **What stays constant.** The destination IP address and the application data. In this home network, NAT also rewrites the source address, because 192.168.1.20 is private.
+## When it fails
+Asha's page does not load. Match the symptom to the layer:
+TABLE|Symptom;Layer;First check|No link light;1;Cable and port|Link up, no address;3, via DHCP;Address, mask, gateway|Can ping the gateway, not the Internet;3;Router's provider link|Can ping 203.0.113.10, name fails;7;DNS settings|Page connects, then shows an error;7;The server
+> If you can explain this one journey without notes, you understand more than someone who has memorised a hundred port numbers.
+DO: Explain the case aloud or in writing, from key press to page, in under two minutes. Then run the Packet journey lab and correct anything you missed.
+T|Default gateway|The router a host uses for any destination outside its own network.
+T|Hop|One step from a device to the next Layer 3 device along the path.
+T|Best effort|Delivery without a guarantee of arrival, order or timing.
+Q|Asha's laptop sends to 203.0.113.10. Which pair of destination addresses is in the first frame?|Router's MAC, server's IP|Server's MAC, server's IP|Router's MAC, router's IP|Switch's MAC, server's IP|The frame goes to the next hop. The packet inside is addressed to the final destination.
+Q|What does the small switch change in the packet it forwards?|Nothing|The TTL value|The source MAC address|The destination IP address|A Layer 2 switch forwards the frame as it is.
+Q|Asha can ping the gateway but not any Internet address. Where is the fault most likely?|Beyond the gateway|In the laptop's cable|On the laptop's network card|In the browser settings|Reaching the gateway proves the local network. The problem is at the router or past it.
+Q[subnetting,C1]|How does the laptop decide that the server is not on the local network?|It compares the addresses using its subnet mask|It asks the DNS server for the location|It broadcasts to find the server first|It checks the server's MAC address|The mask shows which bits are the network. If they differ, the destination is remote.
+Q|A page loads by IP address but not by name after a settings change. What should be checked first?|The DNS server setting|The Ethernet cable type|The switch's MAC table|The TTL on the packets|The path works. Only name resolution fails.
+Q[edge,C4]|Which address in Asha's packet does the home router normally rewrite on the way out?|The source IP address|The destination IP address|The server's port number|The server's MAC address|Private addresses are not routed on the Internet, so NAT replaces the source with a public one.
+Q|A packet leaves with TTL 64 and passes through five routers. What TTL does the server see?|59|64|60|58|Each router subtracts one, so 64 minus 5 is 59.
+Q|A web page returns "500 Internal Server Error". Which conclusion is safe?|The network path to the server works|The laptop has no valid IP address|The gateway is dropping packets|The DNS name does not exist|An HTTP error means the server received the request and answered.
+Q|A user has a link light but no IP address. Which service should you suspect?|DHCP|HTTP|BGP|SMTP|The physical link is fine. The host has not been given an address.
+Q|Which order matches the headers as a server removes them?|Ethernet, IP, TCP|TCP, IP, Ethernet|IP, Ethernet, TCP|IP, TCP, Ethernet|The outermost header comes off first.
+Q|Which of these is unchanged from sender to receiver when there is no NAT?|Destination IP address|Destination MAC address|TTL value|Frame check sequence|The frame, its FCS and the TTL change at every router.
+Q|Only one application is slow, and all others are normal. Which layer deserves attention first?|Layer 7|Layer 1|Layer 2|Layer 3|Shared lower layers would affect everything. One slow application points to the service itself.

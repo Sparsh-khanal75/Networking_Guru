@@ -1,0 +1,697 @@
+{
+ "security": {
+  "exam": "CompTIA Security+ SY0-801",
+  "questions": 90,
+  "minutes": 90,
+  "pass": 750,
+  "domains": [
+   {
+    "id": "1",
+    "name": "General security concepts",
+    "weight": 16
+   },
+   {
+    "id": "2",
+    "name": "Threats, vulnerabilities and attacks",
+    "weight": 24
+   },
+   {
+    "id": "3",
+    "name": "Security architecture",
+    "weight": 19
+   },
+   {
+    "id": "4",
+    "name": "Security operations",
+    "weight": 27
+   },
+   {
+    "id": "5",
+    "name": "Program management and oversight",
+    "weight": 14
+   }
+  ],
+  "objectives": {
+   "1.1": "Security concepts and control types",
+   "1.2": "Change management",
+   "1.3": "Cryptography and PKI",
+   "2.1": "Threat and vulnerability characteristics, CVE, CVSS",
+   "2.2": "Threat actors and motivations",
+   "2.3": "Threat vectors",
+   "2.4": "Vulnerability types and attack surfaces",
+   "2.5": "Indicators of malicious activity",
+   "2.6": "AI threats and vulnerabilities",
+   "3.1": "Architecture models",
+   "3.2": "Securing the architecture",
+   "3.3": "Protecting data",
+   "3.4": "Resilience and recovery",
+   "4.1": "Mitigating controls and hardening",
+   "4.2": "Asset management",
+   "4.3": "Vulnerability management",
+   "4.4": "Monitoring and alerting",
+   "4.5": "Identity and access management",
+   "4.6": "Automation, orchestration and AI in operations",
+   "4.7": "Incident response",
+   "4.8": "Investigation data and evidence",
+   "5.1": "Governance, risk and compliance artifacts",
+   "5.2": "Risk management processes",
+   "5.3": "Third-party risk",
+   "5.4": "Security compliance",
+   "5.5": "Audits and assessments",
+   "5.6": "Security awareness"
+  }
+ },
+ "ccna": {
+  "exam": "Cisco CCNA 200-301 v2.0",
+  "domains": [
+   {
+    "id": "C1",
+    "name": "Network infrastructure and connectivity",
+    "weight": 25
+   },
+   {
+    "id": "C2",
+    "name": "Switching and network access",
+    "weight": 25
+   },
+   {
+    "id": "C3",
+    "name": "IP routing",
+    "weight": 20
+   },
+   {
+    "id": "C4",
+    "name": "Network services and security",
+    "weight": 20
+   },
+   {
+    "id": "C5",
+    "name": "AI, network operations and management",
+    "weight": 10
+   }
+  ]
+ },
+ "skills": {
+  "fundamentals": "Network fundamentals",
+  "ethernet": "Ethernet and ARP",
+  "subnetting": "IP addressing and subnetting",
+  "transport": "TCP, UDP and ICMP",
+  "services": "DNS, DHCP and web services",
+  "switching": "VLANs and spanning tree",
+  "routing": "Routing",
+  "edge": "NAT, ACLs and WAN",
+  "wireless": "Wireless",
+  "netops": "Network operations",
+  "analysis": "Troubleshooting and packet analysis",
+  "concepts": "Security concepts",
+  "crypto": "Cryptography",
+  "threats": "Threats and actors",
+  "vulns": "Vulnerabilities",
+  "attacks": "Attacks and indicators",
+  "ai": "AI security",
+  "architecture": "Security architecture",
+  "resilience": "Data and resilience",
+  "hardening": "Hardening and assets",
+  "vulnmgmt": "Vulnerability management",
+  "iam": "Identity and access",
+  "monitoring": "Monitoring and SOC",
+  "incident": "Incident response",
+  "governance": "Governance and risk"
+ },
+ "phases": [
+  {
+   "name": "Networking",
+   "from": 1,
+   "to": 10
+  },
+  {
+   "name": "Security core",
+   "from": 11,
+   "to": 12
+  },
+  {
+   "name": "Threats and attacks",
+   "from": 13,
+   "to": 16
+  },
+  {
+   "name": "Architecture",
+   "from": 17,
+   "to": 18
+  },
+  {
+   "name": "Operations and SOC",
+   "from": 19,
+   "to": 22
+  },
+  {
+   "name": "Governance and exam",
+   "from": 23,
+   "to": 24
+  }
+ ],
+ "weeks": [
+  "How networks work",
+  "Ethernet and ARP",
+  "IPv4 and subnetting",
+  "Transport and IPv6",
+  "Network services",
+  "Switching",
+  "Routing",
+  "Edge, wireless and WAN",
+  "Running a network",
+  "Troubleshooting and packets",
+  "Security fundamentals",
+  "Cryptography",
+  "Threat landscape",
+  "Vulnerabilities",
+  "Network and credential attacks",
+  "Malware, apps and AI",
+  "Secure architecture",
+  "Data and resilience",
+  "Hardening",
+  "Vulnerabilities and identity",
+  "Monitoring and SOC",
+  "Incident response",
+  "Governance and risk",
+  "Final review"
+ ],
+ "report": {
+  "days": 35,
+  "questions": 420,
+  "terms": 105,
+  "words": 10406,
+  "answerPositions": [
+   97,
+   119,
+   97,
+   107
+  ],
+  "longestIsCorrect": 0.336,
+  "security": [
+   {
+    "id": "1",
+    "weight": 16,
+    "questions": 8
+   },
+   {
+    "id": "2",
+    "weight": 24,
+    "questions": 14
+   },
+   {
+    "id": "3",
+    "weight": 19,
+    "questions": 0
+   },
+   {
+    "id": "4",
+    "weight": 27,
+    "questions": 15
+   },
+   {
+    "id": "5",
+    "weight": 14,
+    "questions": 0
+   }
+  ],
+  "ccna": [
+   {
+    "id": "C1",
+    "weight": 25,
+    "questions": 262
+   },
+   {
+    "id": "C2",
+    "weight": 25,
+    "questions": 76
+   },
+   {
+    "id": "C3",
+    "weight": 20,
+    "questions": 0
+   },
+   {
+    "id": "C4",
+    "weight": 20,
+    "questions": 45
+   },
+   {
+    "id": "C5",
+    "weight": 10,
+    "questions": 0
+   }
+  ],
+  "byObjective": {
+   "C1": 262,
+   "C2": 76,
+   "C4": 45,
+   "4.1": 10,
+   "4.4": 2,
+   "2.5": 12,
+   "4.7": 1,
+   "1.1": 2,
+   "1.3": 6,
+   "2.3": 1,
+   "4.5": 1,
+   "2.4": 1,
+   "4.8": 1
+  }
+ },
+ "days": [
+  {
+   "day": 1,
+   "week": 1,
+   "title": "How the Internet actually works",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": "journey",
+   "goal": "Describe what happens between typing an address and seeing a page, and name who handles each step.",
+   "words": 328
+  },
+  {
+   "day": 2,
+   "week": 1,
+   "title": "Devices, links and topologies",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Tell apart the devices on a network by what they read, and recognise common network layouts.",
+   "words": 341
+  },
+  {
+   "day": 3,
+   "week": 1,
+   "title": "The OSI and TCP/IP models",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Place any protocol or fault at the right layer and use the layers to troubleshoot in order.",
+   "words": 306
+  },
+  {
+   "day": 4,
+   "week": 1,
+   "title": "Encapsulation: how a packet is built",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": "journey",
+   "goal": "Explain which headers are added, which are rewritten at each hop, and which stay the same end to end.",
+   "words": 328
+  },
+  {
+   "day": 5,
+   "week": 1,
+   "title": "Binary and hexadecimal for networking",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Convert any octet between decimal, binary and hex quickly enough to use it in subnetting.",
+   "words": 297
+  },
+  {
+   "day": 6,
+   "week": 1,
+   "title": "Copper, fibre and interfaces",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Choose the right cable for a link and recognise a physical fault from its symptoms.",
+   "words": 332
+  },
+  {
+   "day": 7,
+   "week": 1,
+   "title": "Checkpoint: follow one packet",
+   "skill": "fundamentals",
+   "tags": [
+    "C1"
+   ],
+   "lab": "journey",
+   "goal": "Explain a full journey from laptop to server using every idea from this week.",
+   "words": 294
+  },
+  {
+   "day": 8,
+   "week": 2,
+   "title": "The Ethernet frame",
+   "skill": "ethernet",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Name each field of an Ethernet frame and say which device uses it.",
+   "words": 285
+  },
+  {
+   "day": 9,
+   "week": 2,
+   "title": "MAC addresses",
+   "skill": "ethernet",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Read a MAC address, identify its parts and explain why it is not proof of identity.",
+   "words": 305
+  },
+  {
+   "day": 10,
+   "week": 2,
+   "title": "How a switch learns",
+   "skill": "ethernet",
+   "tags": [
+    "C2"
+   ],
+   "lab": "switch",
+   "goal": "Predict exactly which ports a switch will send a frame out of.",
+   "words": 306
+  },
+  {
+   "day": 11,
+   "week": 2,
+   "title": "ARP: finding the MAC behind an IP",
+   "skill": "ethernet",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": "switch",
+   "goal": "Explain when a host uses ARP, what it asks for, and why ARP can be abused.",
+   "words": 303
+  },
+  {
+   "day": 12,
+   "week": 2,
+   "title": "Collision and broadcast domains, speed and duplex",
+   "skill": "ethernet",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Count collision and broadcast domains and recognise a duplex mismatch.",
+   "words": 279
+  },
+  {
+   "day": 13,
+   "week": 2,
+   "title": "Reading interface errors",
+   "skill": "analysis",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": "tickets",
+   "goal": "Read the output of show interfaces and turn each counter into a cause.",
+   "words": 303
+  },
+  {
+   "day": 14,
+   "week": 2,
+   "title": "Checkpoint: one floor, one switch",
+   "skill": "ethernet",
+   "tags": [
+    "C2",
+    "C1"
+   ],
+   "lab": "switch",
+   "goal": "Diagnose three Layer 2 faults from evidence alone.",
+   "words": 303
+  },
+  {
+   "day": 15,
+   "week": 3,
+   "title": "IPv4 addresses and the IP header",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Split an address into network and host parts and read the important fields of the IP header.",
+   "words": 310
+  },
+  {
+   "day": 16,
+   "week": 3,
+   "title": "Subnet masks and prefixes",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Convert between mask and prefix, and find network, broadcast and usable hosts for a /24 to /30.",
+   "words": 271
+  },
+  {
+   "day": 17,
+   "week": 3,
+   "title": "Subnetting with confidence",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Answer any /24 to /30 question in under 30 seconds.",
+   "words": 305
+  },
+  {
+   "day": 18,
+   "week": 3,
+   "title": "Subnetting across octets",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Work with prefixes from /8 to /23 without losing track of the octets.",
+   "words": 248
+  },
+  {
+   "day": 19,
+   "week": 3,
+   "title": "VLSM: subnets of different sizes",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Design an address plan where each network gets a subnet that fits it.",
+   "words": 258
+  },
+  {
+   "day": 20,
+   "week": 3,
+   "title": "Private, public and special addresses",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Recognise special ranges on sight and summarise several networks into one route.",
+   "words": 266
+  },
+  {
+   "day": 21,
+   "week": 3,
+   "title": "Checkpoint: address a new branch",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": "subnet",
+   "goal": "Produce and defend a complete address plan, then find the faults in someone else's.",
+   "words": 242
+  },
+  {
+   "day": 22,
+   "week": 4,
+   "title": "ICMP, ping, traceroute and MTU",
+   "skill": "transport",
+   "tags": [
+    "C1",
+    "C5"
+   ],
+   "lab": "tickets",
+   "goal": "Explain what ping and traceroute prove, and what they do not.",
+   "words": 341
+  },
+  {
+   "day": 23,
+   "week": 4,
+   "title": "Ports and sockets",
+   "skill": "transport",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": "tcp",
+   "goal": "Explain how one computer holds hundreds of conversations at once, and know the common ports.",
+   "words": 258
+  },
+  {
+   "day": 24,
+   "week": 4,
+   "title": "UDP: fast and simple",
+   "skill": "transport",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Explain why some applications choose UDP and what they give up.",
+   "words": 308
+  },
+  {
+   "day": 25,
+   "week": 4,
+   "title": "The TCP three-way handshake",
+   "skill": "transport",
+   "tags": [
+    "C1"
+   ],
+   "lab": "tcp",
+   "goal": "Write the flags, sequence numbers and acknowledgement numbers of a handshake from memory.",
+   "words": 305
+  },
+  {
+   "day": 26,
+   "week": 4,
+   "title": "TCP reliability, windows and closing",
+   "skill": "transport",
+   "tags": [
+    "C1"
+   ],
+   "lab": "tcp",
+   "goal": "Explain how TCP recovers from loss, controls speed and ends a connection.",
+   "words": 311
+  },
+  {
+   "day": 27,
+   "week": 4,
+   "title": "IPv6 addressing",
+   "skill": "subnetting",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Shorten, expand and classify IPv6 addresses.",
+   "words": 275
+  },
+  {
+   "day": 28,
+   "week": 4,
+   "title": "Checkpoint: read a conversation",
+   "skill": "analysis",
+   "tags": [
+    "C1"
+   ],
+   "lab": "capture",
+   "goal": "Tell the story of a connection from its packets.",
+   "words": 283
+  },
+  {
+   "day": 29,
+   "week": 5,
+   "title": "IPv6 in operation",
+   "skill": "services",
+   "tags": [
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Explain how an IPv6 host gets an address, finds its router and finds its neighbours.",
+   "words": 303
+  },
+  {
+   "day": 30,
+   "week": 5,
+   "title": "DHCP",
+   "skill": "services",
+   "tags": [
+    "C1",
+    "C4"
+   ],
+   "lab": "tickets",
+   "goal": "Trace the four DHCP messages and diagnose why a client has no address.",
+   "words": 321
+  },
+  {
+   "day": 31,
+   "week": 5,
+   "title": "How DNS finds an address",
+   "skill": "services",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": "dns",
+   "goal": "Follow a name from the browser to the authoritative server and explain where each answer is cached.",
+   "words": 303
+  },
+  {
+   "day": 32,
+   "week": 5,
+   "title": "DNS records and troubleshooting",
+   "skill": "services",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": "dns",
+   "goal": "Choose the right record type and separate a DNS fault from a network fault in under a minute.",
+   "words": 305
+  },
+  {
+   "day": 33,
+   "week": 5,
+   "title": "HTTP, HTTPS and TLS",
+   "skill": "services",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": "capture",
+   "goal": "Read an HTTP exchange, interpret status codes and explain what HTTPS adds.",
+   "words": 289
+  },
+  {
+   "day": 34,
+   "week": 5,
+   "title": "Mail, files, remote access and time",
+   "skill": "services",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Match everyday services to their protocols and spot the insecure choice.",
+   "words": 294
+  },
+  {
+   "day": 35,
+   "week": 5,
+   "title": "Checkpoint: is it the network?",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C4"
+   ],
+   "lab": "tickets",
+   "goal": "Take four service complaints and prove in each case which service is at fault.",
+   "words": 300
+  }
+ ]
+}
