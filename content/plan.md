@@ -1,6 +1,6 @@
 # Course plan, weeks 6 to 24
 
-Weeks 1 to 5 are written. Every seventh day is a checkpoint with cases. Topics follow the official SY0-801 objectives, version 2.0.
+Weeks 1 to 10 are written. Every seventh day is a checkpoint with cases. Topics follow the official SY0-801 objectives, version 2.0.
 
 | Week | Days | Topics | Objectives |
 |---|---|---|---|

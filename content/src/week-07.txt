@@ -1,0 +1,267 @@
+=== 43 | Reading a routing table | routing | C3 | route
+GOAL: Read every part of a route line and decide where a router will send a packet.
+A router does one thing with each packet: look up the destination, choose a route and send the packet to the next hop. Everything it knows is in the **routing table**.
+$ Router# show ip route
+$ C  10.0.10.0/24 is directly connected, Gi0/0
+$ L  10.0.10.1/32 is directly connected, Gi0/0
+$ O  10.0.50.0/24 [110/20] via 10.0.99.2, 00:14:02, Gi0/1
+$ S  172.16.0.0/16 [1/0] via 10.0.99.6
+$ S* 0.0.0.0/0 [1/0] via 203.0.113.1
+TABLE|Part;Meaning|O;How it was learned: OSPF|10.0.50.0/24;The network it leads to|110;Administrative distance: how trusted the source is|20;Metric: how good the path is|via 10.0.99.2;The next hop|Gi0/1;The interface to use
+The codes to know: **C** connected, **L** local, meaning the router's own address, **S** static, **O** OSPF, **B** BGP, **D** EIGRP. The asterisk marks a candidate default route.
+FLOW|What a router does with a packet|Lower the TTL and drop at zero|Find the longest matching prefix|Find the next hop's MAC address|Build a new frame and send
+## Two things people forget
+**No match means drop.** A router does not guess, and it does not broadcast unknown packets. If no route matches and there is no default, the packet is dropped and the sender receives an ICMP "destination unreachable".
+**Each router decides alone.** A route to the server does not help if the server's side has no route back. A ping that fails may have arrived perfectly and lost its way home.
+Connected routes appear by themselves when an interface has an address and is **up/up**. If the interface goes down, the route disappears.
+> Read a route line as a sentence: "To reach this network, send to that next hop, through this interface."
+DO: Run `route print` on Windows or `ip route` on Linux. Find your default route and explain each column of it aloud.
+T|Next hop|The address of the next router on the path to a destination.
+T|Connected route|A route added when an interface with an IP address is up.
+T|Default route|The route 0.0.0.0/0, used when nothing more specific matches.
+Q|In "O 10.0.50.0/24 [110/20]", what is 20?|The metric|The administrative distance|The hop limit|The VLAN|The first number is the distance, and the second is the metric.
+Q|What does the code L mark in a routing table?|The router's own interface address|A route learned over a LAN|A lost route|A load-balanced route|It is a /32 for the address configured on the interface.
+Q|A packet matches no route, and there is no default route. What does the router do?|Drops the packet|Floods it out of every port|Sends it to the first neighbour|Holds it until a route appears|It normally sends an ICMP unreachable message to the source.
+Q|A connected route has vanished from the table. What is the most likely reason?|The interface is down|The DNS cache expired|The default route is too long|The MAC table is full|Connected routes exist only while the interface is up.
+Q|Host A's packets reach host B, but replies never return. What is likely missing?|A route back to A's network|A route to B's network|A DNS record for B|A larger MTU at A|Routing must work in both directions.
+Q|Which entry is a default route?|0.0.0.0/0|255.255.255.255/32|10.0.0.0/8|127.0.0.0/8|A prefix length of zero matches every address.
+Q|Which address does a router use to build the new frame?|The next hop's MAC address|The final server's MAC address|The sender's MAC address|The DNS server's MAC address|The frame only needs to reach the next device on the link.
+Q|What does a router do to the TTL before forwarding?|Lowers it by one|Raises it by one|Resets it to 64|Leaves it unchanged|At zero the packet is dropped and "time exceeded" is sent.
+Q|Which letter marks a route entered by hand?|S|C|O|D|S stands for static.
+Q|What does "via 10.0.99.2" tell you?|The next router on the path|The final destination|The router's own address|The interface's mask|The packet is handed to that neighbour.
+Q[analysis,C3]|You ping a server and get "destination host unreachable" from a router's address. What does this tell you?|That router has no way to reach the server|The server refused the ping|Your PC has no address|The DNS name is wrong|The message names the device that could not deliver the packet.
+Q|Does a router send a packet with an unknown destination as a broadcast?|No, never|Yes, on all interfaces|Yes, but only once|Only if the TTL is high|Flooding is what a switch does with unknown MAC addresses.
+
+=== 44 | How a router chooses | routing | C3 | route
+GOAL: Apply longest prefix, administrative distance and metric in the right order.
+Several routes may fit one destination. The router uses three tests, always in the same order.
+FLOW|The order never changes|1. Longest prefix: the most specific route|2. Administrative distance: the most trusted source|3. Metric: the best path from that source
+## Longest prefix match
+Look for the route with the **most matching bits**. Take a packet for 10.1.2.77:
+TABLE|Route;Matches?;Prefix length|0.0.0.0/0;Yes;0|10.0.0.0/8;Yes;8|10.1.2.0/24;Yes;24|10.1.2.64/26;Yes, .64 to .127;26|10.1.2.128/26;No;26
+The /26 wins. It does not matter how it was learned or what metric it has. **A longer match beats everything.**
+## Administrative distance
+The next test applies only if two sources offer the **same prefix with the same length**. Lower is better.
+TABLE|Source;Distance|Connected;0|Static;1|External BGP;20|EIGRP;90|OSPF;110|RIP;120|Internal BGP;200
+The loser is not installed in the table at all. It waits, and appears if the winner disappears.
+## Metric
+The last test compares paths from the **same** source. OSPF uses cost, RIP counts hops. If two paths have the same metric, both are installed, and the traffic is shared. This is **equal-cost multipath (ECMP)**.
+## Why it matters for security
+Longest match can be abused. If someone announces a more specific route for your network, traffic follows it. This is how **route hijacking** works on the Internet.
+> First how specific, then how trusted, then how good. Never compare distances between routes of different lengths.
+DO: In the Route lookup lab, answer ten packets without a mistake. Say the reason for each before you click.
+T|Longest prefix match|The rule that the most specific matching route is used.
+T|Administrative distance|A number that ranks how far a router trusts each source of routes. Lower is better.
+T|ECMP|Sharing traffic over several routes with equal cost.
+Q|Which test does a router apply first when it forwards a packet?|Longest prefix match|Administrative distance|Metric|Age of the route|Distance and metric only decide between routes with the same prefix.
+Q|Routes exist for 10.0.0.0/8 by static and 10.1.0.0/16 by OSPF. Which is used for 10.1.5.5?|The OSPF /16|The static /8|Both in turn|Neither|The longer prefix wins, whatever the distance.
+Q|OSPF and a static route both offer 10.5.0.0/16. Which is installed?|The static route|The OSPF route|Both routes|The one learned first|Static has distance 1 and OSPF 110.
+Q|What is the default administrative distance of OSPF?|110|90|120|20|EIGRP uses 90, RIP 120 and external BGP 20.
+Q|Two OSPF paths to one network have cost 20 and 30. Which is used?|The path with cost 20|The path with cost 30|Both, two to one|The one with the shorter prefix|Lower cost is better within the same protocol.
+Q|What happens when two OSPF paths have the same cost?|Both are used|The older one is used|Neither is used|The router asks an administrator|This is equal-cost multipath.
+Q|A packet for 192.168.4.200 meets routes 192.168.4.0/24, 192.168.4.128/25 and 192.168.4.192/28. Which is used?|192.168.4.192/28|192.168.4.128/25|192.168.4.0/24|The default route|The /28 covers .192 to .207, so .200 matches, and it is the longest.
+Q|A packet for 192.168.4.210 meets the same three routes. Which is used?|192.168.4.128/25|192.168.4.192/28|192.168.4.0/24|None of them|The /28 ends at .207. The /25 covers .128 to .255.
+Q|Which source has administrative distance 0?|A connected network|A static route|External BGP|OSPF|Nothing is more trusted than the router's own interface.
+Q|Where is a route that lost on administrative distance?|Not in the routing table|In the table, marked as spare|In the ARP cache|In the MAC table|It is installed only if the better source goes away.
+Q[attacks,2.5]|A network announces a more specific prefix for addresses it does not own. What happens?|Traffic is drawn to that network|Routers ignore the longer prefix|The real owner's routers restart|DNS records change|Longest match prefers the false route. This is route hijacking.
+Q|Which metric does OSPF use?|Cost, based on bandwidth|Number of hops|Delay and load|Administrative distance|RIP is the protocol that counts hops.
+
+=== 45 | Static and default routes | routing | C3 | route
+GOAL: Write static, default and floating static routes, and know when each is the right choice.
+A **static route** is a route you type yourself. It suits small networks, links to a single exit, and paths that must not change.
+$ ip route 10.0.50.0 255.255.255.0 10.0.99.2
+$ ip route 0.0.0.0 0.0.0.0 203.0.113.1
+$ ipv6 route 2001:db8:50::/64 2001:db8:99::2
+$ ipv6 route ::/0 2001:db8:99::1
+Read the first line as: "To reach 10.0.50.0/24, send to 10.0.99.2."
+## Four useful kinds
+TABLE|Kind;Example;Use|Network route;to a /24;Reach one remote subnet|Host route;to a /32;Reach or steer one device|Default route;0.0.0.0/0;Everything else, normally the Internet|Floating static;distance 200;A backup that appears only when needed
+A **floating static route** has a higher distance than the main route:
+$ ip route 10.0.50.0 255.255.255.0 10.0.88.2 200
+While OSPF, with distance 110, offers the network, this line stays hidden. If OSPF loses it, the static route appears.
+## The two-way rule
+FLOW|A small branch|Branch router: default route to HQ|HQ router: static route to the branch /24|Both are needed
+The branch needs only a default route, since everything is "elsewhere". Headquarters must have a specific route **back**.
+## Traps
+- The next hop must be **reachable**. If its network is down, the route disappears.
+- A static route does not notice a fault **beyond** the next hop. It keeps sending traffic into the void.
+- Two routers with default routes that point at each other create a **routing loop**. Packets bounce until the TTL ends, and traceroute shows the same two addresses again and again.
+- To drop traffic for unused ranges on purpose, use a route to **Null0**.
+> Static routes are simple and predictable. They are also blind: they do not react to problems further away.
+DO: Draw two offices joined by one link, each with a /24 and one Internet exit at headquarters. Write every static route that is needed on both routers.
+T|Static route|A route entered by an administrator, which does not adapt to distant failures.
+T|Floating static route|A backup static route with a raised administrative distance.
+T|Routing loop|Routers that send a packet back and forth until its TTL runs out.
+Q|Which command creates an IPv4 default route?|ip route 0.0.0.0 0.0.0.0 203.0.113.1|ip route 255.255.255.255 0.0.0.0 203.0.113.1|ip default-network any|ip route 127.0.0.1 255.0.0.0 203.0.113.1|All zeros in the network and mask match everything.
+Q|A static route should act only as a backup for OSPF. What do you set?|A distance above 110|A distance of 1|A lower metric|A shorter prefix|With a higher distance than OSPF, it stays out of the table until OSPF fails.
+Q|Traceroute shows 10.0.0.1 and 10.0.0.2 in turn until it stops. What is wrong?|A routing loop|A DNS fault|A duplex mismatch|A blocked port|The two routers send the packet to each other.
+Q|A branch has one link, to headquarters. Which route is enough for the branch router?|A default route to headquarters|A static route for every network in the company|A route to Null0|A floating static route|Everything outside the branch lies in the same direction.
+Q|A branch can send to headquarters, but no replies arrive. What must headquarters add?|A route to the branch network|A second default route|A larger MTU|A DNS server|Replies need a path back.
+Q|The link two routers away fails. What does a static route to that destination do?|It stays and traffic is lost|It moves to another path|It warns the source|It changes its metric|A static route only reacts if its own next hop becomes unreachable.
+Q|What does a route to Null0 do?|Drops matching packets|Sends packets to the default gateway|Doubles packets|Encrypts packets|It is used to discard traffic and prevent loops for unused ranges.
+Q|Which prefix describes the IPv6 default route?|::/0|::1/128|fe80::/10|ff00::/8|A zero-length prefix matches every IPv6 address.
+Q|What does "ip route 10.0.50.9 255.255.255.255 10.0.99.2" create?|A host route|A default route|A network route for a /24|A broadcast route|The mask /32 matches one address only.
+Q|In which network are static routes a good choice?|A small site with one exit|A large mesh with many paths|A network that changes every day|An Internet provider's core|Few paths mean little to adapt to.
+Q|A static route is configured but does not appear in the routing table. What is a common reason?|Its next hop is not reachable|Its metric is zero|It was typed too recently|The router uses IPv6 as well|The router must have a way to reach the next hop.
+Q|What is the default administrative distance of a static route?|1|0|5|110|Only connected networks are trusted more.
+
+=== 46 | OSPF: how routers learn | routing | C3
+GOAL: Explain how OSPF routers become neighbours, share a map and calculate the best path.
+With five routers, static routes are a chore. With fifty, they are a mistake. **OSPF** lets routers tell each other about their networks and react to failures in seconds.
+OSPF is a **link-state** protocol. Every router describes its own links, everyone collects all descriptions, and each router then calculates the best paths itself. All have the same map.
+FLOW|From strangers to routes|Hello: find neighbours|Exchange LSAs: link descriptions|Build the LSDB: the shared map|Run SPF: the shortest paths|Install routes
+## Neighbours
+Routers send **Hello** packets to 224.0.0.5, every 10 seconds on Ethernet. If none is heard for 40 seconds, the neighbour is considered dead. Two routers become neighbours only if these match:
+- the subnet and mask of the link
+- the **area** number
+- the hello and dead timers
+- authentication, if used
+- the MTU, to complete the exchange
+And their **router IDs must differ**.
+SEQ|Neighbour states, simplified|R1,R2|R1>R2 Hello|R2>R1 Hello, I see you (2-Way)|R1>R2 Database description|R2>R1 Link-state updates|R1>R2 Full
+On a shared Ethernet segment, one **designated router (DR)** and one backup (BDR) are elected, so not everyone must exchange with everyone. Two ordinary routers there stay in **2-Way**, and that is normal.
+## Cost
+The cost of a link is the reference bandwidth divided by its own bandwidth. The default reference is 100 Mb/s, so 100 Mb/s, 1 Gb/s and 10 Gb/s all have cost 1. Raise the reference on **every** router to tell them apart:
+$ auto-cost reference-bandwidth 100000
+The router adds up the outgoing costs along the path. The lowest total wins.
+## Areas
+Large networks are divided into **areas** to keep the map small. Area 0 is the **backbone**, and all others connect to it. A small company needs only area 0.
+> OSPF neighbours must agree on the link: subnet, area, timers. Most OSPF problems are a disagreement about one of them.
+DO: Draw three routers in a triangle with costs 10, 10 and 30. Write the best path between each pair, then remove one link and do it again.
+T|OSPF|A link-state routing protocol in which every router calculates paths from a shared map.
+T|LSA|A link-state advertisement: a router's description of its links.
+T|Designated router|The OSPF router that collects and distributes updates on a shared segment.
+Q|What kind of routing protocol is OSPF?|Link-state|Distance-vector|Path-vector|Static|Each router builds a full map of the area. BGP is path-vector.
+Q|How often does OSPF send Hello packets on Ethernet by default?|Every 10 seconds|Every second|Every 40 seconds|Every 180 seconds|The dead interval is four times as long, 40 seconds.
+Q|Which must match for two OSPF routers to become neighbours?|The area number|The router ID|The host name|The software version|Router IDs must be different.
+Q|Two ordinary routers on a shared segment stay in 2-Way state. What does this mean?|Normal behaviour|A mask error|A timer mismatch|A broken cable|They exchange routes with the DR and BDR rather than with each other.
+Q|What is area 0?|The backbone area|An area with no routers|The area for guests|The area for static routes|All other areas connect to it.
+Q|A 1 Gb/s and a 10 Gb/s link have the same OSPF cost. How do you fix this?|Raise the reference bandwidth on all routers|Lower the hello timer|Change the area number|Add a static route|With the default of 100 Mb/s, faster links all get cost 1.
+Q|A path has links with costs 10, 5 and 1. What is its total cost?|16|10|5|50|OSPF adds the costs of all outgoing interfaces on the path.
+Q|What does every OSPF router in an area share?|The same link-state database|The same router ID|The same routing table|The same interface addresses|The map is the same, but each router calculates routes from its own position.
+Q|Neighbours are stuck in ExStart or Exchange. What is a common cause?|Different MTU values|Different host names|Different IOS versions|Different uptimes|They hear each other, but large database packets do not pass.
+Q|Which multicast address do all OSPF routers listen to?|224.0.0.5|224.0.0.1|239.1.1.1|255.255.255.255|224.0.0.6 is used by the DR and BDR.
+Q|Why does a shared segment elect a designated router?|To reduce the number of exchanges|To encrypt the updates|To forward all user traffic|To assign IP addresses|Without it, every pair of routers would have to synchronise.
+Q[attacks,2.5]|An unauthorised router joins OSPF and announces false routes. Which control prevents this?|OSPF authentication|A longer dead timer|A larger reference bandwidth|More areas|Neighbours then accept only packets with the correct key.
+
+=== 47 | OSPF in practice | routing | C3
+GOAL: Configure single-area OSPF, verify it in three commands and find why a neighbour is missing.
+A minimal configuration has two parts: start the process, and say which interfaces take part.
+$ router ospf 1
+$  router-id 1.1.1.1
+$  network 10.0.10.0 0.0.0.255 area 0
+$  network 10.0.99.0 0.0.0.3 area 0
+$  passive-interface gi0/0
+The `network` line uses a **wildcard mask**, the inverse of a subnet mask. 255.255.255.0 becomes 0.0.0.255, and 255.255.255.252 becomes 0.0.0.3. It selects **interfaces** whose address falls in the range. You can also write it on the interface: `ip ospf 1 area 0`.
+The process number, here 1, matters only on this router. It need not match the neighbour.
+## Router ID
+OSPF picks the ID in this order: the configured `router-id`, then the highest loopback address, then the highest address on an active interface. Set it by hand, so it never changes by surprise.
+## Passive interfaces
+On a LAN with only PCs, nobody should hear OSPF. **passive-interface** stops Hellos there but still announces the network. It is also a security measure: an attacker on that LAN cannot become a neighbour.
+## Internet for everyone
+The edge router has a default route and shares it with `default-information originate`. The other routers show it as `O*E2 0.0.0.0/0`.
+## Verify
+TABLE|Command;Question|`show ip ospf neighbor`;Do I have neighbours, and are they Full?|`show ip ospf interface brief`;Which interfaces take part, and in which area?|`show ip route ospf`;Which routes did I learn?
+## A neighbour is missing
+FLOW|Check in this order|Can you ping the neighbour?|Is OSPF on both interfaces?|Same area and mask?|Same timers?|Passive by mistake?
+$ R1# show ip ospf neighbor
+$ Neighbor ID   Pri  State      Dead Time  Address     Interface
+$ 2.2.2.2       1    FULL/DR    00:00:34   10.0.99.2   Gi0/1
+> No neighbour, no routes. Always look at the neighbour table before the routing table.
+DO: Write the OSPF configuration for a router with a LAN 192.168.20.0/24 and a link 10.9.9.4/30. Work out both wildcard masks and make the LAN passive.
+T|Wildcard mask|The inverse of a subnet mask: zeros must match, ones may differ.
+T|Passive interface|An interface whose network is announced but on which no OSPF Hellos are sent.
+T|Router ID|A 32-bit number, written like an IPv4 address, that names an OSPF router.
+Q|What is the wildcard mask for a /30?|0.0.0.3|0.0.0.252|255.255.255.252|0.0.0.7|255.255.255.255 minus 255.255.255.252 is 0.0.0.3.
+Q|What does "passive-interface gi0/0" do?|Stops Hellos but still announces the network|Shuts the interface down|Removes the network from OSPF|Accepts only static routes|It is right for LANs with no other OSPF routers.
+Q|R1 uses OSPF process 1, and R2 uses process 20. Can they be neighbours?|Yes, the number is only local|No, the numbers must match|Only in area 0|Only with a static route|The area must match, not the process number.
+Q|Which command should you run first when OSPF routes are missing?|show ip ospf neighbor|show vlan brief|show mac address-table|show clock|Without neighbours there can be no OSPF routes.
+Q|What does OSPF use as router ID if none is configured and a loopback exists?|The highest loopback address|The lowest interface address|The MAC address|The area number|Loopbacks are preferred because they never go down.
+Q|How does the edge router share its default route in OSPF?|default-information originate|network 0.0.0.0 area 0|passive-interface default|ip helper-address|The other routers then learn 0.0.0.0/0 by OSPF.
+Q|Two routers can ping each other but are not OSPF neighbours. One has a /30 and the other a /29 on the link. What is wrong?|The masks differ|The router IDs differ|The process numbers differ|The host names differ|Hello packets carry the mask, and it must match on Ethernet.
+Q|What does FULL/DR in the neighbour table say?|The neighbour is synchronised and is the DR|This router is the DR|The neighbour's table is full|The link is at full load|The state is Full, and the role shown belongs to the neighbour.
+Q|A "network 10.0.0.0 0.0.255.255 area 0" line is configured. Which interface takes part?|10.0.200.1|10.1.0.1|10.10.0.1|192.168.0.1|The first two octets must be 10.0.
+Q[hardening,4.1]|Why is a passive interface on a user LAN a security measure?|Attackers there cannot form a neighbour relationship|It encrypts the users' traffic|It hides the gateway's address|It blocks all multicast|No Hellos are sent, and received ones are ignored.
+Q|One router has a hello timer of 10 and its neighbour 30. What happens?|They do not become neighbours|They use the average|They use the lower one|They become neighbours with a warning|Hello and dead timers must be the same.
+Q|Which command shows all interfaces that take part in OSPF?|show ip ospf interface brief|show interfaces trunk|show ip arp|show running-config interface|It also lists area, cost and state.
+
+=== 48 | Gateway redundancy: HSRP and VRRP | routing | C3
+GOAL: Explain how two routers share one gateway address and predict which becomes active.
+Hosts have a single default gateway. If that router fails, the whole subnet is cut off, even when a second router stands beside it. **First hop redundancy protocols (FHRP)** solve this: two routers share a **virtual IP** and a **virtual MAC**. Hosts use the virtual address and never notice a change.
+FLOW|One gateway, two routers|PC: gateway 10.0.10.1|Virtual router: 10.0.10.1|R1 active: 10.0.10.2|R2 standby: 10.0.10.3
+TABLE|Protocol;Roles;Default priority;Notes|HSRP;Active, standby;100;Cisco. Preemption is off by default|VRRP;Master, backup;100;Open standard. Preemption is on by default|GLBP;AVG, AVF;100;Cisco. Shares the load between routers
+## Who is active?
+The highest **priority** wins. If equal, the highest interface IP address wins.
+$ interface vlan 10
+$  ip address 10.0.10.2 255.255.255.0
+$  standby version 2
+$  standby 10 ip 10.0.10.1
+$  standby 10 priority 110
+$  standby 10 preempt
+**Preempt** means "take the role back when I return". Without it in HSRP, a repaired router with a better priority stays on standby.
+## What happens at a failure
+HSRP sends Hellos every 3 seconds and waits 10. When the standby hears nothing, it becomes active, answers for the virtual MAC and sends a **gratuitous ARP**. The switches learn the new port, and the hosts keep their ARP entry.
+## Tracking
+R1 may be healthy while its Internet link is down. **Tracking** lowers R1's priority when that link fails, so R2 takes over.
+Match the roles with spanning tree. If R1 is active for VLAN 10 but R2 is the STP root, traffic takes an unnecessary detour.
+$ Vlan10 - Group 10 (version 2)
+$   State is Active
+$   Virtual IP address is 10.0.10.1
+$   Standby router is 10.0.10.3
+> Hosts must use the virtual address as gateway. If they use a real one, the redundancy does not protect them.
+DO: Two routers have priorities 110 and 100. Write what happens when the first fails and when it returns, once with and once without preempt.
+T|FHRP|A first hop redundancy protocol, which keeps a default gateway available when a router fails.
+T|Virtual IP|The shared gateway address that hosts use, held by whichever router is active.
+T|Preemption|Letting a router with a higher priority take its active role back.
+Q|Which address should hosts use as gateway with HSRP?|The virtual IP|The active router's own IP|The standby router's own IP|The switch's management IP|Only the virtual address moves to the other router in a failure.
+Q|HSRP routers have priorities 100 and 120. Which becomes active?|The one with 120|The one with 100|Both|The one that starts last|The highest priority wins.
+Q|An HSRP router with the best priority returns after a repair but stays on standby. Why?|Preempt is not configured|Its virtual IP is wrong|Its MAC address has changed|It has no default route|HSRP does not take the role back unless told to.
+Q|Which gateway protocol is an open standard?|VRRP|HSRP|GLBP|CDP|HSRP and GLBP come from Cisco.
+Q|Why do hosts not need to change their ARP cache when the standby takes over?|The virtual MAC address stays the same|They use DNS for the gateway|They receive a new DHCP lease|The switch rewrites their packets|The new active router answers for the same virtual MAC.
+Q|The active router's Internet link fails, but its LAN port is fine. What makes the standby take over?|Interface tracking|A longer hello timer|A lower virtual IP|A second DHCP server|Tracking lowers the priority when the link goes down.
+Q|What are the default HSRP hello and hold times?|3 and 10 seconds|10 and 40 seconds|1 and 3 seconds|30 and 90 seconds|10 and 40 seconds are the OSPF values on Ethernet.
+Q|Priorities are equal in an HSRP group. What decides?|The highest interface IP address|The lowest MAC address|The oldest router|The longest prefix|The IP address breaks the tie.
+Q|Which protocol lets several routers forward for the same group at once?|GLBP|HSRP|VRRP|STP|It hands out different virtual MAC addresses to hosts.
+Q|What does the new active router send so that switches learn its location?|A gratuitous ARP|A DHCP offer|A BPDU|A DNS update|The frame shows the switches on which port the virtual MAC now lives.
+Q[resilience,3.4]|Which risk does a first hop redundancy protocol remove?|The gateway as a single point of failure|The loss of stored data|The theft of passwords|The failure of a web server|One of two routers can fail without cutting off the subnet.
+Q|What is the default priority in both HSRP and VRRP?|100|1|110|255|You raise it on the router that should be active.
+
+=== 49 | Checkpoint: follow the packet | routing | C3,C2 | route
+GOAL: Trace a packet through several routers, predict each decision and find the missing route.
+Routing faults look alarming and are usually one missing line. Follow the packet there, then follow it **back**.
+FLOW|Routing faults, in order|Host: address, mask and gateway|Gateway: route to the target|Each hop: next hop reachable|Target: route back|Then filters and NAT
+## Case 1
+Branch users at 10.2.0.0/24 can reach servers at headquarters, but not a new subnet 10.1.60.0/24. The branch router shows:
+$ O  10.1.10.0/24 [110/20] via 10.9.9.1
+$ O  10.1.50.0/24 [110/20] via 10.9.9.1
+There is no default route.
+**Answer.** 10.1.60.0/24 is missing, so the packet is dropped at the branch. At headquarters, the new network is not in OSPF.
+## Case 2
+Traffic to 10.1.10.0/24 leaves by the slow backup line, though OSPF is healthy.
+$ S  10.1.10.0/24 [1/0] via 10.8.8.1
+$ O  10.1.0.0/16 [110/20] via 10.9.9.1
+**Answer.** The static route wins twice: it has the longer prefix and the lower distance. It was meant as a backup but has no raised distance.
+## Case 3
+Traceroute to the Internet shows 10.9.9.1, 10.9.9.2, 10.9.9.1, 10.9.9.2.
+**Answer.** A loop. Each router has a default route that points to the other. One should point to the provider.
+## Case 4
+Two routers run HSRP. After a power cut, all users lose the Internet for an hour, although both routers are up. R2 is active, and its Internet link is down.
+**Answer.** R2 came up first and stayed active. Configure preempt on R1 and tracking on both.
+TABLE|Traceroute result;Meaning|Stops at your gateway;Gateway has no route|Two addresses repeat;Routing loop|Stars in the middle, then the target;Harmless, a router does not answer|Stars from one point on;Lost there, or the way back is missing
+> Every working connection needs two routes: one there and one back. Check both before you blame a firewall.
+DO: Run a traceroute to a site you use. Mark your gateway, your provider and the last hop, and explain any line with stars.
+T|Asymmetric routing|A situation in which traffic takes a different path in each direction.
+T|Traceroute|A tool that finds each router on a path by raising the TTL one step at a time.
+T|Route back|The path that replies need, chosen by the routers on the far side.
+Q|Which should you check after confirming the path to a server?|The path back from the server|The colour of the cable|The browser's version|The VLAN names|Replies follow the server side's own routes.
+Q|Static 10.1.10.0/24 and OSPF 10.1.0.0/16 both match 10.1.10.5. Which is used, and why?|The static, because its prefix is longer|The OSPF, because it is dynamic|The OSPF, because its metric is higher|Both, because both match|Prefix length is decided first. The distance is not even compared.
+Q|Traceroute ends at your own gateway with "destination network unreachable". What is missing?|A route on the gateway|An address on your PC|A record in the DNS|A VLAN on your port|The gateway received the packet but had nowhere to send it.
+Q|Traceroute shows stars at hop 4 but reaches the target at hop 8. What does it mean?|Hop 4 does not answer probes|Hop 4 is down|The target is down|There is a routing loop|If later hops answer, packets are clearly passing through hop 4.
+Q|A stateful firewall sees only the replies of a connection, not the requests. What will it probably do?|Drop the replies|Allow everything|Change the route|Restart|Asymmetric routing breaks firewalls that track connections.
+Q|A backup static route is used although OSPF works. How do you correct it?|Raise its administrative distance above 110|Shorten its next hop|Delete OSPF|Raise the OSPF cost|It then becomes a floating static route.
+Q|Users can reach all networks except one new subnet. Which question comes first?|Is the new subnet in the routing table?|Is the DNS server up?|Is the user's cable good?|Is the mail server overloaded?|A single missing destination points to a missing route.
+Q|A host has the right address but the wrong gateway. What still works?|Traffic inside its own subnet|Traffic to other subnets|Internet access|Nothing at all|Local traffic does not use the gateway.
+Q|After a power cut, the HSRP router with no Internet link is active. Which two features prevent this?|Preempt and tracking|PortFast and BPDU Guard|LACP and PAgP|NAT and DHCP|Tracking lowers its priority, and preempt lets the other take over.
+Q|Two routers point their default routes at each other. What stops the packets in the end?|The TTL reaches zero|The checksum fails|The switch blocks them|The DNS entry expires|Each hop lowers the TTL, and the packet is then dropped.
+Q|A router's OSPF neighbour disappears. What happens to routes learned through it?|They are removed|They stay for good|They become static|They become connected|Without the neighbour, the paths are recalculated.
+Q|Which statement about paths on the Internet is true?|The return path may differ from the forward path|Both directions must use the same routers|The sender fixes the whole path|All packets follow one fixed line|Each router decides by itself, so asymmetry is common.

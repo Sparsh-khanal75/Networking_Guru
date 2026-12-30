@@ -1,0 +1,268 @@
+=== 36 | VLANs: one switch, many networks | switching | C2 | switch
+GOAL: Explain what a VLAN separates, assign access ports and predict who receives a broadcast.
+A switch with no configuration is one broadcast domain. Every ARP request reaches every port. A **VLAN** divides the switch into separate broadcast domains, as if you had bought several switches.
+FLOW|One switch, two VLANs|VLAN 10 Finance: ports 1 to 8|VLAN 20 Sales: ports 9 to 16|Router or Layer 3 switch: the only way between them
+Hosts in different VLANs cannot exchange frames, even when they sit on neighbouring ports. Traffic between them must be routed. That is useful, because a router or firewall is a place where you can apply rules.
+## Why use them
+- **Security**: guests never share a segment with payroll.
+- **Performance**: broadcasts stay in a smaller group.
+- **Flexibility**: a department can be spread over several floors.
+In practice, **one VLAN equals one IP subnet**.
+## Access ports
+An **access port** belongs to one VLAN and connects a normal device. The device sends ordinary frames and knows nothing about VLANs.
+$ Switch(config)# vlan 10
+$ Switch(config-vlan)# name FINANCE
+$ Switch(config)# interface gi1/0/5
+$ Switch(config-if)# switchport mode access
+$ Switch(config-if)# switchport access vlan 10
+Check with `show vlan brief`. Phones are the exception: `switchport voice vlan 40` lets a phone use a tagged voice VLAN while the PC behind it stays in the data VLAN.
+## Good habits
+TABLE|Habit;Reason|Leave VLAN 1 unused;It is the default on every port and carries control traffic|Shut down spare ports;Nobody can plug in unnoticed|Put spare ports in an unused VLAN;A port enabled by mistake leads nowhere
+> A VLAN is a broadcast domain and normally one subnet. To leave it, you need a router.
+DO: Sketch a small office with Staff, Guests and Phones. Give each a VLAN number, a name and a /24, and write down which pairs should be allowed to talk.
+T|VLAN|A virtual LAN: a separate broadcast domain on shared switches.
+T|Access port|A switch port that belongs to one data VLAN and sends untagged frames.
+T|Voice VLAN|A tagged VLAN for an IP phone on a port that also serves a PC.
+Q|What does a VLAN divide?|A broadcast domain|A collision domain|An IP packet|A routing table|Broadcasts stay inside the VLAN. Each switch port is already its own collision domain.
+Q|Two PCs on ports 5 and 6 are in VLANs 10 and 20. How can they communicate?|Through a router or Layer 3 switch|Through the switch's MAC table|By using the same IP subnet|By changing the cable|Frames do not cross between VLANs, so routing is needed.
+Q|A switch has 24 ports with 8 ports in each of three VLANs. How many hosts can receive a broadcast sent from port 1?|7|23|8|24|Only the other seven ports in the same VLAN receive it.
+Q|Which command puts a port in VLAN 30?|switchport access vlan 30|vlan access port 30|switchport trunk native vlan 30|interface vlan 30|interface vlan 30 creates a virtual Layer 3 interface instead.
+Q|How many IP subnets does a VLAN normally hold?|One|Two|Four|As many as it has ports|One subnet per VLAN keeps addressing and routing clear.
+Q|Which command shows VLANs and the access ports in them?|show vlan brief|show ip route|show arp|show version|Trunk ports are not listed there. Use show interfaces trunk.
+Q|A PC works in VLAN 10. It is moved to a port in VLAN 20 but keeps its static address. What happens?|It cannot reach its gateway|It works as before|The switch changes its address|The port becomes a trunk|Its old gateway is in another broadcast domain.
+Q[hardening,4.1]|What should be done with unused switch ports?|Shut them down and place them in an unused VLAN|Leave them in VLAN 1|Make them trunks for later use|Give them the voice VLAN|An intruder who plugs in then reaches nothing.
+Q|What does a voice VLAN allow?|A phone and a PC to share one port in different VLANs|Two PCs to share one IP address|Calls to pass without a router|A phone to work without power|The phone tags its frames. The PC's frames stay untagged.
+Q|A new switch has never been configured. In which VLAN are its ports?|VLAN 1|VLAN 0|VLAN 100|None|VLAN 1 is the default for all ports.
+Q[concepts,1.1]|Why does separating guests into their own VLAN improve security?|Their traffic must pass a point where rules apply|Their traffic becomes encrypted|Their devices lose their MAC addresses|Their devices are scanned for malware|A VLAN separates. The filtering happens at the router or firewall between VLANs.
+Q|An interface is assigned to VLAN 50, which was deleted from the switch. What happens to the port?|It stops forwarding traffic|It returns to VLAN 1|It becomes a trunk|It floods to all VLANs|The port stays assigned to a missing VLAN and is inactive until the VLAN exists again.
+
+=== 37 | Trunks and 802.1Q tags | switching | C2
+GOAL: Carry several VLANs between switches and find a trunk that drops one of them.
+If two switches each have VLANs 10, 20 and 30, you do not want three cables between them. A **trunk** carries many VLANs on one link. The sender adds a **tag** so the receiver knows which VLAN each frame belongs to.
+BAR|An Ethernet frame with an 802.1Q tag|Destination MAC=6 bytes|Source MAC=6 bytes|802.1Q tag=4 bytes|EtherType=2 bytes|Data=46 to 1500 bytes
+The tag holds a 12-bit VLAN ID, which allows VLANs 1 to 4094, and a 3-bit priority for QoS. The tag is removed before the frame leaves an access port.
+$ interface gi1/0/48
+$  switchport mode trunk
+$  switchport trunk allowed vlan 10,20,30
+$  switchport trunk native vlan 999
+$  switchport nonegotiate
+## The native VLAN
+Frames in the **native VLAN** cross the trunk without a tag. Both ends must agree on it. If one side uses 1 and the other 999, untagged frames land in the wrong VLAN. Cisco switches log a CDP native VLAN mismatch.
+## When one VLAN does not cross
+TABLE|Check;Command|Is the link really a trunk?;`show interfaces trunk`|Is the VLAN allowed on both ends?;Allowed list in the same output|Does the VLAN exist on both switches?;`show vlan brief`|Do the native VLANs match?;`show interfaces trunk`
+A classic mistake: typing `switchport trunk allowed vlan 40` **replaces** the whole list. Use `switchport trunk allowed vlan add 40`.
+## VLAN hopping
+Two attacks try to cross VLANs. In **switch spoofing**, a PC negotiates a trunk using DTP and receives every VLAN. In **double tagging**, the attacker adds two tags. The first switch strips the outer one, which matches the native VLAN, and the next switch reads the inner one. Set user ports to access mode, turn off negotiation, and use a native VLAN that no host uses.
+> One VLAN fails across a trunk while others work: look at the allowed list before anything else.
+DO: Write the commands for a trunk that carries VLANs 10, 20 and 40 with native VLAN 999. Then write the single command that adds VLAN 50 later.
+T|Trunk|A link that carries frames of several VLANs, each marked with a tag.
+T|802.1Q|The standard for the 4-byte VLAN tag in an Ethernet frame.
+T|Native VLAN|The VLAN whose frames cross a trunk without a tag.
+Q|How large is an 802.1Q tag?|4 bytes|2 bytes|12 bytes|20 bytes|The 12-bit VLAN ID is one part of the 4-byte tag.
+Q|What does a switch do with the tag before a frame leaves an access port?|Removes it|Doubles it|Encrypts it|Replaces it with a MAC address|End devices normally expect untagged frames.
+Q|A trunk carries VLANs 10 and 20. An engineer types "switchport trunk allowed vlan 30". What is the result?|Only VLAN 30 is allowed|VLANs 10, 20 and 30 are allowed|Nothing changes|The trunk becomes an access port|Without the word "add", the list is replaced.
+Q|Users in VLAN 40 cannot reach the other switch, while VLANs 10 and 20 can. What should you check first?|The allowed VLAN list on the trunk|The cable between the switches|The DNS server|The speed of the trunk|The link works for other VLANs, so the physical path is good.
+Q|Which frames cross an 802.1Q trunk untagged?|Those in the native VLAN|Those in the voice VLAN|All broadcasts|All frames from servers|Control traffic aside, only the native VLAN travels without a tag.
+Q|What is the highest usable VLAN number?|4094|1024|4096|255|The ID has 12 bits, and 0 and 4095 are reserved.
+Q[attacks,2.5]|A PC uses DTP to turn its port into a trunk. What is this attack?|Switch spoofing|ARP spoofing|MAC flooding|Rogue DHCP|The PC pretends to be a switch and receives traffic of many VLANs.
+Q[hardening,4.1]|Which setting stops a user port from ever becoming a trunk?|switchport mode access|switchport mode dynamic auto|switchport trunk native vlan 1|speed auto|Fixed access mode, along with nonegotiate, removes the option.
+Q[attacks,2.5]|What does a double-tagging attack rely on?|The attacker being in the native VLAN|The attacker knowing the switch password|A weak wireless key|A full MAC table|The first switch removes only the outer tag, which matches the native VLAN.
+Q|Which command lists the allowed VLANs of a trunk?|show interfaces trunk|show vlan brief|show mac address-table|show ip interface brief|It shows mode, native VLAN and allowed VLANs.
+Q|A log says "native VLAN mismatch". What does it mean?|The two ends use different native VLANs|A VLAN was deleted|The cable has the wrong pinout|Two hosts share one MAC address|Untagged frames would change VLAN as they cross.
+Q|Which field of the 802.1Q tag is used for QoS?|The 3-bit priority|The 12-bit VLAN ID|The EtherType|The FCS|The priority value is called PCP or CoS.
+
+=== 38 | Routing between VLANs | switching | C2,C3
+GOAL: Compare router-on-a-stick with a Layer 3 switch and fix a VLAN that cannot leave its subnet.
+Hosts in different VLANs need a gateway in each VLAN. There are two usual ways to provide one.
+## Router-on-a-stick
+One physical router interface connects to a trunk. It is divided into **subinterfaces**, one for each VLAN.
+$ interface gi0/0.10
+$  encapsulation dot1q 10
+$  ip address 10.0.10.1 255.255.255.0
+$ interface gi0/0.20
+$  encapsulation dot1q 20
+$  ip address 10.0.20.1 255.255.255.0
+It is cheap, but all traffic between VLANs crosses the same link twice.
+## Layer 3 switch
+A **switch virtual interface (SVI)** is an IP interface that belongs to a VLAN. The switch routes in hardware, at full speed.
+$ ip routing
+$ interface vlan 10
+$  ip address 10.0.10.1 255.255.255.0
+$  no shutdown
+FLOW|A packet from VLAN 10 to VLAN 20 on a Layer 3 switch|PC sends to its gateway: SVI 10|The switch looks up the route|New frame from SVI 20: new MAC addresses|Server in VLAN 20
+A port can also be made a pure router port with `no switchport`. It then has its own IP address and belongs to no VLAN.
+## Why an SVI is down
+An SVI is up only if the VLAN exists, is not shut down, and has at least one active port, either access or trunk. An SVI that shows "down/down" on a new VLAN usually just has no active port yet.
+TABLE|Symptom;Likely cause|Hosts reach their gateway but no other VLAN;`ip routing` is missing|One VLAN cannot reach its gateway;SVI down or trunk list|One host cannot leave its VLAN;Wrong gateway on the host|Works one way only;The other host's gateway or firewall
+> A host needs a gateway in its own subnet. The gateway needs a route. Check in that order.
+DO: Draw a packet from 10.0.10.5 to 10.0.20.9 through a Layer 3 switch. Write the source and destination MAC on each side of the switch.
+T|SVI|A virtual Layer 3 interface for a VLAN on a switch, often used as its gateway.
+T|Router-on-a-stick|Inter-VLAN routing with one trunk to a router that has a subinterface for each VLAN.
+T|Routed port|A switch port configured with an IP address instead of a VLAN.
+Q|Which command turns on routing on a Layer 3 switch?|ip routing|ip route|switchport mode trunk|no switchport|Without it, the switch has IP interfaces but does not forward between them.
+Q|What is an SVI?|A virtual IP interface for a VLAN|A physical port for a router|A type of trunk tag|A spare switch|It normally serves as the default gateway for hosts in that VLAN.
+Q|What must the switch port facing a router-on-a-stick be?|A trunk|An access port in VLAN 1|A routed port|A mirror port|It must deliver every VLAN, with tags, to the subinterfaces.
+Q|What does "encapsulation dot1q 20" on a subinterface do?|Links it to VLAN 20|Limits it to 20 Mb/s|Gives it 20 addresses|Encrypts VLAN 20|Frames tagged with 20 are handled by that subinterface.
+Q|What is the main drawback of router-on-a-stick?|One link carries all traffic between VLANs|It supports only two VLANs|It needs one router for each VLAN|It cannot use private addresses|Traffic enters and leaves through the same physical interface.
+Q|A new SVI shows "down/down", and its configuration is correct. What is the likely reason?|No active port in that VLAN|The router has no default route|The DNS server is missing|The MAC table is full|An SVI needs at least one active access port or trunk that carries the VLAN.
+Q|Hosts can ping their own gateway but not hosts in another VLAN on the same Layer 3 switch. What may be missing?|ip routing|ip helper-address|The native VLAN|A crossover cable|The gateways exist, but the switch does not route between them.
+Q|A packet goes from VLAN 10 to VLAN 20 through a Layer 3 switch. What changes?|The source and destination MAC addresses|The source and destination IP addresses|The TCP ports|The payload|Routing builds a new frame. The IP addresses stay the same.
+Q|Which command changes a switch port into a routed port?|no switchport|switchport mode access|ip routing|no shutdown|The port can then be given an IP address directly.
+Q|A PC at 10.0.10.5/24 uses gateway 10.0.20.1. What is wrong?|The gateway is not in its subnet|The mask is too long|The address is a broadcast address|Nothing is wrong|A host must be able to reach its gateway directly.
+Q[architecture,3.2]|Where is the best place to filter traffic between Finance and Guest VLANs?|At the device that routes between them|On each access port's speed setting|On the DNS server|In the native VLAN|All traffic between the VLANs must pass that point.
+Q|Which design routes between 20 busy VLANs with the least delay?|A Layer 3 switch|A router-on-a-stick|A hub with 20 ports|An unmanaged switch|Layer 3 switches forward in hardware and have no single shared link.
+
+=== 39 | Spanning Tree: why loops are fatal | switching | C2 | switch
+GOAL: Explain what a Layer 2 loop does and work out the root bridge and the blocked port.
+Good networks have spare links. But Ethernet frames have **no TTL**. If two switches are joined by two cables, a broadcast goes round forever, and is copied each time. Within seconds, this **broadcast storm** fills the links, the MAC tables jump about, and the whole network stops.
+**Spanning Tree Protocol (STP)** keeps the spare links but blocks some of them, so only one path is active. If that path fails, a blocked port opens.
+## How it decides
+- Elect one **root bridge**: the switch with the lowest **bridge ID**.
+- Each other switch picks one **root port**: its cheapest path to the root.
+- Each link gets one **designated port**: the port that forwards onto that link.
+- Every port left over is blocked.
+BAR|The bridge ID|Priority=16 bits|MAC address=48 bits
+The default priority is 32768. If all are equal, the lowest MAC address wins, which is often the **oldest** switch. That is a poor choice for the centre of the network, so set it yourself:
+$ spanning-tree vlan 10 priority 4096
+$ spanning-tree vlan 10 root primary
+TABLE|Link speed;Classic STP cost|10 Mb/s;100|100 Mb/s;19|1 Gb/s;4|10 Gb/s;2
+FLOW|Three switches in a triangle|SW1: root, all ports designated|SW2: root port toward SW1|SW3: root port toward SW1, port toward SW2 blocked
+The link between SW2 and SW3 has equal costs on both sides. The switch with the lower bridge ID gets the designated port. The other blocks.
+## Port states
+Classic STP moves a port through **blocking, listening, learning and forwarding**, which takes about 30 seconds after link-up. Switches share this information in frames called **BPDUs**, sent every 2 seconds.
+> No TTL at Layer 2 means one loop can stop everything. Never switch off spanning tree to "fix" a slow port.
+DO: Draw three switches in a triangle with 1 Gb/s links and invent bridge IDs. Mark the root, each root port, each designated port and the blocked port.
+T|Root bridge|The switch with the lowest bridge ID, from which all spanning tree paths are measured.
+T|BPDU|The frame that switches use to exchange spanning tree information.
+T|Broadcast storm|Endless copying of broadcasts in a Layer 2 loop.
+Q|Why do frames circle forever in a Layer 2 loop?|Ethernet frames have no TTL|Switches add a new TTL|MAC addresses change at each switch|IP packets lose their checksum|Nothing in the frame limits how often it is forwarded.
+Q|Which switch becomes the root bridge?|The one with the lowest bridge ID|The one with the most ports|The one with the highest priority value|The one nearest the router|The bridge ID is the priority followed by the MAC address.
+Q|All priorities are at the default. What decides the root?|The lowest MAC address|The highest MAC address|The highest IP address|The switch with the longest uptime|With equal priorities, the MAC address breaks the tie.
+Q|How many root ports does a switch that is not the root have?|One|Two|None|One for each VLAN port|It is the single best path to the root bridge.
+Q|How many root ports does the root bridge have?|None|One|Two|All of them|All ports of the root are designated.
+Q|What is the classic STP cost of a 1 Gb/s link?|4|19|2|100|19 belongs to 100 Mb/s and 2 to 10 Gb/s.
+Q|SW2 reaches the root over one 100 Mb/s link or over two 1 Gb/s links. Which path does it use?|Two 1 Gb/s links, with cost 8|One 100 Mb/s link, because it is shorter|Both paths equally|Neither path|A total cost of 8 is lower than 19.
+Q|What do switches use to exchange spanning tree information?|BPDUs|ARP requests|ICMP messages|DHCP offers|The root sends them every two seconds by default.
+Q|A user joins two wall sockets with one cable, and the network stops. STP was switched off. What happened?|A broadcast storm|A DNS failure|A duplex mismatch|A DHCP starvation attack|The cable created a loop, and nothing blocked it.
+Q|Which command makes a switch the likely root for VLAN 10?|spanning-tree vlan 10 priority 4096|spanning-tree vlan 10 priority 61440|switchport trunk native vlan 10|vlan 10 root|A lower priority value wins the election.
+Q|What happens to a blocked port when the active path fails?|It starts forwarding|It stays blocked until a restart|It becomes a routed port|It is moved to VLAN 1|That is the purpose of redundant links with STP.
+Q|Two ports on the same link compare for the designated role with equal path costs. What decides?|The lower bridge ID|The higher port speed|The larger VLAN number|The longer cable|The switch with the lower bridge ID forwards on the link.
+
+=== 40 | Rapid PVST+ and port protections | switching | C2
+GOAL: Choose the right protection for each port and recover a port in err-disabled state.
+Classic STP takes 30 to 50 seconds to recover. **Rapid Spanning Tree** (802.1w) usually takes less than a second, because neighbours agree directly instead of waiting for timers. Cisco's **Rapid PVST+** runs one instance for each VLAN.
+Rapid STP has three port states: **discarding, learning and forwarding**. It names the spare ports by purpose:
+- **Alternate**: a second path to the root, ready to replace the root port.
+- **Backup**: a second port on the same shared segment. Rare today.
+Because each VLAN has its own tree, two core switches can share the work: one is the root for VLANs 10 and 20, the other for 30 and 40.
+## Edge ports
+A port with a PC cannot cause a loop, so it need not wait. **PortFast** lets it forward at once. Without it, a PC may give up on DHCP while the port is still waiting.
+## Protections
+TABLE|Feature;Where;What it does|BPDU Guard;Edge ports;Disables the port if a BPDU arrives|Root Guard;Ports toward switches that must not be root;Blocks a neighbour that claims a better bridge ID|Loop Guard;Root and alternate ports;Keeps a port blocked if BPDUs suddenly stop|Storm control;Edge ports;Limits broadcast and multicast traffic
+$ interface range gi1/0/1-24
+$  switchport mode access
+$  spanning-tree portfast
+$  spanning-tree bpduguard enable
+$  storm-control broadcast level 5.00
+## Err-disabled
+When BPDU Guard or port security acts, the port goes to **err-disabled**. The link light is off, and nothing passes. First find the reason, then remove it, and only then restart the port.
+$ show interfaces status err-disabled
+$ interface gi1/0/15
+$  shutdown
+$  no shutdown
+You can let the switch retry by itself with `errdisable recovery cause bpduguard`, but the port will go down again while the cause remains.
+> PortFast and BPDU Guard belong together: the first trusts the port, the second checks that trust.
+DO: Solve the ticket "Port went dead after lunch" in the Troubleshooting lab. Then write what you would tell the users in two sentences.
+T|PortFast|A setting that lets an edge port forward at once, without spanning tree delays.
+T|BPDU Guard|A protection that disables an edge port when a BPDU arrives on it.
+T|Err-disabled|A state in which the switch has shut a port because of a detected fault or violation.
+Q|What does Rapid PVST+ run for each VLAN?|A separate spanning tree|A separate MAC address|A separate trunk|A separate router|This lets different VLANs use different root bridges and paths.
+Q|Which three port states does Rapid STP use?|Discarding, learning, forwarding|Blocking, listening, learning|Up, down, disabled|Access, trunk, routed|It merges blocking and listening into discarding.
+Q|On which port should PortFast be used?|One that connects a PC|One that connects a switch|A trunk between core switches|The root port|Only end devices are safe, because they cannot form a loop.
+Q|A PC gets a DHCP address only after a second attempt. The port has no PortFast. Why?|The port was not forwarding yet|The PC has two addresses|The DHCP server blocks first requests|The cable is too long|The first DISCOVER was sent while spanning tree was still waiting.
+Q|A user connects a small switch to a port with BPDU Guard. What happens?|The port goes to err-disabled|The small switch becomes root|The port becomes a trunk|Nothing, if the switch is unmanaged by staff|The arriving BPDU triggers the guard.
+Q|Which feature stops a customer's switch from becoming the root bridge?|Root Guard|PortFast|Loop Guard|Storm control|It blocks the port as long as better BPDUs arrive.
+Q|Which feature limits the share of broadcast traffic on a port?|Storm control|BPDU Guard|Root Guard|DHCP snooping|It drops traffic above a set level.
+Q|What is the role of an alternate port?|A spare path to the root|A second port to the same PC|A port that forwards all frames|A port for monitoring|It can take over at once if the root port fails.
+Q|A port is err-disabled. What should you do first?|Find out why it was disabled|Enter shutdown and no shutdown|Replace the switch|Disable spanning tree|If the cause remains, the port goes down again.
+Q|How does Loop Guard react when BPDUs stop arriving on a blocked port?|It keeps the port from forwarding|It turns the port into the root port|It reloads the switch|It removes the VLAN|Silence may mean a one-way link fault, so opening the port could create a loop.
+Q[hardening,4.1]|Which pair of settings suits every user port?|PortFast and BPDU Guard|Trunk mode and DTP|Root Guard and a static route|Native VLAN 1 and PortFast|Fast start, with protection if a switch is attached.
+Q|Two core switches should share the traffic of four VLANs. What do you configure?|A different root for each pair of VLANs|The same root for all VLANs|No spanning tree on the core|One VLAN for all users|Per-VLAN trees allow each core switch to be root for half of them.
+
+=== 41 | EtherChannel and LACP | switching | C2
+GOAL: Bundle links so spanning tree sees one, and find the setting that stops a bundle from forming.
+Two 1 Gb/s links between switches do not give 2 Gb/s, because spanning tree blocks one. **EtherChannel** joins up to eight active links into one logical link, a **port channel**. Spanning tree sees a single link, so nothing is blocked. If one cable fails, the others carry on.
+FLOW|Four cables, one logical link|SW1: port-channel 1|Gi1/0/1 to Gi1/0/4: four members|SW2: port-channel 1
+## Building one
+TABLE|Method;Modes;Forms when|LACP, an open standard;active, passive;At least one side is active|PAgP, Cisco only;desirable, auto;At least one side is desirable|Static;on;Both sides are on
+Prefer **LACP**. It checks that both ends agree before traffic flows. A static bundle with an error on one side can create a loop.
+$ interface range gi1/0/1-4
+$  channel-group 1 mode active
+$ interface port-channel 1
+$  switchport mode trunk
+$  switchport trunk allowed vlan 10,20
+Make later changes on the **port-channel** interface, so all members stay the same.
+## Why a bundle does not form
+All members must match in speed, duplex, access or trunk mode, allowed VLANs and native VLAN. Check with:
+$ show etherchannel summary
+$ 1  Po1(SU)  LACP  Gi1/0/1(P) Gi1/0/2(P) Gi1/0/3(I)
+**P** means bundled. **I** means standing alone, and **s** suspended. `SU` means a Layer 2 channel that is in use.
+## What it cannot do
+Traffic is shared by a **hash** of addresses, not packet by packet. One conversation always uses one member. So a single file copy over four 1 Gb/s links still reaches 1 Gb/s at most. Many users together can use all four.
+Servers can use LACP too, where it is often called **bonding** or **NIC teaming**.
+> EtherChannel adds capacity for many flows and safety for all of them. It does not make one flow faster.
+DO: Write the configuration for a two-link LACP trunk on both switches. Then change one setting so it would fail, and note which command would reveal it.
+T|EtherChannel|Several physical links joined into one logical link.
+T|LACP|The open protocol, now IEEE 802.1AX, that negotiates link bundles.
+T|Port channel|The logical interface that represents an EtherChannel.
+Q|Why does spanning tree not block links in an EtherChannel?|It sees the bundle as one link|It is switched off on bundles|It works only at Layer 3|The links use different VLANs|Only the logical port channel takes part in the tree.
+Q|Which pair of LACP modes forms a bundle?|Active and passive|Passive and passive|Active and desirable|On and passive|At least one side must start the negotiation. Desirable belongs to PAgP.
+Q|One file copy runs over a bundle of four 1 Gb/s links. What is its maximum speed?|1 Gb/s|4 Gb/s|2 Gb/s|250 Mb/s|A single flow is always sent over one member link.
+Q|Which command shows the members and state of bundles?|show etherchannel summary|show vlan brief|show spanning-tree root|show ip route|The flag P marks a port that is bundled.
+Q|One member of a planned bundle stays out. What is a likely cause?|Its allowed VLAN list differs|Its cable has another colour|Its MAC address differs|Its description is missing|Members must share the same operating settings.
+Q|Why is LACP safer than mode "on"?|It checks that the other side agrees|It encrypts the traffic|It uses fewer cables|It works without trunks|A static bundle comes up even if the other end is not configured for it.
+Q|Where should you change the allowed VLANs of an existing bundle?|On the port-channel interface|On the first member only|On the last member only|On the VLAN interface|Changes there are applied to every member.
+Q|How is traffic divided among the member links?|By a hash of addresses|One packet on each link in turn|By VLAN number only|By the length of each packet|Keeping a flow on one link preserves the order of its packets.
+Q|What happens when one of four member links fails?|The bundle continues with three|The bundle goes down|Spanning tree recalculates all VLANs|The switch restarts|The logical link stays up with less capacity.
+Q|Which protocol for bundles is an open standard?|LACP|PAgP|DTP|CDP|PAgP is Cisco's own protocol.
+Q|What does the flag (I) next to a port mean in the summary output?|It is working alone, outside the bundle|It is bundled|It is the root port|It is encrypted|I stands for stand-alone or individual.
+Q[resilience,3.4]|What does an EtherChannel to a server mainly add besides capacity?|Redundancy for cables and ports|Encryption of traffic|A backup of the server's data|Protection against malware|The server stays reachable if one link fails.
+
+=== 42 | Checkpoint: the switched network | switching | C2,C4 | tickets
+GOAL: Read switch output, find the one wrong setting and name the command that proves it.
+Switching faults are easier than they look, because the switch tells you almost everything. Ask in this order.
+FLOW|Follow the frame|Port up? show interfaces status|Right VLAN? show vlan brief|MAC learned? show mac address-table|Trunk carries it? show interfaces trunk|Not blocked? show spanning-tree
+## Case 1
+A new floor has its own switch. Staff in VLAN 10 work, and those in VLAN 30 do not.
+$ Port       Mode   Status     Native vlan
+$ Gi1/0/48   on     trunking   999
+$ Port       Vlans allowed on trunk
+$ Gi1/0/48   10,20
+**Answer.** VLAN 30 is not allowed on the trunk. Add it with `switchport trunk allowed vlan add 30`, on both ends.
+## Case 2
+Two buildings are joined by two 1 Gb/s fibres. The traffic graph shows one full and one empty.
+**Answer.** Spanning tree blocks the second. Bundle them with LACP.
+## Case 3
+After an old switch is put back in service, the whole network becomes slow. The old switch has the lowest MAC address, and nobody set priorities.
+**Answer.** It won the root election, so traffic now crosses its 100 Mb/s links. Set priorities on the core switches and Root Guard toward the access layer.
+## Case 4
+A PC shows link, is in the right VLAN and has a valid address, but reaches nothing. `show mac address-table` shows its MAC on another port.
+**Answer.** Two devices are using the same MAC address, or a loop is moving it. Look for "MAC flapping" in the log.
+TABLE|Log message;Points to|MACFLAP_NOTIF;Loop or duplicate MAC|NATIVE_VLAN_MISMATCH;Trunk settings differ|BLOCK_BPDUGUARD;A switch on an edge port|PSECURE_VIOLATION;Port security, unknown device
+> Decide first whether the fault affects a port, a VLAN or the whole switch. The scope tells you which command to run.
+DO: Solve the ticket "New desk, no network". Then write the five commands above from memory.
+T|MAC flapping|The same MAC address appearing on different ports in quick succession.
+T|Port security|A switch feature that limits which or how many MAC addresses may use a port.
+T|Scope|Who and what is affected by a fault, and who is not.
+Q|One VLAN fails between two switches, and others work. Which command shows the cause fastest?|show interfaces trunk|show arp|show version|show ip route|The allowed VLAN list is the usual suspect.
+Q|Two parallel links join two switches. One carries no traffic. Why?|Spanning tree blocks it|DNS prefers the other|The MAC table is full|Its native VLAN is unused|A second link would form a loop, so one port is blocked.
+Q|After an old switch is added, traffic takes slow paths. What probably happened?|It became the root bridge|It became the DHCP server|It took the gateway's address|It deleted the VLANs|Its low MAC address won the election because no priorities were set.
+Q|The log reports that one MAC address moves between two ports many times a minute. What should you suspect?|A Layer 2 loop|An expired DHCP lease|A wrong DNS record|A missing default route|Frames arriving from two directions make the table change constantly.
+Q[hardening,4.1]|Which feature limits a port to one known MAC address?|Port security|Root Guard|PortFast|LACP|It can shut the port, drop frames or log when a new address appears.
+Q|A port is up and in the right VLAN, but no MAC address is learned on it. What does this suggest?|The device is not sending frames|The VLAN is not on the trunk|The gateway is down|The root bridge has changed|A switch learns from source addresses, so silence means nothing was sent.
+Q|All ports in one VLAN on one switch lose access to other switches. Which area do you check?|The trunk|Each PC's network card|The web proxy|The patch cables of the PCs|A shared fault for one VLAN points to the uplink.
+Q|Which command shows which port is blocked for VLAN 10?|show spanning-tree vlan 10|show vlan id 10|show interfaces description|show etherchannel summary|It lists each port's role and state for the VLAN.
+Q|Where should Root Guard be applied in case 3?|On core ports that face access switches|On ports that face PCs|On the Internet router|On the DHCP server's port|It stops switches further out from taking over the root role.
+Q|A desk move ends with a 169.254 address and a good link. What is the first thing to compare?|The port's VLAN and the user's VLAN|The PC's DNS suffix|The user's password|The root bridge's priority|A port in the wrong VLAN gives no answer to DHCP, or an address from the wrong subnet.
+Q|What does a PSECURE_VIOLATION message mean?|An unexpected device used the port|A cable is too long|The switch has no power budget left|A VLAN was renamed|Port security saw a MAC address that is not allowed.
+Q|Two fibres join two buildings, and both should carry traffic. What is the right solution?|An LACP bundle|Disabling spanning tree|Different speeds on each fibre|A hub in each building|Spanning tree then sees one logical link.

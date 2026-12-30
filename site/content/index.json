@@ -177,37 +177,37 @@
   "Final review"
  ],
  "report": {
-  "days": 35,
-  "questions": 420,
-  "terms": 105,
-  "words": 10406,
+  "days": 70,
+  "questions": 840,
+  "terms": 210,
+  "words": 20793,
   "answerPositions": [
-   97,
-   119,
-   97,
-   107
+   201,
+   225,
+   193,
+   221
   ],
-  "longestIsCorrect": 0.336,
+  "longestIsCorrect": 0.398,
   "security": [
    {
     "id": "1",
     "weight": 16,
-    "questions": 8
+    "questions": 12
    },
    {
     "id": "2",
     "weight": 24,
-    "questions": 14
+    "questions": 23
    },
    {
     "id": "3",
     "weight": 19,
-    "questions": 0
+    "questions": 5
    },
    {
     "id": "4",
     "weight": 27,
-    "questions": 15
+    "questions": 40
    },
    {
     "id": "5",
@@ -219,43 +219,49 @@
    {
     "id": "C1",
     "weight": 25,
-    "questions": 262
+    "questions": 366
    },
    {
     "id": "C2",
     "weight": 25,
-    "questions": 76
+    "questions": 160
    },
    {
     "id": "C3",
     "weight": 20,
-    "questions": 0
+    "questions": 80
    },
    {
     "id": "C4",
     "weight": 20,
-    "questions": 45
+    "questions": 109
    },
    {
     "id": "C5",
     "weight": 10,
-    "questions": 0
+    "questions": 45
    }
   ],
   "byObjective": {
-   "C1": 262,
-   "C2": 76,
-   "C4": 45,
-   "4.1": 10,
-   "4.4": 2,
-   "2.5": 12,
-   "4.7": 1,
-   "1.1": 2,
-   "1.3": 6,
-   "2.3": 1,
-   "4.5": 1,
-   "2.4": 1,
-   "4.8": 1
+   "C1": 366,
+   "C2": 160,
+   "C4": 109,
+   "4.1": 20,
+   "4.4": 8,
+   "2.5": 16,
+   "4.7": 2,
+   "1.1": 5,
+   "1.3": 7,
+   "2.3": 2,
+   "4.5": 4,
+   "2.4": 2,
+   "4.8": 6,
+   "3.2": 2,
+   "3.4": 2,
+   "C3": 80,
+   "C5": 45,
+   "3.1": 1,
+   "2.6": 3
   }
  },
  "days": [
@@ -692,6 +698,451 @@
    "lab": "tickets",
    "goal": "Take four service complaints and prove in each case which service is at fault.",
    "words": 300
+  },
+  {
+   "day": 36,
+   "week": 6,
+   "title": "VLANs: one switch, many networks",
+   "skill": "switching",
+   "tags": [
+    "C2"
+   ],
+   "lab": "switch",
+   "goal": "Explain what a VLAN separates, assign access ports and predict who receives a broadcast.",
+   "words": 271
+  },
+  {
+   "day": 37,
+   "week": 6,
+   "title": "Trunks and 802.1Q tags",
+   "skill": "switching",
+   "tags": [
+    "C2"
+   ],
+   "lab": null,
+   "goal": "Carry several VLANs between switches and find a trunk that drops one of them.",
+   "words": 314
+  },
+  {
+   "day": 38,
+   "week": 6,
+   "title": "Routing between VLANs",
+   "skill": "switching",
+   "tags": [
+    "C2",
+    "C3"
+   ],
+   "lab": null,
+   "goal": "Compare router-on-a-stick with a Layer 3 switch and fix a VLAN that cannot leave its subnet.",
+   "words": 285
+  },
+  {
+   "day": 39,
+   "week": 6,
+   "title": "Spanning Tree: why loops are fatal",
+   "skill": "switching",
+   "tags": [
+    "C2"
+   ],
+   "lab": "switch",
+   "goal": "Explain what a Layer 2 loop does and work out the root bridge and the blocked port.",
+   "words": 301
+  },
+  {
+   "day": 40,
+   "week": 6,
+   "title": "Rapid PVST+ and port protections",
+   "skill": "switching",
+   "tags": [
+    "C2"
+   ],
+   "lab": null,
+   "goal": "Choose the right protection for each port and recover a port in err-disabled state.",
+   "words": 305
+  },
+  {
+   "day": 41,
+   "week": 6,
+   "title": "EtherChannel and LACP",
+   "skill": "switching",
+   "tags": [
+    "C2"
+   ],
+   "lab": null,
+   "goal": "Bundle links so spanning tree sees one, and find the setting that stops a bundle from forming.",
+   "words": 292
+  },
+  {
+   "day": 42,
+   "week": 6,
+   "title": "Checkpoint: the switched network",
+   "skill": "switching",
+   "tags": [
+    "C2",
+    "C4"
+   ],
+   "lab": "tickets",
+   "goal": "Read switch output, find the one wrong setting and name the command that proves it.",
+   "words": 298
+  },
+  {
+   "day": 43,
+   "week": 7,
+   "title": "Reading a routing table",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": "route",
+   "goal": "Read every part of a route line and decide where a router will send a packet.",
+   "words": 280
+  },
+  {
+   "day": 44,
+   "week": 7,
+   "title": "How a router chooses",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": "route",
+   "goal": "Apply longest prefix, administrative distance and metric in the right order.",
+   "words": 239
+  },
+  {
+   "day": 45,
+   "week": 7,
+   "title": "Static and default routes",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": "route",
+   "goal": "Write static, default and floating static routes, and know when each is the right choice.",
+   "words": 275
+  },
+  {
+   "day": 46,
+   "week": 7,
+   "title": "OSPF: how routers learn",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": null,
+   "goal": "Explain how OSPF routers become neighbours, share a map and calculate the best path.",
+   "words": 323
+  },
+  {
+   "day": 47,
+   "week": 7,
+   "title": "OSPF in practice",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": null,
+   "goal": "Configure single-area OSPF, verify it in three commands and find why a neighbour is missing.",
+   "words": 294
+  },
+  {
+   "day": 48,
+   "week": 7,
+   "title": "Gateway redundancy: HSRP and VRRP",
+   "skill": "routing",
+   "tags": [
+    "C3"
+   ],
+   "lab": null,
+   "goal": "Explain how two routers share one gateway address and predict which becomes active.",
+   "words": 294
+  },
+  {
+   "day": 49,
+   "week": 7,
+   "title": "Checkpoint: follow the packet",
+   "skill": "routing",
+   "tags": [
+    "C3",
+    "C2"
+   ],
+   "lab": "route",
+   "goal": "Trace a packet through several routers, predict each decision and find the missing route.",
+   "words": 305
+  },
+  {
+   "day": 50,
+   "week": 8,
+   "title": "NAT and PAT",
+   "skill": "edge",
+   "tags": [
+    "C4",
+    "C3"
+   ],
+   "lab": "journey",
+   "goal": "Follow an address through NAT in both directions and tell static, dynamic and overloaded NAT apart.",
+   "words": 283
+  },
+  {
+   "day": 51,
+   "week": 8,
+   "title": "Access control lists",
+   "skill": "edge",
+   "tags": [
+    "C4"
+   ],
+   "lab": "acl",
+   "goal": "Read an ACL from top to bottom, predict the result and find the rule that never matches.",
+   "words": 278
+  },
+  {
+   "day": 52,
+   "week": 8,
+   "title": "Extended ACLs, placement and firewalls",
+   "skill": "edge",
+   "tags": [
+    "C4"
+   ],
+   "lab": "acl",
+   "goal": "Write an extended ACL for a requirement, choose where to put it and explain what a stateful firewall adds.",
+   "words": 307
+  },
+  {
+   "day": 53,
+   "week": 8,
+   "title": "Radio basics for Wi-Fi",
+   "skill": "wireless",
+   "tags": [
+    "C1",
+    "C2"
+   ],
+   "lab": null,
+   "goal": "Choose band, channel and width for a location and read signal values without guessing.",
+   "words": 288
+  },
+  {
+   "day": 54,
+   "week": 8,
+   "title": "Wi-Fi design and WPA3",
+   "skill": "wireless",
+   "tags": [
+    "C2",
+    "C4"
+   ],
+   "lab": null,
+   "goal": "Compare access point architectures and choose the right security for home, office and guests.",
+   "words": 300
+  },
+  {
+   "day": 55,
+   "week": 8,
+   "title": "WAN links, VPNs and BGP",
+   "skill": "edge",
+   "tags": [
+    "C1",
+    "C3"
+   ],
+   "lab": null,
+   "goal": "Compare ways to connect sites, name the VPN types and explain in two sentences what BGP does.",
+   "words": 335
+  },
+  {
+   "day": 56,
+   "week": 8,
+   "title": "Checkpoint: the edge of the network",
+   "skill": "edge",
+   "tags": [
+    "C4",
+    "C1",
+    "C2"
+   ],
+   "lab": "acl",
+   "goal": "Separate NAT, filter, wireless and tunnel faults with one test for each.",
+   "words": 306
+  },
+  {
+   "day": 57,
+   "week": 9,
+   "title": "Managing devices safely",
+   "skill": "netops",
+   "tags": [
+    "C5",
+    "C4",
+    "C1"
+   ],
+   "lab": null,
+   "goal": "Set up secure access to a device, use discovery protocols wisely and plan power over Ethernet.",
+   "words": 309
+  },
+  {
+   "day": 58,
+   "week": 9,
+   "title": "Seeing the network: syslog, SNMP and NetFlow",
+   "skill": "netops",
+   "tags": [
+    "C5",
+    "C4",
+    "4.4"
+   ],
+   "lab": null,
+   "goal": "Choose the right source of information for a question and read a syslog message.",
+   "words": 294
+  },
+  {
+   "day": 59,
+   "week": 9,
+   "title": "Quality of service",
+   "skill": "netops",
+   "tags": [
+    "C4"
+   ],
+   "lab": null,
+   "goal": "Explain why voice needs special treatment and order the QoS tools correctly.",
+   "words": 313
+  },
+  {
+   "day": 60,
+   "week": 9,
+   "title": "Virtual machines, containers and cloud networks",
+   "skill": "netops",
+   "tags": [
+    "C1",
+    "C5"
+   ],
+   "lab": null,
+   "goal": "Follow a packet through a virtual network and compare the cloud service models.",
+   "words": 291
+  },
+  {
+   "day": 61,
+   "week": 9,
+   "title": "Automating the network",
+   "skill": "netops",
+   "tags": [
+    "C5"
+   ],
+   "lab": null,
+   "goal": "Read JSON, explain a REST call and compare configuration by hand with configuration as data.",
+   "words": 300
+  },
+  {
+   "day": 62,
+   "week": 9,
+   "title": "AI in network operations",
+   "skill": "netops",
+   "tags": [
+    "C5"
+   ],
+   "lab": null,
+   "goal": "Describe what AI can and cannot do for a network team, and set limits for an agent.",
+   "words": 316
+  },
+  {
+   "day": 63,
+   "week": 9,
+   "title": "Checkpoint: operating a network",
+   "skill": "netops",
+   "tags": [
+    "C5",
+    "C4",
+    "4.4"
+   ],
+   "lab": "capture",
+   "goal": "Use logs, counters and flows together to explain one incident from start to finish.",
+   "words": 250
+  },
+  {
+   "day": 64,
+   "week": 10,
+   "title": "A method for troubleshooting",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C5"
+   ],
+   "lab": null,
+   "goal": "Work through a fault in seven steps and choose the best starting layer.",
+   "words": 314
+  },
+  {
+   "day": 65,
+   "week": 10,
+   "title": "Tools on the host",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C4"
+   ],
+   "lab": "tickets",
+   "goal": "Choose the right command for a question and read the parts of its output that matter.",
+   "words": 284
+  },
+  {
+   "day": 66,
+   "week": 10,
+   "title": "Wireshark: from noise to answer",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C5"
+   ],
+   "lab": "capture",
+   "goal": "Capture in the right place, filter down to one conversation and read its layers.",
+   "words": 296
+  },
+  {
+   "day": 67,
+   "week": 10,
+   "title": "TCP in a capture",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C4"
+   ],
+   "lab": "capture",
+   "goal": "Tell from a TCP capture whether the client, the network or the server is slow.",
+   "words": 330
+  },
+  {
+   "day": 68,
+   "week": 10,
+   "title": "DNS, HTTP and TLS in a capture",
+   "skill": "analysis",
+   "tags": [
+    "C4",
+    "C1"
+   ],
+   "lab": "capture",
+   "goal": "Read names, response codes and certificates in a capture, even when the content is encrypted.",
+   "words": 321
+  },
+  {
+   "day": 69,
+   "week": 10,
+   "title": "Slow, intermittent and hard to catch",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C5"
+   ],
+   "lab": null,
+   "goal": "Turn \"sometimes slow\" into measurements and find a pattern that points to the cause.",
+   "words": 293
+  },
+  {
+   "day": 70,
+   "week": 10,
+   "title": "Capstone: the branch is down",
+   "skill": "analysis",
+   "tags": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "lab": "tickets",
+   "goal": "Solve a fault with several causes, and write a report that another person can use.",
+   "words": 303
   }
  ]
 }

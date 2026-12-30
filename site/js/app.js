@@ -9,9 +9,11 @@ import dns from './labs/dns.js';
 import sw from './labs/switch.js';
 import capture from './labs/capture.js';
 import tickets from './labs/tickets.js';
+import route from './labs/route.js';
+import acl from './labs/acl.js';
 
-const LABS = [journey, subnet, sw, tickets, tcp, capture, dns];
-const LATER = [['route', 'Route lookup', 44, 'Longest prefix match against a real routing table.'], ['acl', 'ACL and firewall rules', 51, 'Order rules, send test packets and find the shadowed line.'], ['crypto', 'Cryptography bench', 80, 'Hash, encrypt and tamper with messages in the browser.'], ['soc', 'SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
+const LABS = [journey, subnet, sw, tickets, tcp, capture, dns, route, acl];
+const LATER = [['crypto', 'Cryptography bench', 80, 'Hash, encrypt and tamper with messages in the browser.'], ['soc', 'SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
 // Small line drawings, one for each lab.
 const ART = {
   journey: '<path d="M52 59h166"/><rect x="26" y="44" width="30" height="30" rx="3"/><rect x="82" y="50" width="30" height="18" rx="3"/><circle cx="146" cy="59" r="15"/><rect x="194" y="40" width="30" height="38" rx="3"/><path d="M200 50h18M200 59h18M200 68h18"/>',
@@ -132,7 +134,7 @@ const views = {
   lab(id) {
     const L = LABS.find(l => l.id === id);
     if (!L) return views.labs();
-    main.innerHTML = `<p class="crumb"><a href="#labs">Labs</a></p><h1 tabindex="-1">${esc(L.title)}</h1><p>${esc(L.about)}${ready(L.from) ? ` <a href="#day-${L.from}">Lesson: day ${L.from}</a>` : ''}</p><div id="lab"></div>`;
+    main.innerHTML = `<p class="crumb"><a href="#labs">Labs</a></p><h1 tabindex="-1">${esc(L.title)}</h1><p>${esc(L.about)}${ready(L.from) ? ` <a href="#day-${L.from}">Lesson: day ${L.from}</a>` : ''}</p><div id="lab" class="c${LABS.indexOf(L) % 8}"></div>`;
     L.mount($('#lab'));
   },
 
@@ -162,7 +164,7 @@ views.week = (_, n) => views.course(_, n);
 views.quiz = () => quiz.view(main);
 
 let first = true, seq = 0;
-async function route() {
+async function go() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today', m = h.match(/^([a-z]+)(?:-([a-z0-9]+))?$/) || [], name = views[m[1]] ? m[1] : 'today', arg = m[2], id = ++seq;
   if (h === 'main') return;
   quiz.leave();
@@ -178,14 +180,14 @@ async function route() {
   } catch (e) {
     console.error(e);
     main.innerHTML = '<h1 tabindex="-1">This page did not load</h1><p>The lesson files could not be reached. Check your connection, then try again.</p><p><button class="btn" id="retry">Try again</button></p>';
-    $('#retry').onclick = route;
+    $('#retry').onclick = go;
   }
   if (!first) $('h1', main)?.focus({ preventScroll: true });
   first = false;
 }
 const foot = () => $('#saved').textContent = store.saveStatus();
 store.onChange(foot);
-addEventListener('hashchange', route);
+addEventListener('hashchange', go);
 $('#menu').onclick = e => { const o = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', o); if (o) $('nav.top a').focus(); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#menu').getAttribute('aria-expanded') === 'true') { $('#menu').setAttribute('aria-expanded', 'false'); $('#menu').focus(); }
@@ -193,5 +195,5 @@ addEventListener('keydown', e => {
 });
 if (window.claude) $('nav.top').append(document.createElement('claude-share'));
 foot();
-route();
-store.connect().then(() => { if (/^#?(today|progress|practice)?$/.test(location.hash)) route(); });
+go();
+store.connect().then(() => { if (/^#?(today|progress|practice)?$/.test(location.hash)) go(); });

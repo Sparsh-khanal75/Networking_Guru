@@ -1,0 +1,258 @@
+=== 50 | NAT and PAT | edge | C4,C3 | journey
+GOAL: Follow an address through NAT in both directions and tell static, dynamic and overloaded NAT apart.
+Private addresses such as 192.168.1.20 cannot travel on the Internet. **Network Address Translation (NAT)** replaces them at the edge of your network. The most common form, **PAT**, also changes the port, so thousands of hosts can share one public address.
+TABLE|Inside;Translated to;Destination|192.168.1.20:51514;198.51.100.7:40001;203.0.113.10:443|192.168.1.21:51514;198.51.100.7:40002;203.0.113.10:443
+The router keeps this **translation table**. A reply to port 40002 belongs to .21. Without an entry, the router does not know who should receive the packet and drops it.
+## Four kinds
+TABLE|Kind;Mapping;Use|Static NAT;One to one, permanent;A server with its own public address|Dynamic NAT;One to one from a pool;Rare today|PAT, or NAT overload;Many to one, by port;Homes and offices|Port forwarding;One public port to one inside host;Publish a service
+## Cisco terms
+- **Inside local**: the private address of your host.
+- **Inside global**: the public address that represents it.
+- **Outside global**: the public address of the server.
+$ interface gi0/0
+$  ip nat inside
+$ interface gi0/1
+$  ip nat outside
+$ access-list 1 permit 192.168.1.0 0.0.0.255
+$ ip nat inside source list 1 interface gi0/1 overload
+Forgetting `overload` gives one address to one host. The second user then has no Internet.
+## NAT is not a firewall
+NAT hides inside addresses and drops unexpected packets as a side effect. It does not inspect content, does not stop a user from downloading malware, and does not exist in normal IPv6 networks. You still need rules.
+NAT also has a cost for investigators. An outside log shows only your public address. To find the person, you need the **NAT log** with the port and the exact time.
+> PAT works because ports make each conversation unique. Address plus port plus time identifies one host.
+DO: In the Packet journey lab, turn on "Make me predict changes" and get every step right with NAT on. Then turn NAT off and explain why the reply cannot return.
+T|PAT|Port address translation: many inside hosts share one public address, separated by port.
+T|Inside global|The public address under which an inside host is seen on the Internet.
+T|Port forwarding|A fixed rule that sends traffic for one public port to an inside host.
+Q|How does PAT tell the conversations of two hosts apart?|By the translated source port|By the MAC address|By the TTL|By the VLAN tag|Each conversation gets its own port on the shared public address.
+Q|What is an inside global address?|The public address representing an inside host|The private address of an inside host|The address of an outside server|The router's loopback address|The private address is called inside local.
+Q|Only one user at a time can reach the Internet. Which word is probably missing in the NAT rule?|overload|static|outside|permit|Without it, each inside host needs a public address of its own.
+Q|A web server at 10.0.0.5 must be reachable on public port 443. What do you configure?|Port forwarding|Dynamic NAT from a pool|A default route to 10.0.0.5|DHCP relay|A static mapping connects the public port to the inside host.
+Q|An unexpected packet arrives at a PAT router for port 55000. There is no table entry. What happens?|It is dropped|It is sent to every host|It is sent to the first host|It creates an entry|The router has no inside address for it.
+Q[monitoring,4.8]|An abuse report names your public address and a time. What else do you need to find the inside host?|The source port and the NAT log|The host's DNS name|The server's certificate|The switch's software version|Many hosts share the address. The port and time select one entry.
+Q[concepts,1.1]|Why is NAT not a replacement for a firewall?|It does not inspect or judge allowed traffic|It works only on wireless networks|It encrypts too much traffic|It blocks all outgoing traffic|A user's own connection to a malicious site passes through NAT without trouble.
+Q|Which addresses are translated at a typical home router?|Source of outgoing, destination of incoming packets|Source of incoming packets only|Destination of outgoing packets only|Both addresses in every packet|Outgoing packets get the public source. Replies are changed back.
+Q|Which kind of NAT gives a server a permanent public address?|Static NAT|PAT|NAT overload|Dynamic NAT|The one-to-one mapping never changes.
+Q|Which interfaces must be marked for Cisco NAT to work?|One inside and one outside|Two inside|Only the outside|None, NAT finds them itself|The router translates only traffic between the two sides.
+Q|Which command shows the current NAT entries?|show ip nat translations|show ip route|show access-lists|show arp|It lists inside local, inside global and outside addresses with ports.
+Q|Both ends of a new VPN use 192.168.1.0/24. Why is this a problem?|Hosts treat the far side as local|The VPN cannot encrypt private addresses|The ports overlap|The TTL is too low|Overlapping networks need renumbering or NAT inside the tunnel.
+
+=== 51 | Access control lists | edge | C4 | acl
+GOAL: Read an ACL from top to bottom, predict the result and find the rule that never matches.
+An **access control list (ACL)** is an ordered list of permit and deny rules on a router or switch. For each packet, the device reads from the top and stops at the **first match**.
+FLOW|How a packet is tested|Rule 10: match? act and stop|Rule 20: match? act and stop|Rule 30: match? act and stop|End: implicit deny
+Two consequences cause most mistakes:
+- **Order matters.** A broad rule above a narrow one hides it. The hidden rule is called **shadowed**.
+- **Everything else is denied.** Every ACL ends with an invisible `deny ip any any`.
+## Standard ACLs
+A **standard ACL** looks only at the **source** address. Numbers 1 to 99 are standard.
+$ ip access-list standard ADMIN-ONLY
+$  10 permit 10.0.99.0 0.0.0.255
+$  20 deny any log
+## Wildcards
+ACLs use wildcard masks. 0 means "must match", and 1 means "ignore".
+TABLE|You want;Write|One host;host 10.0.10.5, or 10.0.10.5 0.0.0.0|A /24;10.0.10.0 0.0.0.255|A /28;10.0.10.16 0.0.0.15|Everything;any
+To get the wildcard, subtract the mask from 255.255.255.255.
+## Applying a list
+An ACL does nothing until it is applied, with a direction as seen **from the router**: `in` is traffic entering the interface and `out` is traffic leaving it. You can have one list per interface, direction and protocol.
+$ interface gi0/0
+$  ip access-group OFFICE-IN in
+$ line vty 0 15
+$  access-class ADMIN-ONLY in
+A shadowed example:
+$ 10 permit ip any any
+$ 20 deny tcp any host 10.0.20.9 eq 23
+Rule 20 never matches. `show access-lists` proves it, since its counter stays at zero.
+> Specific rules first, general rules last, and remember the invisible deny at the end.
+DO: In the ACL and firewall rules lab, repair the first two rule sets. Before each test packet, say which line it will match.
+T|ACL|An ordered list of rules that permits or denies packets.
+T|Implicit deny|The invisible last rule that drops whatever no earlier rule allowed.
+T|Shadowed rule|A rule that never matches because an earlier one already covers its traffic.
+Q|A packet matches rules 20 and 40 of an ACL. Which one is applied?|Rule 20|Rule 40|Both|The stricter one|Processing stops at the first match.
+Q|What happens to a packet that matches no rule?|It is denied|It is permitted|It is logged and permitted|It returns to rule 10|Every ACL ends with an implicit deny.
+Q|What does a standard ACL examine?|The source IP address|The destination port|The protocol|The MAC address|Extended ACLs can look at destination, protocol and ports.
+Q|Which wildcard mask matches a /27?|0.0.0.31|0.0.0.224|0.0.0.32|255.255.255.224|255 minus 224 is 31.
+Q|A rule has zero hits although its traffic exists. What is a likely reason?|A broader rule above it matches first|The rule is too specific to log|The interface is too fast|The ACL has too few lines|The rule is shadowed.
+Q|An ACL contains only deny rules. What gets through?|Nothing|Everything not denied|Only ICMP|Only traffic from the router's LAN|The implicit deny drops everything else. At least one permit is needed.
+Q|What does "10.0.10.16 0.0.0.15" match?|10.0.10.16 to 10.0.10.31|10.0.10.0 to 10.0.10.15|10.0.10.16 only|10.0.10.1 to 10.0.10.16|The last four bits are ignored, which gives 16 addresses.
+Q|Which command applies an ACL to the SSH lines of a router?|access-class|ip access-group|ip nat inside|service-policy|access-group is used on interfaces.
+Q|"In" on interface Gi0/0 filters which traffic?|Traffic entering the router through Gi0/0|Traffic leaving the router through Gi0/0|Traffic created by the router|Traffic in the inside network only|The direction is seen from the router.
+Q[hardening,4.1]|Why add "deny any log" at the end of an ACL?|To record what the implicit deny would drop silently|To permit unknown traffic|To make the ACL faster|To encrypt the log|The effect is the same, but you gain evidence.
+Q|An ACL is configured, but nothing is blocked. What was probably forgotten?|Applying it to an interface|Giving it a number|Adding an implicit deny|Restarting the router|A list has no effect until it is bound to an interface or line.
+Q|Which order is right for "block host 10.0.0.5, allow the rest of 10.0.0.0/24"?|Deny the host, then permit the subnet|Permit the subnet, then deny the host|Permit any, then deny the host|Any order gives the same result|The specific rule must come before the general one.
+
+=== 52 | Extended ACLs, placement and firewalls | edge | C4 | acl
+GOAL: Write an extended ACL for a requirement, choose where to put it and explain what a stateful firewall adds.
+An **extended ACL** can test source, destination, protocol and ports. The pattern is always the same:
+$ permit|deny  protocol  source  [port]  destination  [port]
+$ permit tcp 10.0.10.0 0.0.0.255 host 10.0.20.9 eq 443
+Read it as a sentence: "Allow TCP from the office network to host 10.0.20.9 on port 443."
+## From requirement to rules
+"Staff in 10.0.10.0/24 may use the web server 10.0.20.9 over HTTPS and company DNS at 10.0.20.5. They may not reach anything else in the server network. The Internet is allowed."
+$ ip access-list extended STAFF-IN
+$  10 permit tcp 10.0.10.0 0.0.0.255 host 10.0.20.9 eq 443
+$  20 permit udp 10.0.10.0 0.0.0.255 host 10.0.20.5 eq 53
+$  30 permit tcp 10.0.10.0 0.0.0.255 host 10.0.20.5 eq 53
+$  40 deny ip any 10.0.20.0 0.0.0.255 log
+$  50 permit ip 10.0.10.0 0.0.0.255 any
+Line 40 must come before line 50. Line 50 permits only real staff addresses, so spoofed sources are dropped too.
+## Where to put them
+TABLE|Type;Place it;Reason|Extended;Near the source;Unwanted traffic is dropped early|Standard;Near the destination;It knows only the source and could block too much
+## Stateless and stateful
+A router ACL is **stateless**: it judges each packet alone. To let replies in, you must write a rule for them, such as `permit tcp any any established`, which only checks for the ACK or RST flag. An attacker can forge that.
+A **stateful firewall** remembers connections. If an inside host opened a connection, the replies are allowed automatically, and everything else from outside is dropped. A **next-generation firewall** adds the application, the user and the content to the decision.
+FLOW|What each one can judge|ACL: addresses and ports|Stateful firewall: plus connections|Next-generation firewall: plus application, user and content
+> Write what is needed, deny the rest, and log the denial. That is least privilege expressed as a rule set.
+DO: Write an ACL that lets guests in 10.0.90.0/24 use the Internet and DNS at 10.0.20.5 but no other address in 10.0.0.0/8. Test it in the ACL lab.
+T|Extended ACL|An access list that can match source, destination, protocol and ports.
+T|Stateful firewall|A firewall that tracks connections and allows replies automatically.
+T|Next-generation firewall|A firewall that also judges application, user and content.
+Q|Where should an extended ACL normally be placed?|Near the source|Near the destination|On every router|On the DNS server|It is exact enough to drop unwanted traffic early.
+Q|Why is a standard ACL placed near the destination?|It cannot name a destination|It works only on outgoing interfaces|It is slower than other lists|It must log all traffic|Near the source, it could block the host from everything.
+Q|Which line allows only HTTPS from any host to 10.0.20.9?|permit tcp any host 10.0.20.9 eq 443|permit udp any host 10.0.20.9 eq 443|permit ip any host 10.0.20.9|permit tcp host 10.0.20.9 any eq 443|Traditional HTTPS uses TCP 443. The destination port follows the destination address.
+Q|What does a stateful firewall remember?|Open connections|Users' passwords|Every packet's content|MAC addresses of all hosts|It uses this table to recognise legitimate replies.
+Q|What does the keyword "established" check?|Whether ACK or RST is set|Whether a session is in a table|Whether the user logged in|Whether the port is above 1023|It is a simple flag check, so a forged packet can pass.
+Q|Users can open websites by IP address but not by name after an ACL is added. Which rule is probably missing?|UDP 53 to the DNS server|TCP 443 to any|ICMP to the gateway|UDP 67 to any|DNS queries fall into the implicit deny.
+Q|An ACL has "deny ip any 10.0.20.0 0.0.0.255" as line 10 and "permit tcp any host 10.0.20.9 eq 443" as line 20. What is the result?|HTTPS to the server is blocked|HTTPS to the server is allowed|Only DNS is allowed|All traffic is allowed|Line 10 matches first and hides line 20.
+Q|Why permit "10.0.10.0 0.0.0.255" and not "any" as the source on an office interface?|It drops packets with forged sources|It is faster to type|It allows more hosts|It turns on logging|Only addresses that belong there should enter from that side.
+Q|Which device can block one web application while allowing others on port 443?|A next-generation firewall|A standard ACL|An unmanaged switch|A stateless extended ACL|It recognises the application, not only the port.
+Q[concepts,1.1]|Which principle does "permit what is needed, deny the rest" follow?|Least privilege|Non-repudiation|High availability|Security by obscurity|Each user or system gets only the access it requires.
+Q|What must you add to a stateless ACL that a stateful firewall handles by itself?|Rules for return traffic|Rules for the source address|Rules for destination ports|An implicit deny|Without connection memory, replies need a rule of their own.
+Q|Which protocol keyword covers TCP, UDP and ICMP together?|ip|tcp|any|all|In an ACL, ip matches every protocol carried by IP.
+
+=== 53 | Radio basics for Wi-Fi | wireless | C1,C2
+GOAL: Choose band, channel and width for a location and read signal values without guessing.
+Wi-Fi is a shared medium. Everyone on the same channel in range must take turns, and only one device can speak at a time. A crowded channel is slow even when the signal is strong.
+## Bands
+TABLE|Band;Range;Channels that do not overlap;Typical trouble|2.4 GHz;Longest;3 (1, 6, 11);Neighbours, Bluetooth, microwave ovens|5 GHz;Medium;About 24;Some channels share with radar (DFS)|6 GHz;Shortest;Up to 59, depending on the country;Needs newer devices, WPA3 only
+In 2.4 GHz, always use **1, 6 or 11**. Channel 3 disturbs both 1 and 6.
+**Channel width** is a trade. A wide channel of 80 MHz is faster for one client but leaves fewer separate channels. In a dense office, 20 or 40 MHz often serves everyone better.
+## Reading the numbers
+Signal strength is measured in **dBm** and is negative. Closer to zero is stronger.
+TABLE|Signal;Quality|-50 dBm;Excellent|-67 dBm;Minimum for voice and video|-75 dBm;Slow and unreliable|-85 dBm;Barely usable
+Every **3 dB** less halves the power, and every 10 dB less is a tenth. **SNR**, the distance between signal and noise, matters as much. With a signal of -65 and noise at -90, the SNR is 25 dB, which is good.
+## What disturbs radio
+- **Co-channel interference**: other access points on the same channel. They take turns, and everyone waits.
+- **Adjacent-channel interference**: overlapping channels, such as 1 and 3. They only hear noise. This is worse.
+- **Absorption, reflection and multipath**: walls, metal, water and people.
+## Standards
+TABLE|Name;Standard;Bands|Wi-Fi 5;802.11ac;5 GHz|Wi-Fi 6 and 6E;802.11ax;2.4, 5 and, with 6E, 6 GHz|Wi-Fi 7;802.11be;2.4, 5 and 6 GHz
+> More power is rarely the answer. Better channels, more access points and lower power usually are.
+DO: Use a Wi-Fi analyser app or `netsh wlan show interfaces` to find your band, channel and signal. Walk to another room and note the change in dB.
+T|dBm|A measure of radio power. For received Wi-Fi it is negative, and closer to zero is stronger.
+T|SNR|Signal-to-noise ratio: how far the signal stands above the background noise, in dB.
+T|Co-channel interference|Access points on the same channel that must share air time.
+Q|Which 2.4 GHz channels do not overlap?|1, 6 and 11|1, 4 and 8|2, 5 and 9|1, 3 and 5|They are 25 MHz apart, wide enough for 20 MHz channels.
+Q|Which signal is the strongest?|-45 dBm|-60 dBm|-70 dBm|-85 dBm|Closer to zero is stronger.
+Q|What signal is commonly planned as the minimum for voice over Wi-Fi?|-67 dBm|-85 dBm|-30 dBm|-90 dBm|Weaker signals cause retries, which voice cannot tolerate.
+Q|Signal is -65 dBm and noise is -90 dBm. What is the SNR?|25 dB|155 dB|-25 dBm|65 dB|SNR is the difference between the two values.
+Q|A signal drops by 3 dB. What happened to its power?|It halved|It doubled|It fell to a tenth|It fell by 3 percent|Three decibels is a factor of two.
+Q|A crowded office has many access points. Which 5 GHz channel width often works best overall?|20 or 40 MHz|160 MHz|320 MHz|Any width, it makes no difference|Narrow channels leave more separate channels to reuse.
+Q|An access point uses channel 3 between neighbours on 1 and 6. What is the effect?|Adjacent-channel interference|Better sharing of air time|Automatic encryption|A Layer 2 loop|Partly overlapping channels disturb each other as noise.
+Q|Which band has the longest range?|2.4 GHz|5 GHz|6 GHz|All are equal|Lower frequencies pass through walls better.
+Q|Why do some 5 GHz access points change channel by themselves?|They detected radar|They ran out of addresses|They lost their DNS server|They found a rogue client|DFS channels must be left when radar is heard.
+Q|Signal is strong, but Wi-Fi is slow at lunch in a busy room. What is the likely cause?|Too many devices share the channel|The signal is too close to zero|The cable is too long|The password is weak|Air time is shared, so a crowded channel is slow.
+Q|Which standard is known as Wi-Fi 6?|802.11ax|802.11ac|802.11be|802.11n|ac is Wi-Fi 5 and be is Wi-Fi 7.
+Q|Which device commonly disturbs 2.4 GHz Wi-Fi?|A microwave oven|A laser printer's toner|An LED monitor's stand|A fibre cable|Microwave ovens leak energy in the same band.
+
+=== 54 | Wi-Fi design and WPA3 | wireless | C2,C4
+GOAL: Compare access point architectures and choose the right security for home, office and guests.
+A **basic service set (BSS)** is one access point radio and its clients, named by a **BSSID**, which looks like a MAC address. Several access points with the same network name, the **SSID**, form an **extended service set**, and clients **roam** between them.
+## Who controls the access points?
+TABLE|Design;How it works;Fits|Autonomous;Each is configured alone;A single shop|Controller-based;Lightweight access points obey a wireless LAN controller;A campus|Cloud-managed;Configured from a web portal;Many small sites
+In a controller design, the access point and the **WLC** talk through **CAPWAP** tunnels: UDP 5246 for control and 5247 for data. User traffic may be tunnelled to the controller, so the access point's port is an **access port**. In **FlexConnect** or autonomous designs, traffic leaves the access point locally, and several SSIDs need a **trunk**.
+## Security
+TABLE|Method;Verdict|WEP;Broken. Never use|WPA with TKIP;Obsolete|WPA2 with AES (CCMP);Acceptable, with a long passphrase|WPA3 with SAE;Preferred
+- **Personal** mode uses one shared passphrase. WPA2 is open to **offline guessing** once an attacker has recorded a handshake. WPA3 replaces the exchange with **SAE**, so each guess needs a live attempt.
+- **Enterprise** mode uses **802.1X**: each user logs in with their own account, checked by a **RADIUS** server. If an employee leaves, you disable one account and not everyone's password.
+FLOW|802.1X with three parts|Supplicant: the laptop|Authenticator: access point or controller|Authentication server: RADIUS
+For guests, use a separate SSID in its own VLAN, client isolation and often a **captive portal**. On open networks, **OWE** encrypts traffic even without a password.
+## What does not help
+Hiding the SSID and filtering MAC addresses stop nobody. Both values can be read from the air and copied.
+> Shared passwords are for homes. In a company, each person proves who they are.
+DO: Check your own router: which security mode is active, is WPS on, and do guests have a separate network? Write down what you would change.
+T|SSID|The name of a wireless network.
+T|WLC|A wireless LAN controller, which manages many access points from one place.
+T|SAE|The key exchange in WPA3-Personal that prevents offline password guessing.
+Q|Which Wi-Fi security should you choose for a new home network?|WPA3 with SAE|WEP|WPA with TKIP|An open network with a hidden SSID|WPA3 is the strongest option. Use WPA2 with AES for older devices.
+Q|What does 802.1X need besides the client and the access point?|An authentication server|A shared passphrase|A second SSID|A captive portal|The RADIUS server checks each user's identity.
+Q|Which protocol connects lightweight access points to their controller?|CAPWAP|OSPF|HSRP|LACP|It uses UDP ports 5246 and 5247.
+Q[crypto,1.3]|Why is WPA2-Personal weaker than WPA3-Personal against password guessing?|A recorded handshake can be attacked offline|Its keys are only 40 bits long|It sends the password in clear text|It has no encryption|With SAE, every guess needs contact with the network.
+Q|An access point serves three SSIDs in different VLANs and forwards traffic locally. Which switch port does it need?|A trunk|An access port in VLAN 1|A routed port|A port in err-disabled state|Each SSID's traffic must keep its VLAN tag.
+Q|What names one access point's radio for clients?|The BSSID|The SSID|The VLAN ID|The router ID|Several access points can share an SSID, but each radio has its own BSSID.
+Q[iam,4.5]|An employee leaves. Why is WPA2/3-Enterprise easier to manage?|You disable one account|You change the password for everyone|You replace the access points|You hide the SSID|With a shared passphrase, every device would need the new one.
+Q[hardening,4.1]|What does client isolation do on a guest network?|Stops guests from reaching each other|Stops guests from using DNS|Gives each guest a public address|Lowers the radio power|Each guest can reach only the gateway.
+Q|How useful is hiding the SSID?|It gives no real protection|It stops skilled attackers|It encrypts all traffic|It replaces a password|The name appears in other frames and is easy to read.
+Q|In which design is each access point configured by itself?|Autonomous|Controller-based|Cloud-managed|FlexConnect|This becomes a burden beyond a few devices.
+Q|In 802.1X, what is the laptop called?|The supplicant|The authenticator|The authentication server|The registrar|The access point or controller is the authenticator.
+Q|What does OWE provide?|Encryption on networks with no password|A login page for guests|Roaming without an SSID|Longer radio range|Opportunistic Wireless Encryption protects traffic but does not prove who runs the network.
+
+=== 55 | WAN links, VPNs and BGP | edge | C1,C3
+GOAL: Compare ways to connect sites, name the VPN types and explain in two sentences what BGP does.
+A **WAN** connects places that are far apart, over a provider's network.
+TABLE|Service;What you get;Weakness|Business Internet (fibre, cable);Cheap and fast;No guaranteed path quality|MPLS;Private paths with agreed quality;Expensive and slow to order|Metro Ethernet;An Ethernet port at each site;Only in some areas|4G and 5G;Quick, no cable;Data limits, changing quality
+Companies often use two Internet lines from different providers and build private tunnels across them. **SD-WAN** automates this: it measures the lines and moves each application to the best one.
+Networks are drawn in familiar shapes. In **hub-and-spoke**, branches connect only to headquarters. In a **full mesh**, everyone connects to everyone, which needs n(n-1)/2 links: 10 sites need 45.
+## VPN
+A **virtual private network** builds a protected tunnel through an untrusted network.
+TABLE|Type;Connects;Usually|Site-to-site;Two networks, always on;IPsec between routers or firewalls|Remote access;One user to the company;TLS or IPsec client on the laptop
+**IPsec** has two useful parts: **IKE** (UDP 500 and 4500) agrees keys, and **ESP** (IP protocol 50) encrypts the traffic. **GRE** builds tunnels that carry multicast and routing protocols, but encrypts nothing. That is why people combine them as **GRE over IPsec**.
+With **full tunnel**, all of a user's traffic goes through the company. With **split tunnel**, only company traffic does, which saves bandwidth but leaves the rest unseen.
+## BGP
+The Internet consists of about 75,000 independent networks, each an **autonomous system (AS)** with a number. **BGP** (TCP 179) is how they tell each other which prefixes they can reach. It is a **path-vector** protocol: it announces the list of AS numbers on the way and chooses by policy and path length, not by speed.
+FLOW|Where each protocol works|OSPF: inside your company|BGP: between companies and providers
+BGP was built on trust. A wrong announcement can pull traffic to the wrong place. **RPKI** lets networks check who may announce a prefix.
+> A tunnel is not automatically encrypted. Ask what the tunnel carries, and what protects it.
+DO: Sketch a company with headquarters and three branches as hub-and-spoke and as full mesh. Count the tunnels in each.
+T|Site-to-site VPN|A permanent encrypted tunnel that joins two networks.
+T|GRE|A simple tunnel protocol that carries many kinds of traffic without encryption.
+T|Autonomous system|A network under one administration with its own number, which speaks BGP to others.
+Q|Which protocol exchanges routes between Internet providers?|BGP|OSPF|HSRP|DHCP|OSPF is used inside an organisation.
+Q|How many links does a full mesh of 6 sites need?|15|6|12|30|6 times 5 divided by 2 is 15.
+Q|Which part of IPsec encrypts the user's traffic?|ESP|IKE|GRE|AH|IKE negotiates keys. AH gives integrity without encryption.
+Q|What does GRE lack?|Encryption|Support for multicast|Support for routing protocols|An outer IP header|Combine it with IPsec to protect its contents.
+Q|An employee's laptop connects to the company from a hotel. Which VPN type is this?|Remote access|Site-to-site|Full mesh|MPLS|One user, not a whole network, is connected.
+Q|What is a drawback of split tunnelling?|Traffic outside the tunnel is not monitored|All traffic becomes slower|Company servers are unreachable|It works only over IPv6|Direct Internet traffic avoids the company's controls.
+Q|Which port does BGP use?|TCP 179|UDP 179|TCP 443|UDP 500|BGP runs over a TCP connection between neighbours.
+Q|What does SD-WAN add to several Internet lines?|It steers applications to the best line|It replaces IP addresses|It removes the need for encryption|It makes each line faster|It measures quality and applies a central policy.
+Q|A new branch needs a connection tomorrow. Which option is the most realistic?|4G or 5G|MPLS|A new fibre route|A leased line|Mobile service needs no building work.
+Q|Two sites are joined by an IPsec tunnel. Large packets fail, small ones pass. What should you suspect?|The tunnel's lower MTU|A wrong BGP number|A missing SSID|A spanning tree loop|IPsec headers reduce the room for data.
+Q|What does BGP mainly use to choose between paths?|Policy and AS path length|Link bandwidth|Hop count of routers|Round-trip time|It does not measure speed.
+Q[hardening,4.1]|What does RPKI help to prevent?|False announcements of prefixes|Weak Wi-Fi passwords|Broadcast storms|Expired DHCP leases|Networks can verify which AS may originate a prefix.
+
+=== 56 | Checkpoint: the edge of the network | edge | C4,C1,C2 | acl
+GOAL: Separate NAT, filter, wireless and tunnel faults with one test for each.
+At the edge, several functions act on the same packet. A fault in one looks like a fault in another, so test them one by one.
+FLOW|What happens to an outgoing packet|Inbound ACL|Routing decision|NAT|Outbound ACL|Provider
+For traffic from inside to outside, Cisco routers route first and translate afterwards. An outbound ACL therefore sees the **translated** source.
+## Case 1
+After a rule change, users cannot open any website by name. `ping 8.8.8.8` works.
+**Answer.** The path and NAT are fine. DNS is blocked. The new ACL has no permit for UDP 53, so the implicit deny takes it.
+## Case 2
+The first ten users work, and the next get no Internet. Routing is correct.
+$ ip nat inside source list 1 pool PUBLIC
+**Answer.** The pool has ten addresses, and `overload` is missing.
+## Case 3
+A meeting room has a signal of -48 dBm but video calls break up. Eleven access points nearby use channel 6.
+**Answer.** The signal is excellent, but the air is crowded. Move to 5 GHz and spread the channels. More power would make it worse.
+## Case 4
+A site-to-site VPN is up. Users can open the intranet, but copying large files stops at 0%.
+**Answer.** MTU. Lower the TCP MSS on the tunnel, and allow the ICMP message "fragmentation needed".
+TABLE|One quick test;Result tells you|Ping the provider's next hop;Is the line up?|Ping an outside address from a PC;Do NAT and routing work?|Resolve a name;Does DNS pass the filter?|Ping with a large size and no fragmenting;Is there an MTU problem?|Move next to the access point;Is it radio or network?
+> When several functions touch a packet, change one thing at a time and test after each change.
+DO: Finish all rule sets in the ACL and firewall rules lab. Note one rule you got wrong and why the order mattered.
+T|Order of operations|The sequence in which a device applies filters, routing and translation to a packet.
+T|MSS clamping|Lowering the TCP segment size at a tunnel so that packets fit.
+T|Change control|Recording and testing changes so that a fault can be linked to its cause.
+Q|Users can ping 8.8.8.8 but cannot open sites by name after an ACL change. What is blocked?|DNS|HTTPS|ICMP|NAT|The path works, so name resolution is the difference.
+Q|A NAT pool holds 10 addresses, and user 11 has no Internet. What is the smallest fix?|Add overload|Add a second router|Renumber the LAN|Raise the TTL|PAT lets many hosts share each address.
+Q|On a Cisco router, which source address does an outbound ACL on the Internet interface see?|The translated public address|The private address|The provider's address|The destination address|For inside-to-outside traffic, NAT is applied before the outbound ACL.
+Q|Signal is excellent, yet calls break up in a room with many access points on one channel. What helps?|Different channels and the 5 GHz band|More transmit power|A hidden SSID|A longer passphrase|The problem is shared air time, not signal strength.
+Q|A VPN carries small packets but not large ones. Which setting is often changed?|TCP MSS|DHCP lease time|OSPF hello timer|Native VLAN|A smaller segment size makes packets fit through the tunnel.
+Q|Which test separates a radio problem from a network problem?|Moving next to the access point|Restarting the web server|Clearing the DNS cache|Changing the user's password|If the fault stays with a perfect signal, look beyond the radio.
+Q|Outside users cannot reach your published web server, but inside users can. What do you check first?|Port forwarding and the inbound rule|The server's web pages|The users' DHCP leases|The spanning tree root|The server works. The fault is on the way in.
+Q|You change three settings at once, and the fault disappears. What is the problem?|You do not know which change fixed it|The router must be restarted|The ACL was deleted|The changes are not saved|Change one thing, test, and record the result.
+Q|An ACL line shows 41,000 matches on "deny ip any any log". What is a good next step?|Read the log to see what is being dropped|Delete the line|Permit everything|Ignore it|The log shows whether the denied traffic is an attack or a missing permit.
+Q[threats,2.3]|A user reports a second network with the company's SSID and a stronger signal in the car park. What could it be?|An evil twin|A DHCP relay|A backup controller|A BGP neighbour|A false access point copies the name to catch connections.
+Q|A traceroute from inside fails at the edge router, though the router itself can ping the Internet. What is likely?|NAT does not match the inside network|The provider's line is down|The router has no default route|The DNS server is wrong|The router uses its own public address. Inside hosts need translation.
+Q|Which single check proves that the provider's line works?|Ping the provider's next hop from the router|Ping the PC's own address|Open the intranet|Show the VLANs|It tests the line without NAT or inside filters.

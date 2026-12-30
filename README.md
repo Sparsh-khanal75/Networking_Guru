@@ -10,14 +10,16 @@ The site is static and has no build step.
 python3 -m http.server 8000 --directory site
 ```
 
-Open http://localhost:8000. Progress is kept in the browser. To host it, serve the `site` folder from any static host.
+Open http://localhost:8000. Progress is kept in the browser.
+
+The live site is https://packet-and-shield.vercel.app. Vercel serves the `site` folder and updates it on every push to `main`.
 
 ## Status
 
 | Phase | Weeks | Content | Labs |
 |---|---|---|---|
 | 1, done | 1 to 5 | Models, Ethernet, subnetting, transport, services (35 days, 420 questions) | Packet journey, subnet workbench, switch and ARP, TCP, DNS, packet capture, tickets |
-| 2 | 6 to 10 | Switching, routing, edge, wireless, operations, troubleshooting | Route lookup, ACL and firewall rules |
+| 2, done | 6 to 10 | Switching, routing, edge, wireless, operations, troubleshooting (35 days, 420 questions) | Route lookup, ACL and firewall rules |
 | 3 | 11 to 16 | Security concepts, cryptography, threats, vulnerabilities, attacks, AI | Cryptography bench |
 | 4 | 17 to 22 | Architecture, resilience, hardening, IAM, monitoring, incident response | SOC console |
 | 5 | 23 to 24 | Governance, risk and final review | Security+ mock exam opens |

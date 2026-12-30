@@ -1,0 +1,261 @@
+=== 64 | A method for troubleshooting | analysis | C1,C5
+GOAL: Work through a fault in seven steps and choose the best starting layer.
+Good troubleshooters are not luckier. They ask better questions and change one thing at a time.
+FLOW|Seven steps|1. Identify the problem|2. Form a theory|3. Test the theory|4. Plan the fix|5. Carry it out|6. Verify everything works|7. Document
+## Step 1 decides the rest
+Before you touch anything, ask:
+- **Who** is affected: one person, one room, one VLAN, everyone?
+- **What** exactly fails, and what still works?
+- **Since when**, and what changed just before?
+- **Can it be repeated**, or does it come and go?
+The scope points at the place. One user: the PC or its port. One VLAN: gateway, trunk or DHCP. One site: the WAN. Everyone: a shared service.
+## Where to begin
+TABLE|Approach;Begin at;Good when|Bottom-up;Cable and port;New cabling, no link light|Top-down;The application;One program fails, the rest works|Divide and conquer;The middle, with a ping;You have no idea yet|Follow the path;The first hop;Traffic stops somewhere on the way|Compare;A working device;The neighbour has no trouble|Swap;A known good part;You suspect hardware
+**Divide and conquer** is usually fastest. If a ping to the server works, layers 1 to 3 are fine, and half the possibilities are gone.
+## Theory, test, result
+Write the theory as a sentence that can be wrong: "If the cable is faulty, then another cable will bring the link up." A test that cannot fail teaches you nothing.
+If the test disproves your theory, put everything back before you try the next one. Otherwise you will be looking for two faults.
+## After the fix
+Ask the user to confirm, and check that nothing else broke. Then write down the symptom, cause and fix. The next person with this fault, perhaps you, will need two minutes instead of two hours.
+> The question "what changed?" solves more faults than any tool.
+DO: Think of the last technical problem you solved. Write it in the seven steps, and mark the step you skipped.
+T|Divide and conquer|Starting in the middle of the stack or path to rule out half the causes at once.
+T|Scope|The set of users, places or services that a fault affects.
+T|Escalation|Handing a problem to someone with more rights or knowledge, with your findings.
+Q|What is the first step in troubleshooting?|Identify the problem|Test a theory|Replace the cable|Document the result|You need symptoms, scope and recent changes before a theory.
+Q|A ping to the server works, but its web page does not load. Which layers can you set aside?|1 to 3|4 to 7|5 to 7|None|The path works, so look at the port, the service and the application.
+Q|Your test disproves the theory. What do you do before testing the next one?|Undo the change you made|Restart the router|Close the ticket|Change two things at once|Leftover changes create new faults and hide the first.
+Q|Only the users in VLAN 30 have no network. Where is the best place to look?|The VLAN's gateway, trunk and DHCP|Each user's cable|The Internet provider|The web browser|All affected users share these parts.
+Q|What makes a good theory?|It can be proved wrong by a test|It fits every possible fault|It needs no test|It blames another team|A clear prediction makes the result useful.
+Q|A PC has no link light. Which approach is sensible?|Bottom-up|Top-down|Checking the application|Reading the web server's log|The fault is at the physical layer.
+Q|Which question most often finds the cause quickly?|What changed just before it began?|How old is the user?|Which browser is the newest?|Who built the network?|Most faults follow a change.
+Q|The fix worked. What is still missing?|Verification and documentation|A second theory|A new cable|A higher priority|Confirm the full function with the user, then record it.
+Q|A colleague's identical PC on the next desk works. Which approach uses this?|Compare|Top-down|Follow the path|Escalate|Differences between the two point to the cause.
+Q|When should you escalate a problem?|When it goes beyond your rights or knowledge|After the first failed test|Never|Before you gather any facts|Pass on what you tested and found.
+Q|A user says "the Internet is broken". What is the best reply?|"Which site, and what do you see?"|"Please restart everything."|"It works for me."|"I will replace your PC."|A precise symptom is worth more than a guess.
+Q|Why change only one thing at a time?|You learn which change had the effect|It is faster in every case|It needs fewer tools|It avoids documentation|With two changes, the cause stays unknown.
+
+=== 65 | Tools on the host | analysis | C1,C4 | tickets
+GOAL: Choose the right command for a question and read the parts of its output that matter.
+You can answer most questions from the user's own computer.
+TABLE|Question;Windows;Linux|My address?;`ipconfig /all`;`ip addr`|My gateway?;`route print`;`ip route`|Does the path work?;`ping`;`ping`|Where does it stop?;`tracert`;`traceroute`|Does the name resolve?;`nslookup`;`dig`|Who is on my subnet?;`arp -a`;`ip neigh`|What is listening here?;`netstat -ano`;`ss -tulpn`|Is a port open?;`Test-NetConnection -Port`;`nc -zv`
+## Reading ping
+TABLE|Result;What it means|Reply;The path works in both directions|Request timed out;No answer: dropped, filtered or lost on the way back|Destination host unreachable, from your own address;No ARP answer on your own subnet|Destination net unreachable, from a router;That router has no route|TTL expired in transit;Probably a routing loop
+A failed ping does not prove that a host is down. Many firewalls drop ICMP. Test the port you need instead:
+$ PS> Test-NetConnection 10.0.20.9 -Port 443
+$ TcpTestSucceeded : True
+$ $ nc -zv 10.0.20.9 443
+$ Connection to 10.0.20.9 443 port [tcp/https] succeeded!
+## Reading listening ports
+$ $ ss -tulpn
+$ tcp LISTEN 0 128 0.0.0.0:22      users:(("sshd",pid=812))
+$ tcp LISTEN 0 511 127.0.0.1:8080  users:(("node",pid=4410))
+**0.0.0.0:22** listens on all interfaces. **127.0.0.1:8080** can be reached only from the machine itself. "It works on the server but not from my PC" is often exactly this line.
+## Testing the speed of a path
+`iperf3` measures the real throughput between two hosts. `mtr` and `pathping` combine ping and traceroute, and show at which hop loss begins. Loss that appears at one hop but not later is harmless: that router just gives ICMP low priority.
+FLOW|Five commands, one minute|ip or ipconfig|ping gateway|ping outside address|nslookup name|test the port
+> Test the service you need, on the port you need. Ping is a hint, not a verdict.
+DO: On your computer, list the listening ports. Choose three, find the program behind each, and say if other computers can reach it.
+T|Listening port|A port on which a program waits for connections.
+T|Loopback|The address 127.0.0.1, by which a computer reaches only itself.
+T|iperf3|A tool that measures throughput between two hosts.
+Q|Which command shows listening ports with their programs on Linux?|ss -tulpn|ip route|dig|traceroute|On Windows, netstat -ano shows the process ID.
+Q|A service listens on 127.0.0.1:8080. Who can reach it?|Only programs on the same machine|Everyone on the subnet|Everyone on the Internet|Only the gateway|It must listen on 0.0.0.0 or the host's address to be reachable.
+Q|"Destination host unreachable" comes from your own address. What failed?|ARP on your subnet|DNS|The far router|The TLS handshake|Your PC found no MAC address for the target or the gateway.
+Q|A ping fails, but Test-NetConnection to port 443 succeeds. What does it mean?|ICMP is filtered, and the service is up|The host is down|DNS is wrong|The cable is faulty|Test the service itself before you judge.
+Q|Which message suggests a routing loop?|TTL expired in transit|Request timed out|Connection refused|Name not found|The packet circled until its TTL was used up.
+Q|mtr shows 60% loss at hop 3 but 0% at the last hop. What should you do?|Nothing, hop 3 limits its ICMP replies|Replace hop 3|Call the provider|Change your DNS|Real loss would continue to the end.
+Q|Which tool measures the throughput between two of your hosts?|iperf3|nslookup|arp|netstat|It sends test traffic and reports the rate.
+Q|Which command asks a specific DNS server on Linux?|dig @9.9.9.9 example.com|dig example.com +port|ip neigh example.com|ss example.com|The @ sign chooses the server.
+Q|How do you see the MAC addresses of neighbours on Windows?|arp -a|ipconfig /flushdns|tracert|route print|On Linux, use ip neigh.
+Q[incident,4.8]|netstat shows an unknown program with a connection to a foreign address. What is a good next step?|Find the process by its ID|Delete the network card|Restart at once|Clear the ARP cache|The -ano option shows the PID. Do not destroy evidence by restarting.
+Q|A web server works at http://localhost on the server but not from other PCs. Which two causes fit?|Loopback binding or a host firewall|Wrong VLAN or a full MAC table|Expired lease or wrong NTP|Bad cable or low PoE|Check ss for the listening address, then the firewall rules.
+Q|Which command follows the path to a host on Windows?|tracert|traceroute|pathping /all|route|Windows uses the short name.
+
+=== 66 | Wireshark: from noise to answer | analysis | C1,C5 | capture
+GOAL: Capture in the right place, filter down to one conversation and read its layers.
+**Wireshark** shows every byte a network card sees. The difficulty is not getting data but getting rid of it.
+## Where to capture
+A switch sends your card only its own traffic, plus broadcasts. To see another host's traffic, capture **on that host** or use **port mirroring**:
+$ monitor session 1 source interface gi1/0/7 both
+$ monitor session 1 destination interface gi1/0/24
+Capture as near to the problem as you can. For "is it the network or the server?", capture on **both** ends and compare. A packet seen leaving one side and never arriving at the other is proof.
+## Two kinds of filter
+TABLE|Kind;When;Syntax|Capture filter;Before: decides what is saved;`host 10.0.20.9 and port 443`|Display filter;After: hides what you do not need;`ip.addr==10.0.20.9 && tcp.port==443`
+Data left out by a capture filter is gone for good. If you are unsure, capture more and filter later.
+## Display filters worth knowing
+TABLE|Filter;Shows|`ip.addr==10.0.10.5`;Everything to or from a host|`tcp.port==443`;One service|`dns.flags.rcode != 0`;Failed DNS answers|`tcp.flags.syn==1 && tcp.flags.ack==0`;Every connection attempt|`tcp.flags.reset==1`;Refused or aborted connections|`tcp.analysis.retransmission`;Repeated segments
+Combine with `&&`, `||` and `!`. To exclude a host, write `!(ip.addr==10.0.10.5)`.
+## The three panes
+FLOW|How to read the window|List: one line for each packet|Details: layers, from Ethernet to application|Bytes: the raw data
+Right-click a packet and choose **Follow, TCP Stream** to see a whole conversation. **Statistics, Conversations** shows who sent the most. That is often the fastest way to begin.
+## Law and privacy
+A capture can contain passwords, letters and private data. Capture only on networks where you have **permission**, keep files safe, and delete them when done.
+> Begin with a question, not with a capture. "Does the server answer the SYN?" needs three packets.
+DO: In the Packet capture lab, open "Normal web visit". Use filters to answer: which DNS server, how many connections, and how long the server took to respond.
+T|Capture filter|A filter set before recording that decides which packets are saved.
+T|Display filter|A filter that hides packets in an existing capture without deleting them.
+T|SPAN|Port mirroring on a switch, which copies traffic to a monitoring port.
+Q|You connect a laptop to a normal switch port and start Wireshark. What do you see of two other PCs' conversation?|Almost nothing but broadcasts|All of it|Only their TCP traffic|Only their passwords|The switch sends unicast frames only to the right port.
+Q|Which display filter shows all traffic to and from 10.0.10.5?|ip.addr==10.0.10.5|host 10.0.10.5|ip.src==10.0.10.5|addr 10.0.10.5|"host" is capture filter syntax, and ip.src shows one direction only.
+Q|Which filter shows only the first packet of each TCP connection?|tcp.flags.syn==1 && tcp.flags.ack==0|tcp.flags.fin==1|tcp.port==1|tcp.len>0|The SYN-ACK has both flags, so ACK must be 0.
+Q|What is the risk of a narrow capture filter?|Packets you need later were never saved|The file becomes too large|The network slows down|The packets are changed|You cannot bring back what was not recorded.
+Q|Which command copies traffic of Gi1/0/7 to an analyser port?|monitor session|switchport mirror|ip flow export|debug ip packet|This is SPAN on Cisco switches.
+Q|What does "Follow TCP Stream" show?|One whole conversation|All DNS answers|The routing table|The MAC table|It joins the segments of one connection in order.
+Q|A SYN leaves the client but is not in the capture on the server. What does this prove?|It was lost or blocked on the way|The server refused it|The client is at fault|The service is not running|Capturing at both ends finds the place of the loss.
+Q|Which filter finds refused or aborted connections?|tcp.flags.reset==1|tcp.flags.push==1|udp|arp|An RST ends or refuses a connection.
+Q|Which menu quickly shows which hosts exchanged the most data?|Statistics, Conversations|File, Export|Edit, Preferences|Help, About|It lists pairs of hosts with bytes and packets.
+Q|What must you have before capturing on a network?|Permission|A Linux computer|A wireless card|The administrator's password|Captures contain other people's private data.
+Q|Which filter shows DNS queries that failed?|dns.flags.rcode != 0|dns.qry.name==0|tcp.port==53|udp.length==0|The response code 0 means no error, and 3 means NXDOMAIN.
+Q|Which expression excludes one host from the view?|!(ip.addr==10.0.10.5)|ip.addr==!10.0.10.5|-ip.addr 10.0.10.5|not host==10.0.10.5|Negate the whole test with brackets.
+
+=== 67 | TCP in a capture | analysis | C1,C4 | capture
+GOAL: Tell from a TCP capture whether the client, the network or the server is slow.
+Users say "it is slow". A capture tells you which part. Measure three times.
+SEQ|Where does the time go?|Client,Server|Client>Server SYN at 0 ms|Server>Client SYN-ACK at 40 ms|Client>Server GET at 41 ms|Server>Client ACK at 81 ms|Server>Client first data at 1,250 ms
+TABLE|Measure;Between;Tells you|Network round trip;SYN and SYN-ACK: 40 ms;The path|Server time;GET and first data, minus one round trip: about 1,170 ms;The application|Transfer;First and last data;Bandwidth and loss
+Here the network is fine. The server needs more than a second to think. Show this to the application team, and the discussion is over.
+## Signs of trouble
+TABLE|You see;Meaning|SYN, SYN, SYN;No answer: filtered, or host down|SYN, then RST;Nothing listens on that port|Retransmissions;Segments were lost|Duplicate ACKs;The receiver has a gap and asks for the missing part|Zero window;The receiver cannot take more: it is overloaded|RST in the middle;A device or program cut the connection
+**Three duplicate ACKs** cause a fast retransmission. Waiting for the timer costs much more: 200 ms or longer each time.
+A **zero window** is often blamed on the network. It is the opposite. The network delivers faster than the receiver can read.
+## Throughput has a limit
+One TCP connection can have only one window of data on the way at a time:
+$ throughput = window size / round-trip time
+$ 64 KB / 0.040 s = 1.6 MB/s = about 13 Mb/s
+A 1 Gb/s line does not help if the window is small and the way is long. **Window scaling** allows larger windows. It is agreed only in the SYN packets, so you must capture the start of the connection.
+## Loss
+Even 1% loss can halve the speed of a long connection, since TCP takes loss as a sign of congestion and slows down.
+> SYN to SYN-ACK is the network. Request to first byte is the server. Measure before you accuse.
+DO: In the Packet capture lab, open the slow upload. Find the round-trip time and the first sign of trouble, then name the guilty side.
+T|Zero window|A TCP message that the receiver's buffer is full and the sender must wait.
+T|Duplicate ACK|A repeated acknowledgement that shows a gap in the received data.
+T|Window scaling|A TCP option, agreed in the handshake, that allows windows above 64 KB.
+Q|Which two packets measure the network round trip best?|SYN and SYN-ACK|GET and first data|FIN and ACK|First and last data|The operating system answers a SYN at once, so little server time is included.
+Q|SYN-ACK arrives after 20 ms, and the first data 2 seconds after the GET. What is slow?|The server's application|The network path|The client's cable|DNS|The path answers quickly. The server takes long to prepare the reply.
+Q|A client sends three SYNs and gets nothing back. What is likely?|A firewall drops them|The port is closed|The window is zero|The certificate has expired|A closed port would answer with RST.
+Q|What does a zero window tell you?|The receiver cannot keep up|The network loses packets|The sender has no data|The server is not listening|The buffer is full because the program reads too slowly.
+Q|What normally triggers a fast retransmission?|Three duplicate ACKs|One RST|A FIN|A zero window|The sender resends without waiting for its timer.
+Q|Window 100 KB, round trip 100 ms. What is the maximum throughput?|1 MB/s|10 MB/s|100 KB/s|10 KB/s|100 KB divided by 0.1 s is 1,000 KB/s.
+Q|Why must a capture include the start of the connection?|Window scaling is agreed in the SYN|The MAC addresses appear only there|The data is sent only there|The FIN is sent there|Without the scale factor, the window values are misleading.
+Q|Many retransmissions appear only on one path. What does this suggest?|Packet loss on that path|A slow application|A wrong password|A full disk|Segments or their ACKs do not arrive.
+Q|How does TCP react to packet loss?|It sends more slowly|It sends faster|It changes the port|It uses UDP|Loss is read as a sign of congestion.
+Q|A connection is reset exactly 60 minutes after its last packet. What is likely?|A firewall's idle timeout|A bad cable|A DNS error|A duplicate IP address|Regular times point to a timer, not to random loss.
+Q|A copy is slow over a 1 Gb/s line to another continent, with no loss. What limits it?|The window size and the round trip|The MAC table|The VLAN|The DNS server|Long distances need large windows.
+Q|SYN is followed at once by RST from the server. What does it mean?|No program listens on that port|The path is blocked silently|The server is overloaded|The client's window is full|The host is up and refuses the connection.
+
+=== 68 | DNS, HTTP and TLS in a capture | analysis | C4,C1 | capture
+GOAL: Read names, response codes and certificates in a capture, even when the content is encrypted.
+Every web visit tells the same story. Once you know it, a missing chapter stands out.
+SEQ|One visit to a website|Laptop,DNS,Web server|Laptop>DNS A shop.example?|DNS>Laptop 203.0.113.10|Laptop>Web server SYN, then handshake|Laptop>Web server Client Hello with SNI|Web server>Laptop Server Hello|Laptop>Web server Encrypted request
+## DNS
+Match question and answer by the **transaction ID**. Look at the response code and the time between them. A query repeated after exactly 5 seconds means that the first server did not answer.
+$ Standard query 0x3a1f A shop.example
+$ Standard query response 0x3a1f No such name
+## HTTP
+Unencrypted HTTP is fully readable: method, path, cookies and even passwords. Filter with `http.request` or `http.response.code >= 400`. If you find a login over HTTP, that is a finding, not a convenience.
+## TLS
+The content is hidden, but much is still visible:
+TABLE|Visible;Where|The site's name;SNI in the Client Hello|Offered versions and ciphers;Client Hello|Chosen version and cipher;Server Hello|Certificate;Readable in TLS 1.2, encrypted in 1.3|Amount and times of data;Every packet
+If the handshake fails, look for an **Alert**. `handshake_failure` means that no common version or cipher exists. `unknown_ca` means the client does not trust the issuer. `certificate_expired` explains itself.
+Since the name in SNI is readable, a firewall can block sites without decrypting. **Encrypted Client Hello (ECH)** will hide this too.
+## What an analyst looks for
+- Names never seen before, or long random ones.
+- Connections at **regular intervals**, such as every 60 seconds. This is **beaconing**: malware that reports to its control server.
+- Much data out and little in, at night.
+- A connection to an IP address **without a DNS query before it**.
+Not one of these is proof. Backup and update programs do the same. They are places to look.
+> Encryption hides what was said. It does not hide who talked, when, how long and how much.
+DO: In the Packet capture lab, find the SNI of the web visit, then the time between the DNS question and the answer. Write one sentence about what an observer would learn.
+T|SNI|Server Name Indication: the site name a client sends in the TLS handshake.
+T|Beaconing|Regular, repeated connections to one destination, typical of malware but also of some normal programs.
+T|TLS alert|A message that says why a TLS handshake or connection failed.
+Q|Which TLS message normally shows the website's name in clear text?|Client Hello|Server Hello|Finished|Application Data|The name is in the SNI extension.
+Q|How do you match a DNS answer to its question?|By the transaction ID|By the TTL|By the MAC address|By the window size|Question and answer carry the same ID.
+Q|A TLS handshake ends with "handshake_failure". What is a common reason?|No shared version or cipher|A wrong DNS record|A full MAC table|An expired DHCP lease|The two sides could not agree on how to encrypt.
+Q[incident,4.8]|A PC connects to one unknown address every 60 seconds, day and night. What is this pattern called?|Beaconing|Jitter|Flooding|Polling loss|It may be malware or a harmless program. Investigate.
+Q|What can an observer still learn from a TLS 1.3 connection?|Addresses, times and amounts of data|The page's text|The password|The cookies|Metadata stays visible even if the content is encrypted.
+Q|Which filter shows HTTP errors?|http.response.code >= 400|http.error==1|tcp.port==404|dns.flags.rcode==4|Codes from 400 to 599 are errors.
+Q[vulns,2.4]|You find a login form sent over HTTP. What is the problem?|Anyone on the path can read the password|The page loads too slowly|The server uses IPv6|The DNS answer is too long|Report it as a finding, and do not use the password.
+Q|A DNS query is repeated after 5 seconds and then goes to another server. What happened?|The first server did not answer|The name does not exist|The answer was signed|The cache was full|Clients try the next server after a timeout.
+Q|Where is the certificate readable in a capture?|In TLS 1.2 but not in TLS 1.3|In TLS 1.3 but not in TLS 1.2|In both|In neither|TLS 1.3 encrypts everything after the Server Hello.
+Q|A client reports "unknown_ca". What does it not trust?|The issuer of the certificate|The DNS server|Its own clock|The gateway|The certificate authority is not in its trust store.
+Q[incident,4.8]|A PC opens a connection to an IP address with no DNS query before it. Why might this interest an analyst?|Malware often uses fixed addresses|It proves an attack|It is impossible in IPv4|It means DNS is encrypted|It is only a hint, as some normal programs do the same.
+Q|Why can a firewall block a site without decrypting TLS?|It reads the SNI|It knows the server's private key|It guesses the content|It asks the user|The name is sent before encryption begins.
+
+=== 69 | Slow, intermittent and hard to catch | analysis | C1,C5
+GOAL: Turn "sometimes slow" into measurements and find a pattern that points to the cause.
+A fault that is always there is easy. The hard ones disappear when you arrive. Do not chase them. Measure until they show a pattern.
+FLOW|From a feeling to a cause|Define: slow means what, in seconds?|Measure all the time|Find the pattern|Match it with other events|Test one cause
+## Patterns and their usual causes
+TABLE|Pattern;Look at|Same time each day;Backup, scan, scheduled job|Every few minutes, exactly;A timer: DHCP, HSRP, ARP, session timeout|Only when it is busy;Congestion, duplex, overloaded device|Only in one place;Wi-Fi coverage, local cable|When it is hot or damp;Hardware, connectors, outdoor links|After about 30 seconds of silence;Idle timeout in a firewall or NAT|Every second attempt;Two servers or paths, one faulty
+The last one deserves attention. With a load balancer or ECMP, each connection goes to one of two paths. If one is broken, half of all attempts fail. It looks random, yet it is as regular as a coin.
+## Read the interface counters
+$ Switch# show interfaces gi1/0/7
+$   Half-duplex, 100Mb/s
+$   5 minute input rate 71,204,000 bits/sec
+$   Total output drops: 48213
+$   1022 input errors, 1022 CRC
+$   318 late collision
+TABLE|Counter;Suspect|CRC;Cable, connector, optic, electrical noise|Late collisions;Duplex mismatch|Output drops;More traffic than the port can send|Runts, giants;Faulty card, or MTU mismatch
+A counter's value means little alone. Clear it with `clear counters`, wait an hour and see whether it **rises**.
+## Four measures of a path
+**Bandwidth** is the capacity. **Throughput** is what you actually get. **Latency** is the delay, and **loss** is what disappears. More bandwidth cures only congestion. It does not shorten the distance.
+> If you cannot reproduce it, record it. A pattern in time is worth more than ten guesses.
+DO: Start a ping to your gateway and one to an outside address for ten minutes, for example with `ping -t`. Compare average, maximum and loss, and say where any spikes begin.
+T|Throughput|The amount of data actually delivered per second, always less than the bandwidth.
+T|Output drops|Packets discarded because a port's queue was full.
+T|CRC error|A frame whose checksum is wrong, usually caused by the cable, connector or interference.
+Q|Exactly half of all connection attempts to a service fail. What should you suspect?|One of two servers or paths is faulty|A bad DNS record for the whole site|A wrong mask on one PC|A full disk on the client|Load is shared, and one half is broken.
+Q|The CRC counter on a port rises steadily. What do you check first?|The cable and connectors|The routing table|The DHCP pool|The server's software|Damaged frames point to the physical layer.
+Q|Calls break up daily at 10:00. What is the best first question?|What is scheduled at 10:00?|Who made the phones?|Is the TTL high enough?|Which VLAN is native?|A fixed time suggests a job such as a backup or scan.
+Q|Output drops grow on an uplink. What does it mean?|More traffic wants out than the link can carry|The cable is broken|The MAC table is full|The clock is wrong|The queue is full. Use QoS, or more capacity.
+Q|A port shows 1,022 CRC errors. What must you know to judge this?|Whether the number is still rising|The colour of the cable|The port's description|The VLAN's name|They may be old. Clear the counters and look again.
+Q|Which counter points to a duplex mismatch?|Late collisions|Output drops|Input rate|Unknown protocol drops|The half-duplex side sees them.
+Q|Idle SSH sessions die after 30 minutes, active ones do not. What is the likely cause?|An idle timeout in a firewall|Packet loss|A weak Wi-Fi signal|A routing loop|Keepalive packets prevent it.
+Q|A company doubles its bandwidth, but a small application to a distant server stays slow. Why?|Latency has not changed|The cable is too thick|DNS is faster now|The TTL is lower|Many small requests wait for the round trip, not for capacity.
+Q|What should you do when a fault cannot be reproduced?|Measure continuously and record times|Close the ticket|Replace all switches|Change several settings|A record will show the pattern the next time.
+Q|What is the difference between bandwidth and throughput?|Capacity compared with what is delivered|Delay compared with loss|Upload compared with download|Wired compared with wireless|Overhead, loss and windows keep throughput below bandwidth.
+Q|Users in one corner of a hall lose Wi-Fi several times a day. What do you check first?|Signal and channel in that corner|The Internet line|The mail server|The OSPF neighbours|A fault tied to a place has a local cause.
+Q|Every 40 seconds, a route vanishes and returns. Which kind of cause fits?|A timer in a routing protocol|A worn-out cable jacket|A user's habit|A slow web server|40 seconds is OSPF's dead interval on Ethernet.
+
+=== 70 | Capstone: the branch is down | analysis | C1,C2,C3,C4 | tickets
+GOAL: Solve a fault with several causes, and write a report that another person can use.
+This is the final case of the networking phase. A branch office calls at 08:05: "Nothing works since the weekend." A new switch was installed on Saturday.
+STACK|The branch network|Internet;198.51.100.0/30 to the provider|R1;NAT, OSPF to headquarters over a VPN|SW1, new;VLAN 10 Staff 10.7.10.0/24, VLAN 20 Phones 10.7.20.0/24|Users;PCs and phones on SW1
+## Evidence
+A staff PC has 169.254.33.8. The phones work. From R1, a ping to 8.8.8.8 works.
+$ SW1# show interfaces trunk
+$ Port      Mode  Status    Native vlan   Vlans allowed
+$ Gi1/0/48  on    trunking  1             20
+You add VLAN 10 to the trunk. The PCs get addresses such as 10.7.10.51. The Internet works now, but the file server at headquarters, 10.1.20.9, does not.
+$ R1# show ip route 10.1.20.9
+$ Gateway of last resort is 198.51.100.1, S* 0.0.0.0/0
+$ R1# show ip ospf neighbor
+$ (empty)
+$ R1# show ip ospf interface tunnel0
+$   Timer intervals configured, Hello 30, Dead 120
+$ HQ# show ip ospf interface tunnel7
+$   Timer intervals configured, Hello 10, Dead 40
+## Two faults, one weekend
+**First**, the new switch did not carry VLAN 10. **Second**, somebody changed the OSPF timers on R1's tunnel, so the neighbour was lost. Packets for headquarters then followed the default route to the Internet, where private addresses go nowhere.
+The first fault hid the second. That is why step 6, **verify everything**, matters: after the first repair, many people would have closed the ticket.
+## The report
+TABLE|Part;Content|Summary;Branch without network from Saturday to Monday 09:10|Impact;22 users, phones not affected|Cause;VLAN 10 missing on the trunk, and different OSPF timers|Fix;Both settings corrected and saved|Prevention;Checklist after switch changes, alert when a neighbour is lost
+> Fixing the fault you found is not the same as fixing the problem. Test every function the user needs before you close.
+DO: Write the report for this case in under 150 words, for a manager. Then list the three tests you would run before you close the ticket.
+T|Hidden fault|A second fault that becomes visible only after the first is repaired.
+T|Post-incident report|A short record of impact, cause, fix and prevention.
+T|Gateway of last resort|Cisco's name for the default route in use.
+Q|Phones work, and staff PCs have 169.254 addresses, on the same new switch. What does this suggest?|A fault with one VLAN|A dead switch|A broken Internet line|A wrong DNS record|The switch and uplink work for VLAN 20, so VLAN 10 is the difference.
+Q|Which single command showed the first cause?|show interfaces trunk|show ip route|show ip ospf neighbor|show arp|Only VLAN 20 was in the allowed list.
+Q|After the first fix, the Internet works but headquarters does not. Which test narrows it best?|Look up the route to 10.1.20.9 on R1|Replace the PC|Restart the phones|Clear the browser cache|The Internet path works, so ask how the router treats this destination.
+Q|Why did packets for 10.1.20.9 go to the Internet provider?|Only the default route matched|NAT changed their destination|The switch sent them there|DNS gave a wrong address|With no OSPF route, the most specific match left was 0.0.0.0/0.
+Q|Why was there no OSPF neighbour on the tunnel?|Hello and dead timers differ|Router IDs differ|The tunnel uses private addresses|The process numbers differ|Both timers must be equal on both sides.
+Q|What would have happened if the ticket was closed after the first fix?|The second fault would have come back as a new ticket|The second fault would have healed itself|The phones would have failed|Nothing at all|Users would still have been without their file server.
+Q|Which measure would best prevent the first fault?|A checklist to run after switch changes|A faster Internet line|A longer DHCP lease|A second phone VLAN|Comparing the trunk before and after would have shown it.
+Q[monitoring,4.4]|Which alert would have revealed the second fault on Saturday?|OSPF neighbour lost|High PoE use|DHCP lease renewed|New DNS record|A syslog alert on ADJCHG arrives within seconds.
+Q|Which part of the report matters most to a manager?|Impact, cause and prevention|The full configuration|The list of all commands|The switch's serial number|Technical detail belongs in an appendix.
+Q|In what order did the investigator work?|From scope to layer to setting|From setting to scope|From the application down only|By replacing parts|Who is affected, where does it stop, and which line is wrong.
+Q|Before closing, which tests are needed?|Internet, file server and phones from the branch|A ping from the router only|A look at the switch's lights|A new cable for each PC|Verify each service that the users need, from where they sit.
+Q|The timers were changed on Saturday by an unknown account. What should you do besides fixing them?|Report it as a possible security incident|Ignore it|Delete the account's log|Turn off OSPF|An unexplained change to a router needs an investigation.
