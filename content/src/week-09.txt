@@ -1,5 +1,6 @@
 === 57 | Managing devices safely | netops | C5,C4,C1
-GOAL: Set up secure access to a device, use discovery protocols wisely and plan power over Ethernet.
+GOAL: Log in to network devices safely, and know who is allowed to do what.
+EASY: A switch is a small computer, and someone can log in to it. Whoever does can switch off your whole company. So you lock this door better than any other: a safe way to log in, a name for each person, and a record of what they did.
 Someone who controls your switches controls your network. Treat management access as the most valuable door.
 $ hostname SW1
 $ ip domain name corp.example
@@ -14,6 +15,7 @@ Use SSH and never Telnet. Allow it only from the management network, and set a l
 ## AAA
 With fifty devices, local passwords do not scale. **AAA** means **authentication** (who are you?), **authorization** (what may you do?) and **accounting** (what did you do?). A central server answers.
 TABLE|Protocol;Transport;Strength|RADIUS;UDP 1812 and 1813;Network access such as Wi-Fi and VPN. Encrypts only the password|TACACS+;TCP 49;Device administration. Encrypts the body and controls single commands
+SEE: Easy to remember: RADIUS is for people who want to use the network. TACACS+ is for people who look after it.
 Keep one local account for the day the server cannot be reached.
 ## Discovery
 **CDP** (Cisco) and **LLDP** (open standard) tell neighbours their name, model, port and address. This is a gift when documenting a network, and also to an attacker. Turn them off on ports that face users or the Internet.
@@ -44,12 +46,14 @@ Q|Which command limits SSH access to addresses in an ACL?|access-class ADMIN-ONL
 Q|Which PoE standard delivers 30 W at the switch port?|802.3at|802.3af|802.3bt|802.1Q|802.3af gives 15.4 W, and 802.3bt gives 60 or 90 W.
 
 === 58 | Seeing the network: syslog, SNMP and NetFlow | netops | C5,C4,4.4
-GOAL: Choose the right source of information for a question and read a syslog message.
+GOAL: Know where to look: the diary, the health check or the call list of the network.
+EASY: A doctor asks what happened, takes your temperature and looks at your bank card statement to see where you have been. Networks have the same three sources: a diary (syslog), a thermometer (SNMP) and an itemised phone bill (NetFlow). Each answers a question the others cannot.
 Three sources answer three different questions.
 TABLE|Source;Question;Transport|syslog;What happened?;UDP 514, or TLS on TCP 6514|SNMP;How is it doing?;UDP 161, traps on 162|NetFlow and IPFIX;Who talked to whom, and how much?;UDP, often 2055 or 4739
+SEE: The middle column is the important one. Choose your source by the question you have.
 ## Syslog
 $ *Mar 3 09:14:22.101: %LINK-3-UPDOWN: Interface Gi1/0/7, changed state to down
-Facility **LINK**, severity **3**, mnemonic **UPDOWN**, then the text. Severity runs from 0 to 7, and **lower is worse**:
+The message looks wild, but it has a simple pattern. **LINK** is the part of the device that speaks. **3** says how serious it is. **UPDOWN** is a short name for the event. Then comes the text for people. Severity runs from 0 to 7, and **lower is worse**:
 TABLE|Level;Name|0;Emergency|1;Alert|2;Critical|3;Error|4;Warning|5;Notice|6;Informational|7;Debug
 `logging trap 4` sends levels 0 to 4 to the server. Send logs to a **central** server: a device that has crashed, or that an attacker controls, cannot be trusted to keep its own.
 ## SNMP
@@ -58,6 +62,7 @@ Versions 1 and 2c use a **community string**, a password in clear text. Use **SN
 ## NetFlow
 A **flow** is a set of packets with the same addresses, ports and protocol. The device reports who, when, how long and how many bytes, but **not the content**. This finds a PC that sent 40 GB abroad at night, even if the traffic was encrypted.
 FLOW|From devices to a dashboard|Devices send logs, counters and flows|Collector stores them|Dashboard shows a baseline|Alert when something leaves it
+SEE: Every device sends its news to one place. There it is stored, drawn and compared with normal days.
 **Port mirroring (SPAN)** goes one step further. It copies whole packets to an analyser.
 All of it depends on correct time. Configure NTP first.
 > Logs tell what happened, SNMP how much, NetFlow between whom. An investigation needs all three.
@@ -79,22 +84,24 @@ Q|Interface use normally reaches 30% on Mondays. Today it is 95%. What is the no
 Q|What does an OID identify?|One value on a managed device|One user in RADIUS|One syslog server|One flow record|The MIB describes what each OID means.
 
 === 59 | Quality of service | netops | C4
-GOAL: Explain why voice needs special treatment and order the QoS tools correctly.
+GOAL: Explain how a phone call stays clear when the line is full.
+EASY: When an ambulance comes, the other cars make way. That does not make the road wider, but the urgent one gets through. QoS does this on a full link: the voice call goes first, and the backup waits. If the road is empty, nobody needs to make way.
 When a link is not full, QoS changes nothing. When it is full, someone must wait, and **QoS** decides who.
 TABLE|Traffic;Hates;Target|Voice;Delay, jitter and loss;Delay under 150 ms, jitter under 30 ms, loss under 1%|Video calls;Similar, needs more bandwidth;Similar|Web and mail;Little;Best effort|Backups;Nothing;May use what is left
 **Delay** is the time a packet takes. **Jitter** is how much the delay varies. A call with a steady 100 ms delay is fine, but one that jumps between 20 and 120 ms breaks up.
 ## The tools, in order
 FLOW|QoS from edge to exit|Classify: what is it?|Mark: write a label|Queue: who goes first?|Police or shape: how much?
-**Marking** writes a label into the packet, so later devices need not look again.
+SEE: Look at the car, put a blue light on it if it is an ambulance, open the lane, and limit how many may use it.
+**Marking** puts a label on the packet. The next devices read the label and need not check again.
 TABLE|Marking;Where;Values|CoS;802.1Q tag, Layer 2;0 to 7|DSCP;IP header, Layer 3;0 to 63
 Voice is marked **EF** (DSCP 46). Because CoS lives in the VLAN tag, it is lost when the frame leaves the trunk. DSCP travels end to end.
 The **trust boundary** is the place where you begin to believe markings. Trust the IP phone, not the PC, or any user could mark a game as voice.
 ## Queues
-**LLQ** gives voice a strict priority queue, limited so it cannot starve the others. **CBWFQ** shares the rest by percentage.
+A queue is a line of waiting packets. **LLQ** is a fast lane for voice, with a limit so the others still get their turn. **CBWFQ** shares the rest of the link by percentage, for example 40% for business and 20% for web.
 ## Policing and shaping
 - **Policing** drops, or marks down, traffic above a limit. Providers use it on what comes in.
 - **Shaping** holds extra packets in a queue and sends them a little later. You use it on what goes out, so the provider does not have to drop.
-**WRED** drops a few packets early, before a queue is full, so TCP senders slow down at different times and not all at once.
+**WRED** throws away a few packets early, before the line of waiting packets is full. So a few senders slow down now, and not all of them at once later.
 > QoS does not create bandwidth. It chooses who suffers when there is not enough.
 DO: A branch has a 20 Mb/s line for voice, a business application, web and backups. Assign each a queue and a percentage, and justify your choice.
 T|Jitter|The variation in delay between packets.
@@ -114,21 +121,25 @@ Q|Calls break up only while the nightly backup runs. What is the best first step
 Q|Which step comes first in a QoS design?|Classification|Queuing|Shaping|Dropping|You must recognise the traffic before you can treat it.
 
 === 60 | Virtual machines, containers and cloud networks | netops | C1,C5
-GOAL: Follow a packet through a virtual network and compare the cloud service models.
-A **hypervisor** lets one physical server run many **virtual machines (VMs)**, each with its own operating system.
+GOAL: Explain virtual computers and the cloud, and follow data through both.
+EASY: One big house can hold many flats. Each flat has its own door, kitchen and tenant, and they do not notice each other. A strong server is such a house, and each flat is a virtual computer. The cloud is a whole city of such houses, where you rent a flat by the hour.
+A **hypervisor** is a program that splits one real server into many virtual ones. Each of these **virtual machines (VMs)** believes it is a real computer, with its own Windows or Linux.
 TABLE|Type;Runs on;Example|Type 1, bare metal;The hardware itself;ESXi, Hyper-V, KVM|Type 2, hosted;A normal operating system;VirtualBox, VMware Workstation
 VMs connect to a **virtual switch** inside the host. Two VMs on one host in one VLAN talk without ever using the physical cable. Your sensors on the physical network will not see it. The host's cable normally needs a **trunk**, since its VMs belong to several VLANs.
-**Containers** share the host's operating system kernel and carry only the application and its libraries. They start in seconds, but the separation is weaker than with VMs.
+**Containers** are lighter. They all share the core of one operating system, the **kernel**. Each one holds only a program and the parts it needs. They start in seconds, but the walls between them are thinner than between VMs.
 STACK|Two ways to share a server|VMs;Application, own operating system, hypervisor, hardware|Containers;Application, shared kernel, hardware
+SEE: A VM is a complete flat with its own kitchen. A container is a room in a shared flat: smaller and faster to set up, but the kitchen is shared.
 **VRF** does for routers what VLANs do for switches: several separate routing tables in one device. Two customers can use 10.0.0.0/8 on the same router.
 ## Cloud
 TABLE|Model;The provider runs;You run|IaaS;Hardware and virtualisation;Operating system, application, data|PaaS;Also the operating system and runtime;Application, data|SaaS;Everything;Your data, users and settings
-Whatever the model, **your data and your accounts are always your responsibility**.
+SEE: Think of pizza. IaaS: you rent the kitchen and cook. PaaS: you bring only the topping. SaaS: you sit down and eat.
+One thing never changes: **your data and your accounts are always your job**, not the provider's.
 A **virtual private cloud (VPC)** is your private network at the provider. The ideas are familiar:
 - A **public subnet** has a route to an Internet gateway. A **private subnet** does not.
 - A **NAT gateway** lets private hosts go out, but nobody come in.
-- A **security group** is a stateful filter on each machine.
+- A **security group** is a small firewall in front of each machine. It remembers conversations, so answers come back in.
 FLOW|A typical web application|Internet|Load balancer: public subnet|Web servers: private subnet|Database: private subnet, only from web servers
+SEE: Only the first door is open to the public. The web servers and the database are in back rooms.
 > The cloud has no new physics. It has subnets, routes and filters, and somebody must still configure them correctly.
 DO: Draw a VPC 10.20.0.0/16 with two public and two private /24 subnets. Mark the route table of each and the rule that protects the database.
 T|Hypervisor|Software that runs several virtual machines on one computer.
@@ -148,15 +159,18 @@ Q|Which port type does a host with VMs in five VLANs normally need?|A trunk|An a
 Q|Which advantage do containers have over VMs?|They start faster and use less memory|They isolate more strongly|They need no host|They cannot be attacked|They do not carry a full operating system.
 
 === 61 | Automating the network | netops | C5
-GOAL: Read JSON, explain a REST call and compare configuration by hand with configuration as data.
+GOAL: Read a simple data format, and see how one change reaches 200 devices.
+EASY: Writing one invitation by hand is fine. For 200 you write a template and let the computer print them. Network people do the same with switches. You will read a little data format today. It looks technical, but it is only names and values, like a form.
 Changing 200 switches by hand takes days, and the 137th will have a typing error. **Automation** makes the same change everywhere and can prove it.
 ## Controllers
-Traditional devices think for themselves. In **software-defined networking**, a **controller** holds the overall picture.
+In a normal network, every device decides for itself. In **software-defined networking**, one central program, the **controller**, sees everything and tells the devices what to do.
 STACK|The three planes|Management plane;How you configure it: SSH, SNMP, API|Control plane;Decides the way: OSPF, STP|Data plane;Forwards the packets
-Tools talk to the controller through its **northbound** API, usually **REST**. The controller talks to devices through its **southbound** API, such as NETCONF, RESTCONF or SSH.
+SEE: Think of a restaurant. The manager writes the rules, the chef decides what to do, and the waiters carry the plates.
+A program that lets other programs give it orders offers an **API**. The controller has two of them. Upwards it talks to your tools: the **northbound** API, usually in a style called **REST**. Downwards it talks to the switches and routers: the **southbound** API, for example with NETCONF, RESTCONF or SSH.
 ## REST and JSON
 REST uses ordinary HTTP. The verb says what you want.
 TABLE|Action;HTTP method|Create;POST|Read;GET|Replace or change;PUT, PATCH|Delete;DELETE
+SEE: Four things you can do with data, and the web word for each.
 A success is 200 or 201. **401** means your login or token is wrong, and **403** that you may not do this.
 $ {
 $   "hostname": "SW1",
@@ -167,6 +181,7 @@ $ }
 Braces hold an **object** with keys and values. Square brackets hold an ordered **array**. Text needs double quotes, while numbers and `true` do not. **YAML** says the same with indentation, and **XML** with tags.
 ## Tools
 TABLE|Tool;Idea;Agent needed?|Ansible;Playbooks in YAML, pushed over SSH;No|Terraform;Describes the wished-for state, mostly cloud;No|Puppet, Chef;Devices fetch their settings;Usually yes
+SEE: Learn the first two. The question in the last column is whether you must install extra software (an agent) on every device.
 Good automation is **idempotent**: if you run it twice, the second run changes nothing. Store the files in **Git**, so every change has an author, a date and a way back.
 FLOW|A safe change|Edit the file|Review by a colleague|Test on one device|Roll out in groups|Verify
 API keys are passwords. They do not belong in scripts or in Git.
@@ -189,7 +204,8 @@ Q|An automated change has an error. How do you limit the damage?|Test on one dev
 Q|Which format uses indentation to show structure?|YAML|JSON|XML|CSV|Ansible playbooks are written in it.
 
 === 62 | AI in network operations | netops | C5
-GOAL: Describe what AI can and cannot do for a network team, and set limits for an agent.
+GOAL: Know what AI can do for a network team, and which limits it needs.
+EASY: Think of a new colleague who has read everything, answers at once and is sometimes completely wrong, with great confidence. You would let them help, but you would check their work and not give them the master key. That is a good way to treat AI in a network team.
 AI helps a network team in three different ways. It is worth keeping them apart.
 TABLE|Kind;What it does;Example|Predictive;Learns normal behaviour and forecasts;This link will be full in six weeks|Generative;Writes text or configuration on request;Explain this ACL|Agentic;Plans several steps and uses tools;Find the fault, propose a fix, open a ticket
 **Predictive** systems compare measurements with a learned baseline. They find slow changes no fixed threshold would catch, such as an optic that is slowly dying. They also raise false alarms after every planned change.
@@ -197,7 +213,8 @@ TABLE|Kind;What it does;Example|Predictive;Learns normal behaviour and forecasts
 **Agentic** systems act. An agent receives a goal, decides what to check, runs tools and looks at the result. That saves time at night. It also means that a mistake is carried out, not just written down.
 ## Guardrails for an agent
 FLOW|How much freedom?|Read only: look and report|Propose: a person approves|Act within limits: known, reversible changes|Act freely: rarely justified
-- Give it its own account with **least privilege**, never an administrator's.
+SEE: The risk grows with every arrow. Most teams should stay in the first two boxes.
+- Give it its own account that may do only what it needs. This rule is called **least privilege**. Never give it an administrator's account.
 - Require approval for anything that can cause an outage.
 - **Log** every step, so you can see what it did and why.
 - Make sure each change can be undone.
@@ -223,7 +240,8 @@ Q|You receive a generated ACL. What is the right next step?|Review it and test i
 Q|Which level of freedom suits an agent that is new to your network?|Read and report only|Act freely|Change routing without approval|Manage all user passwords|Extend its rights as it proves reliable.
 
 === 63 | Checkpoint: operating a network | netops | C5,C4,4.4 | capture
-GOAL: Use logs, counters and flows together to explain one incident from start to finish.
+GOAL: Put clues from several sources together and explain what happened one night.
+EASY: You come to work, and everyone complains that the network is slow. You have a few lines from the diary and two graphs. Like in a crime story, you put the events in order of time, and the last one is explained by the first.
 An operator's skill is putting pieces in order. Here is one morning.
 $ 02:10:07 SW3 %SYS-5-CONFIG_I: Configured from console by jsmith on vty0 (10.0.99.44)
 $ 02:11:30 SW3 %LINK-3-UPDOWN: Interface Gi1/0/48, changed state to down
@@ -231,6 +249,7 @@ $ 02:11:32 R1  %OSPF-5-ADJCHG: Nbr 3.3.3.3 on Gi0/2 from FULL to DOWN
 $ 02:11:33 R1  %LINEPROTO-5-UPDOWN: Line protocol on Gi0/2, changed state to down
 SNMP shows the backup line at 98% since 02:12. NetFlow shows that most of it is a backup from 10.0.30.8.
 FLOW|The story|02:10 a change on SW3|02:11 its uplink goes down|OSPF moves traffic to the backup line|The nightly backup fills it|08:00 users complain
+SEE: One small change at night, and four things follow from it. The users only see the last one.
 **What it means.** The slow morning is not a provider problem. A configuration change took down the main uplink. The routing protocol did what it should. The backup traffic then used up the small line.
 **What to do.** Undo the change on SW3. Then ask three questions: was the change approved, why did nobody get an alert at 02:11, and why has backup traffic no low-priority class?
 **And one more.** Was it really jsmith? The login came from 10.0.99.44, the management network, at two in the morning. Ask, and look at the AAA accounting log. An operator's incident can also be a security incident.

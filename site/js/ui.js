@@ -1,3 +1,4 @@
+import { setWords } from './words.js';
 // Small shared helpers: escaping, inline formatting, lesson figures, content loading.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -10,7 +11,7 @@ export const pick = a => a[rnd(a.length)];
 let idx;
 const weeks = new Map();
 const getJSON = async f => { const r = await fetch(f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
-export const loadIndex = async () => idx = await getJSON('content/index.json');
+export const loadIndex = async () => { const [i, w] = await Promise.all([getJSON('content/index.json'), getJSON('content/words.json')]); setWords(w); return idx = i; };
 export const index = () => idx;
 // One hue per topic, in course order, so neighbouring topics differ.
 export const hue = skill => 'c' + Math.max(0, Object.keys(idx.skills).indexOf(skill)) % 8;
@@ -55,10 +56,16 @@ export function ladder(who, msgs) {
     return `<div class="lrow">${who.map((_, i) => `<i style="grid-column:${i + 1}"></i>`).join('')}<div class="msg ${b < a ? 'left' : ''} ${m.cls || ''}" style="grid-column:${lo + 1}/span ${span};margin-inline:${50 / span}%"><span>${fmt(m.text)}</span></div></div>`;
   }).join('')}</div></div>`;
 }
+// Commands and output: each line stands beside its meaning in everyday words.
+const codeBlock = v => {
+  const text = v.map(x => Array.isArray(x) ? x[0] : x), wide = text.some(t => t.length > 44);
+  return `<div class="cmds ${wide ? 'wide' : ''}">${v.map((x, i) => `<div><code>${esc(text[i]) || '&nbsp;'}</code>${Array.isArray(x) ? `<span>${esc(x[1])}</span>` : ''}</div>`).join('')}</div>`;
+};
 export const lessonBody = body => body.map(([k, ...v]) =>
   k === 'h' ? `<h2>${fmt(v[0])}</h2>` :
   k === 'p' ? `<p>${fmt(v[0])}</p>` :
   k === 'key' ? `<p class="key">${fmt(v[0])}</p>` :
   k === 'ul' ? `<ul>${v.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` :
-  k === 'code' ? `<pre tabindex="0"><code>${v.map(esc).join('\n')}</code></pre>` :
+  k === 'see' ? `<p class="see"><b>How to read it.</b> ${fmt(v[0])}</p>` :
+  k === 'code' ? codeBlock(v) :
   figure[k](v)).join('');

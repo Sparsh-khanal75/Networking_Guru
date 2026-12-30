@@ -180,12 +180,12 @@
   "days": 70,
   "questions": 840,
   "terms": 210,
-  "words": 20793,
+  "words": 29753,
   "answerPositions": [
    201,
-   225,
-   193,
-   221
+   226,
+   194,
+   219
   ],
   "longestIsCorrect": 0.398,
   "security": [
@@ -274,8 +274,8 @@
     "C1"
    ],
    "lab": "journey",
-   "goal": "Describe what happens between typing an address and seeing a page, and name who handles each step.",
-   "words": 328
+   "goal": "Explain what happens between typing an address and seeing the page.",
+   "words": 652
   },
   {
    "day": 2,
@@ -286,8 +286,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Tell apart the devices on a network by what they read, and recognise common network layouts.",
-   "words": 341
+   "goal": "Know the boxes in a network and what each one is for.",
+   "words": 515
   },
   {
    "day": 3,
@@ -298,8 +298,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Place any protocol or fault at the right layer and use the layers to troubleshoot in order.",
-   "words": 306
+   "goal": "Say on which of seven levels a problem sits, from the cable up to the program.",
+   "words": 434
   },
   {
    "day": 4,
@@ -310,8 +310,8 @@
     "C1"
    ],
    "lab": "journey",
-   "goal": "Explain which headers are added, which are rewritten at each hop, and which stay the same end to end.",
-   "words": 328
+   "goal": "See how data is packed for its journey, and which part of the packing is replaced on the way.",
+   "words": 459
   },
   {
    "day": 5,
@@ -322,8 +322,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Convert any octet between decimal, binary and hex quickly enough to use it in subnetting.",
-   "words": 297
+   "goal": "Read and write small numbers in binary and hex, the way network devices see them.",
+   "words": 414
   },
   {
    "day": 6,
@@ -334,8 +334,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Choose the right cable for a link and recognise a physical fault from its symptoms.",
-   "words": 332
+   "goal": "Choose the right cable and spot a bad one.",
+   "words": 439
   },
   {
    "day": 7,
@@ -346,8 +346,8 @@
     "C1"
    ],
    "lab": "journey",
-   "goal": "Explain a full journey from laptop to server using every idea from this week.",
-   "words": 294
+   "goal": "Tell the whole story of one request, from your laptop to the website and back.",
+   "words": 377
   },
   {
    "day": 8,
@@ -359,8 +359,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Name each field of an Ethernet frame and say which device uses it.",
-   "words": 285
+   "goal": "Read the label on the wrapper that carries data over a cable.",
+   "words": 372
   },
   {
    "day": 9,
@@ -372,8 +372,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Read a MAC address, identify its parts and explain why it is not proof of identity.",
-   "words": 305
+   "goal": "Read a device's hardware address, and know why it does not prove who someone is.",
+   "words": 428
   },
   {
    "day": 10,
@@ -384,8 +384,8 @@
     "C2"
    ],
    "lab": "switch",
-   "goal": "Predict exactly which ports a switch will send a frame out of.",
-   "words": 306
+   "goal": "Predict where a switch will send your data, and why.",
+   "words": 413
   },
   {
    "day": 11,
@@ -397,8 +397,8 @@
     "C1"
    ],
    "lab": "switch",
-   "goal": "Explain when a host uses ARP, what it asks for, and why ARP can be abused.",
-   "words": 303
+   "goal": "Explain how a computer finds the hardware address that belongs to an IP address.",
+   "words": 393
   },
   {
    "day": 12,
@@ -410,8 +410,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Count collision and broadcast domains and recognise a duplex mismatch.",
-   "words": 279
+   "goal": "Know why devices sometimes talk over each other, and spot the wrong setting that causes it.",
+   "words": 406
   },
   {
    "day": 13,
@@ -423,8 +423,8 @@
     "C1"
    ],
    "lab": "tickets",
-   "goal": "Read the output of show interfaces and turn each counter into a cause.",
-   "words": 303
+   "goal": "Read a switch port's error counters and say what each one points to.",
+   "words": 453
   },
   {
    "day": 14,
@@ -436,8 +436,8 @@
     "C1"
    ],
    "lab": "switch",
-   "goal": "Diagnose three Layer 2 faults from evidence alone.",
-   "words": 303
+   "goal": "Solve three real problems from clues alone.",
+   "words": 363
   },
   {
    "day": 15,
@@ -448,8 +448,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Split an address into network and host parts and read the important fields of the IP header.",
-   "words": 310
+   "goal": "Split an address into \"which network\" and \"which device\".",
+   "words": 395
   },
   {
    "day": 16,
@@ -460,8 +460,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Convert between mask and prefix, and find network, broadcast and usable hosts for a /24 to /30.",
-   "words": 271
+   "goal": "Work out how big a network is, where it starts and where it ends.",
+   "words": 379
   },
   {
    "day": 17,
@@ -472,8 +472,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Answer any /24 to /30 question in under 30 seconds.",
-   "words": 305
+   "goal": "Answer the four usual questions about network sizes with a fixed recipe.",
+   "words": 366
   },
   {
    "day": 18,
@@ -484,8 +484,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Work with prefixes from /8 to /23 without losing track of the octets.",
-   "words": 248
+   "goal": "Use the same recipe for bigger networks.",
+   "words": 309
   },
   {
    "day": 19,
@@ -496,8 +496,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Design an address plan where each network gets a subnet that fits it.",
-   "words": 258
+   "goal": "Give each group of devices a network that fits its size.",
+   "words": 323
   },
   {
    "day": 20,
@@ -508,8 +508,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Recognise special ranges on sight and summarise several networks into one route.",
-   "words": 266
+   "goal": "Recognise special addresses at a glance, and replace several signposts with one.",
+   "words": 366
   },
   {
    "day": 21,
@@ -520,8 +520,8 @@
     "C1"
    ],
    "lab": "subnet",
-   "goal": "Produce and defend a complete address plan, then find the faults in someone else's.",
-   "words": 242
+   "goal": "Plan all addresses for a new office, and find the mistakes in someone else's plan.",
+   "words": 311
   },
   {
    "day": 22,
@@ -533,8 +533,8 @@
     "C5"
    ],
    "lab": "tickets",
-   "goal": "Explain what ping and traceroute prove, and what they do not.",
-   "words": 341
+   "goal": "Test a connection with ping and traceroute, and know what the results do not prove.",
+   "words": 468
   },
   {
    "day": 23,
@@ -546,8 +546,8 @@
     "C1"
    ],
    "lab": "tcp",
-   "goal": "Explain how one computer holds hundreds of conversations at once, and know the common ports.",
-   "words": 258
+   "goal": "Explain how one computer talks to many programs at once, and learn the most common port numbers.",
+   "words": 399
   },
   {
    "day": 24,
@@ -558,8 +558,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Explain why some applications choose UDP and what they give up.",
-   "words": 308
+   "goal": "Know when it is better to send fast than to check that everything arrived.",
+   "words": 396
   },
   {
    "day": 25,
@@ -570,8 +570,8 @@
     "C1"
    ],
    "lab": "tcp",
-   "goal": "Write the flags, sequence numbers and acknowledgement numbers of a handshake from memory.",
-   "words": 305
+   "goal": "Follow the three messages that open a reliable connection.",
+   "words": 411
   },
   {
    "day": 26,
@@ -582,8 +582,8 @@
     "C1"
    ],
    "lab": "tcp",
-   "goal": "Explain how TCP recovers from loss, controls speed and ends a connection.",
-   "words": 311
+   "goal": "Explain what happens when data gets lost, and how a connection ends.",
+   "words": 389
   },
   {
    "day": 27,
@@ -594,8 +594,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Shorten, expand and classify IPv6 addresses.",
-   "words": 275
+   "goal": "Read the new, long kind of address and write it in its short form.",
+   "words": 423
   },
   {
    "day": 28,
@@ -606,8 +606,8 @@
     "C1"
    ],
    "lab": "capture",
-   "goal": "Tell the story of a connection from its packets.",
-   "words": 283
+   "goal": "Read a recording of a real connection like a short story.",
+   "words": 405
   },
   {
    "day": 29,
@@ -618,8 +618,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Explain how an IPv6 host gets an address, finds its router and finds its neighbours.",
-   "words": 303
+   "goal": "Explain how a device gets its new-style address without asking a server.",
+   "words": 430
   },
   {
    "day": 30,
@@ -631,8 +631,8 @@
     "C4"
    ],
    "lab": "tickets",
-   "goal": "Trace the four DHCP messages and diagnose why a client has no address.",
-   "words": 321
+   "goal": "Explain how your phone gets its address, and why it sometimes gets none.",
+   "words": 466
   },
   {
    "day": 31,
@@ -644,8 +644,8 @@
     "C1"
    ],
    "lab": "dns",
-   "goal": "Follow a name from the browser to the authoritative server and explain where each answer is cached.",
-   "words": 303
+   "goal": "Follow a website's name on its way to becoming an address.",
+   "words": 411
   },
   {
    "day": 32,
@@ -657,8 +657,8 @@
     "C1"
    ],
    "lab": "dns",
-   "goal": "Choose the right record type and separate a DNS fault from a network fault in under a minute.",
-   "words": 305
+   "goal": "Know the most important kinds of DNS entry, and find out quickly whether DNS is the problem.",
+   "words": 461
   },
   {
    "day": 33,
@@ -670,8 +670,8 @@
     "C1"
    ],
    "lab": "capture",
-   "goal": "Read an HTTP exchange, interpret status codes and explain what HTTPS adds.",
-   "words": 289
+   "goal": "Read what a browser and a website say to each other, and what the padlock really means.",
+   "words": 461
   },
   {
    "day": 34,
@@ -683,8 +683,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Match everyday services to their protocols and spot the insecure choice.",
-   "words": 294
+   "goal": "Match everyday jobs, such as email and file copying, to the safe tool for each.",
+   "words": 401
   },
   {
    "day": 35,
@@ -696,8 +696,8 @@
     "C4"
    ],
    "lab": "tickets",
-   "goal": "Take four service complaints and prove in each case which service is at fault.",
-   "words": 300
+   "goal": "Find out which part is really broken when someone says \"the Internet is down\".",
+   "words": 358
   },
   {
    "day": 36,
@@ -708,8 +708,8 @@
     "C2"
    ],
    "lab": "switch",
-   "goal": "Explain what a VLAN separates, assign access ports and predict who receives a broadcast.",
-   "words": 271
+   "goal": "Split one switch into separate networks, and explain why you would want to.",
+   "words": 393
   },
   {
    "day": 37,
@@ -720,8 +720,8 @@
     "C2"
    ],
    "lab": null,
-   "goal": "Carry several VLANs between switches and find a trunk that drops one of them.",
-   "words": 314
+   "goal": "Carry several separate networks over one cable, and find out why one of them does not arrive.",
+   "words": 457
   },
   {
    "day": 38,
@@ -733,8 +733,8 @@
     "C3"
    ],
    "lab": null,
-   "goal": "Compare router-on-a-stick with a Layer 3 switch and fix a VLAN that cannot leave its subnet.",
-   "words": 285
+   "goal": "Let separate networks talk to each other in a controlled way.",
+   "words": 453
   },
   {
    "day": 39,
@@ -745,8 +745,8 @@
     "C2"
    ],
    "lab": "switch",
-   "goal": "Explain what a Layer 2 loop does and work out the root bridge and the blocked port.",
-   "words": 301
+   "goal": "Explain why a cable circle stops a whole network, and how switches prevent it.",
+   "words": 449
   },
   {
    "day": 40,
@@ -757,8 +757,8 @@
     "C2"
    ],
    "lab": null,
-   "goal": "Choose the right protection for each port and recover a port in err-disabled state.",
-   "words": 305
+   "goal": "Protect each switch port the right way, and bring a switched-off port back.",
+   "words": 465
   },
   {
    "day": 41,
@@ -769,8 +769,8 @@
     "C2"
    ],
    "lab": null,
-   "goal": "Bundle links so spanning tree sees one, and find the setting that stops a bundle from forming.",
-   "words": 292
+   "goal": "Join several cables into one stronger link, and find out why joining sometimes fails.",
+   "words": 447
   },
   {
    "day": 42,
@@ -782,8 +782,8 @@
     "C4"
    ],
    "lab": "tickets",
-   "goal": "Read switch output, find the one wrong setting and name the command that proves it.",
-   "words": 298
+   "goal": "Find one wrong setting on a switch, and name the command that proves it.",
+   "words": 379
   },
   {
    "day": 43,
@@ -794,8 +794,8 @@
     "C3"
    ],
    "lab": "route",
-   "goal": "Read every part of a route line and decide where a router will send a packet.",
-   "words": 280
+   "goal": "Read a router's list of signs and say where a packet goes next.",
+   "words": 422
   },
   {
    "day": 44,
@@ -806,8 +806,8 @@
     "C3"
    ],
    "lab": "route",
-   "goal": "Apply longest prefix, administrative distance and metric in the right order.",
-   "words": 239
+   "goal": "Explain how a router chooses when several signs fit.",
+   "words": 341
   },
   {
    "day": 45,
@@ -818,8 +818,8 @@
     "C3"
    ],
    "lab": "route",
-   "goal": "Write static, default and floating static routes, and know when each is the right choice.",
-   "words": 275
+   "goal": "Write routes by hand, and know when that is a good idea.",
+   "words": 400
   },
   {
    "day": 46,
@@ -830,8 +830,8 @@
     "C3"
    ],
    "lab": null,
-   "goal": "Explain how OSPF routers become neighbours, share a map and calculate the best path.",
-   "words": 323
+   "goal": "Explain how routers share a map and find the best way on it.",
+   "words": 476
   },
   {
    "day": 47,
@@ -842,8 +842,8 @@
     "C3"
    ],
    "lab": null,
-   "goal": "Configure single-area OSPF, verify it in three commands and find why a neighbour is missing.",
-   "words": 294
+   "goal": "Set up OSPF, check it with three commands, and find out why two routers do not see each other.",
+   "words": 450
   },
   {
    "day": 48,
@@ -854,8 +854,8 @@
     "C3"
    ],
    "lab": null,
-   "goal": "Explain how two routers share one gateway address and predict which becomes active.",
-   "words": 294
+   "goal": "Explain how two routers stand in for each other so nobody notices a failure.",
+   "words": 475
   },
   {
    "day": 49,
@@ -867,8 +867,8 @@
     "C2"
    ],
    "lab": "route",
-   "goal": "Trace a packet through several routers, predict each decision and find the missing route.",
-   "words": 305
+   "goal": "Follow a packet there and back, and find the missing sign.",
+   "words": 415
   },
   {
    "day": 50,
@@ -880,8 +880,8 @@
     "C3"
    ],
    "lab": "journey",
-   "goal": "Follow an address through NAT in both directions and tell static, dynamic and overloaded NAT apart.",
-   "words": 283
+   "goal": "Explain how a whole home shares one public address.",
+   "words": 476
   },
   {
    "day": 51,
@@ -892,8 +892,8 @@
     "C4"
    ],
    "lab": "acl",
-   "goal": "Read an ACL from top to bottom, predict the result and find the rule that never matches.",
-   "words": 278
+   "goal": "Read a router's list of \"allow\" and \"block\" rules, and find the rule that never works.",
+   "words": 464
   },
   {
    "day": 52,
@@ -904,8 +904,8 @@
     "C4"
    ],
    "lab": "acl",
-   "goal": "Write an extended ACL for a requirement, choose where to put it and explain what a stateful firewall adds.",
-   "words": 307
+   "goal": "Write rules that allow exactly what is needed, and explain what a real firewall does better.",
+   "words": 495
   },
   {
    "day": 53,
@@ -917,8 +917,8 @@
     "C2"
    ],
    "lab": null,
-   "goal": "Choose band, channel and width for a location and read signal values without guessing.",
-   "words": 288
+   "goal": "Choose a good Wi-Fi channel and tell whether a signal is strong enough.",
+   "words": 392
   },
   {
    "day": 54,
@@ -930,8 +930,8 @@
     "C4"
    ],
    "lab": null,
-   "goal": "Compare access point architectures and choose the right security for home, office and guests.",
-   "words": 300
+   "goal": "Choose the right Wi-Fi protection for a home, an office and guests.",
+   "words": 465
   },
   {
    "day": 55,
@@ -943,8 +943,8 @@
     "C3"
    ],
    "lab": null,
-   "goal": "Compare ways to connect sites, name the VPN types and explain in two sentences what BGP does.",
-   "words": 335
+   "goal": "Know the ways to connect distant offices, what a VPN does, and what BGP is.",
+   "words": 593
   },
   {
    "day": 56,
@@ -957,8 +957,8 @@
     "C2"
    ],
    "lab": "acl",
-   "goal": "Separate NAT, filter, wireless and tunnel faults with one test for each.",
-   "words": 306
+   "goal": "Tell apart four faults that look the same, with one simple test for each.",
+   "words": 392
   },
   {
    "day": 57,
@@ -971,8 +971,8 @@
     "C1"
    ],
    "lab": null,
-   "goal": "Set up secure access to a device, use discovery protocols wisely and plan power over Ethernet.",
-   "words": 309
+   "goal": "Log in to network devices safely, and know who is allowed to do what.",
+   "words": 465
   },
   {
    "day": 58,
@@ -985,8 +985,8 @@
     "4.4"
    ],
    "lab": null,
-   "goal": "Choose the right source of information for a question and read a syslog message.",
-   "words": 294
+   "goal": "Know where to look: the diary, the health check or the call list of the network.",
+   "words": 415
   },
   {
    "day": 59,
@@ -997,8 +997,8 @@
     "C4"
    ],
    "lab": null,
-   "goal": "Explain why voice needs special treatment and order the QoS tools correctly.",
-   "words": 313
+   "goal": "Explain how a phone call stays clear when the line is full.",
+   "words": 420
   },
   {
    "day": 60,
@@ -1010,8 +1010,8 @@
     "C5"
    ],
    "lab": null,
-   "goal": "Follow a packet through a virtual network and compare the cloud service models.",
-   "words": 291
+   "goal": "Explain virtual computers and the cloud, and follow data through both.",
+   "words": 460
   },
   {
    "day": 61,
@@ -1022,8 +1022,8 @@
     "C5"
    ],
    "lab": null,
-   "goal": "Read JSON, explain a REST call and compare configuration by hand with configuration as data.",
-   "words": 300
+   "goal": "Read a simple data format, and see how one change reaches 200 devices.",
+   "words": 472
   },
   {
    "day": 62,
@@ -1034,8 +1034,8 @@
     "C5"
    ],
    "lab": null,
-   "goal": "Describe what AI can and cannot do for a network team, and set limits for an agent.",
-   "words": 316
+   "goal": "Know what AI can do for a network team, and which limits it needs.",
+   "words": 395
   },
   {
    "day": 63,
@@ -1048,8 +1048,8 @@
     "4.4"
    ],
    "lab": "capture",
-   "goal": "Use logs, counters and flows together to explain one incident from start to finish.",
-   "words": 250
+   "goal": "Put clues from several sources together and explain what happened one night.",
+   "words": 351
   },
   {
    "day": 64,
@@ -1061,8 +1061,8 @@
     "C5"
    ],
    "lab": null,
-   "goal": "Work through a fault in seven steps and choose the best starting layer.",
-   "words": 314
+   "goal": "Use a calm, seven-step way to solve any fault.",
+   "words": 399
   },
   {
    "day": 65,
@@ -1074,8 +1074,8 @@
     "C4"
    ],
    "lab": "tickets",
-   "goal": "Choose the right command for a question and read the parts of its output that matter.",
-   "words": 284
+   "goal": "Choose the right command for a question and read the important part of its answer.",
+   "words": 420
   },
   {
    "day": 66,
@@ -1087,8 +1087,8 @@
     "C5"
    ],
    "lab": "capture",
-   "goal": "Capture in the right place, filter down to one conversation and read its layers.",
-   "words": 296
+   "goal": "Record traffic and filter it until only the interesting part is left.",
+   "words": 414
   },
   {
    "day": 67,
@@ -1100,8 +1100,8 @@
     "C4"
    ],
    "lab": "capture",
-   "goal": "Tell from a TCP capture whether the client, the network or the server is slow.",
-   "words": 330
+   "goal": "Tell from a recording whether the computer, the network or the server is slow.",
+   "words": 462
   },
   {
    "day": 68,
@@ -1113,8 +1113,8 @@
     "C1"
    ],
    "lab": "capture",
-   "goal": "Read names, response codes and certificates in a capture, even when the content is encrypted.",
-   "words": 321
+   "goal": "See what a recording still reveals when the content is scrambled.",
+   "words": 427
   },
   {
    "day": 69,
@@ -1126,8 +1126,8 @@
     "C5"
    ],
    "lab": null,
-   "goal": "Turn \"sometimes slow\" into measurements and find a pattern that points to the cause.",
-   "words": 293
+   "goal": "Turn \"it is sometimes slow\" into numbers, and find the pattern.",
+   "words": 442
   },
   {
    "day": 70,
@@ -1141,8 +1141,8 @@
     "C4"
    ],
    "lab": "tickets",
-   "goal": "Solve a fault with several causes, and write a report that another person can use.",
-   "words": 303
+   "goal": "Solve a case with more than one fault, and write a report others can use.",
+   "words": 466
   }
  ]
 }

@@ -1,7 +1,8 @@
 === 22 | ICMP, ping, traceroute and MTU | transport | C1,C5 | tickets
-GOAL: Explain what ping and traceroute prove, and what they do not.
+GOAL: Test a connection with ping and traceroute, and know what the results do not prove.
+EASY: When you shout in the mountains, the echo tells you that there is a wall and how far away it is. Ping does this with a computer. Traceroute goes further and shows every stop on the way. Both are the first tools you will use when something does not work.
 **ICMP** is the network's messenger. It carries test messages and error reports inside IP packets, with protocol number 1. It has types and codes, not ports.
-TABLE|Type;Name;When you see it|0;Echo reply;Answer to a ping|3;Destination unreachable;No route, or a port or host refuses|5;Redirect;A router suggests a better gateway|8;Echo request;A ping|11;Time exceeded;TTL reached zero
+TABLE|Type;Name;When you see it|8;Echo request;A ping goes out: "Are you there?"|0;Echo reply;The answer to a ping: "Yes"|3;Destination unreachable;"I cannot deliver this"|5;Redirect;"Use that other router, it is closer"|11;Time exceeded;"This packet passed too many routers, so I threw it away"
 ## Reading ping results
 - **Reply**: the path works in both directions at Layer 3.
 - **Request timed out**: no answer came back. The host may be down, the reply may be lost, or a firewall may drop ICMP silently.
@@ -10,9 +11,10 @@ So a timeout is **not proof that a host is down**. Many servers ignore ping on p
 ## How traceroute works
 Traceroute turns TTL into a map. It sends packets with TTL 1, then 2, then 3. Each router that lowers TTL to zero returns "time exceeded", and so reveals itself.
 SEQ|Traceroute finds hops one by one|PC,Router 1,Router 2,Server|PC>Router 1 TTL 1|Router 1>PC Time exceeded|PC>Router 2 TTL 2|Router 2>PC Time exceeded|PC>Server TTL 3|Server>PC Reply
+SEE: The PC sends a packet that may pass only one router, then two, then three. Each router that must throw it away sends a message back, and so tells you its address.
 Windows `tracert` sends ICMP echo requests. Linux `traceroute` sends UDP by default, so the two can show different results through a firewall. A row of stars in the middle followed by more hops only means that router does not answer.
 ## MTU problems
-IPv4 routers may fragment large packets, unless the **DF** (do not fragment) bit is set. Then the router drops the packet and sends ICMP type 3 code 4, "fragmentation needed". The sender lowers its packet size: this is **Path MTU Discovery**. If a firewall blocks all ICMP, the message is lost and large transfers hang. This is called a black hole.
+If a packet is too big for the next link, an IPv4 router may cut it into pieces (**fragment** it). But most packets carry a mark that says "do not cut me", the **DF** bit. Then the router drops the packet and sends a message back: "fragmentation needed" (ICMP type 3 code 4). The sender then sends smaller packets. This is **Path MTU Discovery**. If a firewall blocks all ICMP, the message never arrives. The sender keeps sending packets that are too big, and large copies hang. People call this a black hole.
 > Never block all ICMP. You would save little and break path MTU discovery.
 DO: Find your path MTU with `ping -f -l 1472 example.com` on Windows or `ping -M do -s 1472 example.com` on Linux. 1472 + 28 bytes of headers = 1500.
 T|ICMP|The protocol that carries error and test messages for IP.
@@ -32,15 +34,18 @@ Q|A user sees "Destination unreachable" from a router two hops away. Where do yo
 Q|Which of these does ICMP not use?|Port numbers|Types|Codes|IP addresses|ICMP messages are identified by type and code. Ports belong to TCP and UDP.
 
 === 23 | Ports and sockets | transport | C4,C1 | tcp
-GOAL: Explain how one computer holds hundreds of conversations at once, and know the common ports.
+GOAL: Explain how one computer talks to many programs at once, and learn the most common port numbers.
+EASY: An IP address brings a letter to the right building. The port number is the apartment inside. A website usually lives in apartment 443, email in 25. Do not mix this up with the port on a switch, which is a real socket for a cable. This port is only a number.
 An IP address finds a computer. A **port** finds the program. Ports are 16-bit numbers from 0 to 65535.
 TABLE|Range;Name;Use|0 to 1023;Well known;Standard services|1024 to 49151;Registered;Applications such as databases|49152 to 65535;Dynamic, or ephemeral;Temporary client ports
 A connection is identified by a **five-part key**: protocol, source IP, source port, destination IP and destination port. Two browser tabs to the same site use different source ports, so replies never get mixed up.
 FLOW|Two tabs, one server|Tab 1: 192.168.1.20 port 51514|Tab 2: 192.168.1.20 port 51515|Server: 203.0.113.10 port 443
+SEE: Both tabs talk to the same website. Your computer gives each tab its own number, 51514 and 51515, so the answers find the right tab.
 ## Ports to know by heart
-TABLE|Port;Protocol;Secure version|20 and 21;FTP;SFTP on 22, FTPS on 990|22;SSH;Already encrypted|23;Telnet;Use SSH|25;SMTP between servers;587 with STARTTLS, 465 with TLS|53;DNS, UDP and TCP;853 for DNS over TLS|67 and 68;DHCP, UDP;None|80;HTTP;443 for HTTPS|110 and 143;POP3 and IMAP;995 and 993|123;NTP, UDP;NTS|161 and 162;SNMP, UDP;SNMPv3|389;LDAP;636 for LDAPS|445;SMB;SMB 3 encryption|3389;RDP;Behind a VPN or gateway
+Learn the first six today. The rest will come with their own lessons.
+TABLE|Port;Name;What it is for;The safe way|443;HTTPS;Secure websites;Already safe|80;HTTP;Websites without protection;Use 443|53;DNS;Looking up names;853, with TLS|22;SSH;Typing commands on another computer;Already safe|67 and 68;DHCP;Getting an address;None|25;SMTP;Email between mail servers;587 or 465 from your own device|3389;RDP;Seeing another Windows screen;Only through a VPN|445;SMB;Shared folders in Windows;Never open to the Internet|20 and 21;FTP;Copying files, the old way;SFTP on 22, or FTPS on 990|23;Telnet;Remote control, the old way;Use SSH|110 and 143;POP3 and IMAP;Reading email;995 and 993|123;NTP;Setting the clock;NTS|161 and 162;SNMP;Asking devices how they are;SNMPv3|389;LDAP;Looking up people in a company;LDAPS on 636
 ## Port states
-Send a TCP SYN and there are three results. **Open**: a SYN-ACK returns. **Closed**: an RST returns, so the host is up but nothing listens there. **Filtered**: nothing returns, because a firewall dropped it. This difference is how both administrators and attackers map a host.
+Knock on a port and one of three things happens. The knock is a message called **SYN**. **Open**: somebody answers "yes" (SYN-ACK). **Closed**: somebody answers "nobody lives here" (RST), so the computer is on. **Filtered**: silence, because a firewall threw your knock away. Administrators and attackers both use this to find out what a computer offers.
 See your own with `netstat -ano` on Windows or `ss -tulpn` on Linux. `LISTEN` means a program is waiting for connections.
 > A port number is a convention, not a guarantee. Malware can use port 443, so port alone never proves what the traffic is.
 DO: List the listening ports on your computer. Identify the program behind three of them.
@@ -49,8 +54,8 @@ T|Ephemeral port|A temporary source port chosen by the client for one conversati
 T|Filtered port|A port that gives no answer because a firewall drops the probe.
 Q|Two browser tabs connect to the same HTTPS server. What keeps their replies apart?|Different source ports|Different destination ports|Different MAC addresses|Different TTL values|Each connection uses its own ephemeral source port.
 Q|Which port does SSH use?|22|23|443|3389|Telnet is 23, HTTPS 443 and RDP 3389.
-Q|A TCP probe gets an RST back. What is the state of the port?|Closed|Filtered|Open|Listening|The host answered to say that no program is listening on that port.
-Q|A TCP probe gets no reply at all, though the host is up. What is likely?|A firewall is dropping the probe|The service is running normally|The port number is invalid|The host is using UDP only|Silence suggests filtering. A closed port would send an RST.
+Q|You knock on a TCP port and get an RST back. What is the state of the port?|Closed|Filtered|Open|Listening|The host answered to say that no program is listening on that port.
+Q|You knock on a TCP port and hear nothing at all, though the computer is on. What is likely?|A firewall is dropping your packet|The service is running normally|The port number is invalid|The host is using UDP only|Silence suggests filtering. A closed port would send an RST.
 Q|Which range do client programs normally use as source ports?|49152 to 65535|0 to 1023|1024 to 5000|443 to 1023|This is the dynamic range recommended by IANA. Some systems use a wider one.
 Q[hardening,4.1]|Which port pair shows an insecure protocol and its secure replacement?|23 replaced by 22|443 replaced by 80|22 replaced by 21|993 replaced by 143|Telnet on 23 is plain text. SSH on 22 is encrypted.
 Q|Which protocol uses UDP ports 67 and 68?|DHCP|DNS|SNMP|NTP|The server listens on 67 and the client on 68.
@@ -61,11 +66,14 @@ Q|Which port is used for email transfer between mail servers?|25|587|993|110|Por
 Q|Which service normally runs on port 3389?|Remote Desktop|LDAP over TLS|Windows file sharing|Secure Shell|RDP exposed directly to the Internet is a common way in for ransomware.
 
 === 24 | UDP: fast and simple | transport | C1
-GOAL: Explain why some applications choose UDP and what they give up.
+GOAL: Know when it is better to send fast than to check that everything arrived.
+EASY: There are two ways to send something. A registered parcel is tracked, signed for and sent again if lost. A postcard is quick and cheap, and nobody checks. UDP is the postcard. For a phone call that is perfect: a word that arrives two seconds late is no use to anyone.
 UDP adds almost nothing to IP. Its header is 8 bytes: source port, destination port, length and checksum.
 BAR|UDP header|Source port=2 bytes|Destination port=2 bytes|Length=2 bytes|Checksum=2 bytes
+SEE: Only four small labels: from which program, to which program, how long, and a check for damage. That is all.
 There is no handshake, no sequence number, no acknowledgement and no resending. The sender sends and moves on. That sounds like a weakness, but for some jobs it is exactly right.
 TABLE|;TCP;UDP|Set-up;Three-way handshake;None|Delivery;Confirmed and resent;Not confirmed|Order;Guaranteed;Not guaranteed|Header;20 bytes or more;8 bytes|Typical use;Web, email, files, SSH;DNS, voice, video, games, DHCP
+SEE: Left is the registered parcel, right the postcard. Neither is better. They fit different jobs.
 ## When late is worse than lost
 In a voice call, a packet that arrives a second late is useless. Resending it only delays everything else. A brief gap is better, so voice uses UDP with **RTP** on top to mark order and timing.
 DNS uses UDP for another reason: one question and one answer fit in two packets, while TCP would need three more just to begin. If the answer is too large, DNS repeats the question over **TCP port 53**. That is why a firewall that allows only UDP 53 causes strange failures.
@@ -93,22 +101,24 @@ Q|Which pair of applications normally uses TCP?|Email and file transfer|Live voi
 Q|Which field is found in both TCP and UDP headers?|Destination port|Sequence number|Window size|Acknowledgement number|Ports are common to both. The others belong to TCP only.
 
 === 25 | The TCP three-way handshake | transport | C1 | tcp
-GOAL: Write the flags, sequence numbers and acknowledgement numbers of a handshake from memory.
+GOAL: Follow the three messages that open a reliable connection.
+EASY: Before a phone conversation you say "Hello, can you hear me?" "Yes, can you hear me?" "Yes." Now both know the line works in both directions. TCP does the same before it sends anything. These three messages are the three-way handshake.
 Before TCP sends data, both sides must agree that they can hear each other and on where counting begins. That takes three messages.
 SEQ|Opening a connection|Client,Server|Client>Server SYN, seq=1000|Server>Client SYN-ACK, seq=5000, ack=1001|Client>Server ACK, seq=1001, ack=5001
+SEE: First line: "I start counting at 1000." Second: "I start at 5000, and I expect your 1001 next." Third: "And I expect your 5001 next." Now both sides know where the other begins to count.
 ## Reading the numbers
 - Each side picks a random **initial sequence number**. Random, because a predictable number would let an attacker forge a connection.
-- An **acknowledgement number** means "I have everything before this number, and this is the byte I expect next".
+- An **acknowledgement number** means: "I have everything up to here. Send me this one next."
 - A SYN uses up one sequence number, even though it carries no data. That is why 1000 is acknowledged with 1001.
 After the handshake both sides are in the state **ESTABLISHED**, and data can flow in both directions.
 ## What else is agreed
-The SYN packets also carry options: the **MSS**, **window scaling** and **selective acknowledgement**. If a firewall or VPN removes these options, connections still work but run slowly.
+The first two messages also settle a few details: how big each piece may be (**MSS**), how much may be on the way at once (**window scaling**), and whether one side may say exactly which pieces are missing (**selective acknowledgement**). If a firewall removes these details, the connection works but is slow.
 ## The six flags
 TABLE|Flag;Meaning|SYN;Start and synchronise numbers|ACK;The acknowledgement field is valid|PSH;Hand the data to the application now|FIN;I have finished sending|RST;Stop at once|URG;Urgent data, rarely used
 ## When the handshake fails
 - SYN out, **nothing back**: filtered, or the server is unreachable.
 - SYN out, **RST back**: the server is up, but nothing listens on that port.
-- SYN-ACK returns, then nothing: look for **asymmetric routing** or a firewall that saw only half of the conversation.
+- SYN-ACK returns, then nothing: the way there and the way back may be different (**asymmetric routing**), so a firewall saw only half of the conversation.
 ## The attack in the design
 After a SYN, the server stores a half-open connection and waits. A **SYN flood** sends many SYNs and never finishes, until the server's table is full. **SYN cookies** solve this: the server puts the state into its sequence number and stores nothing until the final ACK arrives.
 > SYN, SYN-ACK, ACK. Every acknowledgement is the other side's number plus what was received.
@@ -130,12 +140,14 @@ Q|What state are both sides in after a successful handshake?|ESTABLISHED|LISTEN|
 Q|A client completes the handshake with seq=1001, ack=5001. What was the server's initial sequence number?|5000|5001|1000|4999|The client acknowledges the server's number plus one.
 
 === 26 | TCP reliability, windows and closing | transport | C1 | tcp
-GOAL: Explain how TCP recovers from loss, controls speed and ends a connection.
+GOAL: Explain what happens when data gets lost, and how a connection ends.
+EASY: Someone reads you a long number over the phone. After each part you say "got it, next". If you miss a part, you say "again from the third part, please". And if they speak too fast, you say "slow down". TCP does all three for your data.
 ## Recovering from loss
 TCP counts every byte. The receiver acknowledges the next byte it wants. If a segment is lost, there are two ways to notice.
 - **Three duplicate ACKs**: later segments arrive, and the receiver keeps repeating the number it still needs. The sender resends right away. This is **fast retransmit**.
 - **Timeout**: no ACK arrives at all. The sender waits, resends and slows down sharply.
 SEQ|One lost segment|Client,Server|Client>Server seq=1001, 500 bytes|Client>Server seq=1501, 500 bytes (lost)|Client>Server seq=2001, 500 bytes|Server>Client ack=1501|Client>Server seq=1501 again|Server>Client ack=2501
+SEE: The second piece is lost. The server keeps asking for 1501. The client sends it again, and the server jumps straight to 2501, because it already had the third piece.
 The final ACK jumps to 2501, because the third segment was already waiting.
 ## Two limits on speed
 - **Flow control** protects the receiver. It announces a **window**: how much more it can take. A window of zero means stop.
@@ -163,19 +175,23 @@ Q|A download across an ocean is slow on a fast, clean line. What should you chec
 Q|Many sockets stay in SYN_SENT on a PC. What does this suggest?|Outgoing connections get no answer|The PC is a busy web server|The PC closed too many connections|The network card is in half duplex|The PC asked to connect, but no SYN-ACK came back.
 
 === 27 | IPv6 addressing | subnetting | C1
-GOAL: Shorten, expand and classify IPv6 addresses.
-IPv4 has about 4.3 billion addresses, which ran out. IPv6 uses **128 bits**, written as eight groups of four hex characters.
+GOAL: Read the new, long kind of address and write it in its short form.
+EASY: The world ran out of the old, short addresses. The new ones are much longer, so there are enough for everything. They look frightening, but two simple rules make them short. And you need not learn them by heart: that is what names are for.
+The old kind, IPv4, has about 4.3 billion addresses, and they ran out. The new kind, IPv6, is written as eight groups of four characters, with colons between them. Each character is a hex digit, 0 to 9 or A to F, as you learned on day 5. Together that is **128 bits**.
 ## Shortening
 - Drop leading zeros in each group: `0db8` becomes `db8`.
 - Replace **one** run of zero groups with `::`. Only once, or the length would be unclear.
 FLOW|Two rules, one address|2001:0db8:0000:0000:0000:0000:0000:0010|2001:db8:0:0:0:0:0:10|2001:db8::10
+SEE: First remove the zeros in front of each group. Then replace the long row of empty groups with two colons.
 To expand, count the groups you can see and fill `::` with zeros until there are eight.
 ## Kinds of address
 TABLE|Prefix;Type;Used for|2000::/3;Global unicast;Public addresses|fc00::/7;Unique local;Private, usually fd|fe80::/10;Link-local;Every interface, one link only|ff00::/8;Multicast;Groups|::1/128;Loopback;This host|::/0;Default route;Everything
+SEE: Look at the first characters. If it starts with 2, it is public. If it starts with fe80, it works only on this one cable or Wi-Fi.
 There is **no broadcast** in IPv6. Its jobs moved to multicast: `ff02::1` is all nodes on the link and `ff02::2` all routers.
 Every interface has a **link-local** address, and normally a global one as well. So several addresses on one interface is normal. Routers use link-local addresses as next hops, which is why you must name the interface when you use one.
 ## The structure of a network
 BAR|A typical global address|Site prefix=48 bits|Subnet=16 bits|Interface ID=64 bits
+SEE: The first part says which site, the middle says which network in that site, and the last half says which device.
 A LAN is almost always a **/64**, because automatic addressing expects a 64-bit interface ID. A site with a /48 has 65,536 subnets. You no longer count hosts. You count subnets.
 The interface ID may be built from the MAC with **EUI-64**: split the MAC in half, insert `fffe` and flip the seventh bit. Most systems now use random IDs, because EUI-64 lets a device be recognised everywhere.
 > IPv6 needs no NAT to save addresses. That does not mean it needs no firewall: NAT was never a security control.
@@ -197,7 +213,8 @@ Q[concepts,1.1]|A colleague says IPv6 is unsafe because it has no NAT. What is t
 Q|Which address means "this host" in IPv6?|::1|::|fe80::1|ff02::1|::1 is the loopback. :: alone means unspecified.
 
 === 28 | Checkpoint: read a conversation | analysis | C1 | capture
-GOAL: Tell the story of a connection from its packets.
+GOAL: Read a recording of a real connection like a short story.
+EASY: A capture is like the written record of a phone call: who said what, and when. Today you read your first one. You do not need to understand every number. Look for the story: a question, an answer, a greeting, and then something goes wrong.
 Here is a shortened capture. Read it line by line and say what each packet does before looking at the explanation.
 $ 1  0.000  192.168.1.20 > 192.168.1.1    DNS  query A shop.example
 $ 2  0.021  192.168.1.1  > 192.168.1.20   DNS  answer 203.0.113.10
@@ -216,6 +233,7 @@ $ 9  0.391  203.0.113.10 > 192.168.1.20   TCP  [Dup ACK] ack=518
 Wireshark shows sequence numbers starting at 0 for ease of reading. These are **relative** numbers. The real ones are random.
 ## Whose fault is the delay?
 TABLE|What is slow;Where the problem is|DNS answer;The resolver|SYN to SYN-ACK;The network path|Request to first byte;The server or application|Many retransmissions;Loss on the path|Zero window;The receiving host
+SEE: When someone says "the network is slow", measure these times. The largest one tells you whom to ask.
 This table is worth more than any tool. When someone says "the network is slow", a capture shows whether that is true.
 > Find the round-trip time from the handshake first. Everything slower than that belongs to somebody else.
 DO: In the Packet capture lab, open "Normal web visit". Find the DNS time, the round-trip time and the first byte time, and name the slowest.

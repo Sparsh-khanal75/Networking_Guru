@@ -1,7 +1,9 @@
 === 15 | IPv4 addresses and the IP header | subnetting | C1 | subnet
-GOAL: Split an address into network and host parts and read the important fields of the IP header.
+GOAL: Split an address into "which network" and "which device".
+EASY: An IP address is like a street and a house number in one: 192.168.1 is the street, 20 is the house. The subnet mask shows where the street ends and the house number begins. Devices in the same street talk directly. For another street, they need the router.
 An IPv4 address is 32 bits, written as four octets. It answers two questions at once: **which network** and **which host on it**. The subnet mask shows where one part ends and the other begins.
 BAR|192.168.1.20 with mask 255.255.255.0|Network: 192.168.1=24 bits|Host: 20=8 bits
+SEE: The mask 255.255.255.0 means: the first three numbers are the network, the last one is the device.
 All hosts on one network share the same network bits. If the network bits of two addresses match, they can talk directly. If not, they need a router.
 ## Two addresses you cannot give to a host
 - All host bits **0**: the **network address**, such as 192.168.1.0. It names the network itself.
@@ -10,7 +12,7 @@ All hosts on one network share the same network bits. If the network bits of two
 Before 1993, the first octet decided the network size: class A (1 to 126), B (128 to 191) and C (192 to 223). Class D (224 to 239) is still multicast. Classes A to C were replaced by **CIDR**, where any prefix length is allowed, but people still say "a class C" when they mean a /24.
 ## Inside the header
 The IPv4 header is 20 bytes when no options are used.
-TABLE|Field;What it is for|TTL;Hop limit that stops endless loops|Protocol;What is inside: 1 ICMP, 6 TCP, 17 UDP|Source and destination;Original sender and final receiver|Identification, flags, offset;Rebuilding fragmented packets|DSCP;Priority marking for QoS|Header checksum;Detects damage to the header only
+TABLE|Field;What it is for|Source and destination;The "from" and "to" address|TTL;A counter that goes down at each router and stops endless loops|Protocol;What is inside: 1 ICMP, 6 TCP, 17 UDP|Identification, flags, offset;Putting a packet together again if it was cut into pieces|DSCP;A mark that says how urgent the packet is|Header checksum;Shows whether the label was damaged
 The **protocol** number is the header's equivalent of the EtherType. It tells the host which program module should handle the payload.
 TTL also leaves a hint. Windows usually starts at 128 and Linux at 64. A packet that arrives with TTL 116 has probably come from a Windows host 12 hops away.
 > An IP address means nothing without its mask. 10.1.1.5 could be in a network of 254 hosts or 16 million.
@@ -27,14 +29,16 @@ Q[analysis,C1]|A reply arrives with TTL 57. What is the most likely starting val
 Q|Which range is used for IPv4 multicast?|224 to 239 in the first octet|192 to 223 in the first octet|128 to 191 in the first octet|240 to 255 in the first octet|Class D, 224.0.0.0 to 239.255.255.255, is multicast.
 Q|How long is an IPv4 header without options?|20 bytes|14 bytes|40 bytes|8 bytes|20 bytes is the minimum. IPv6 uses a fixed 40-byte header.
 Q|What replaced classful addressing?|CIDR|DHCP|ARP|DNS|Classless Inter-Domain Routing allows any prefix length, so networks fit real needs.
-Q|Which field carries the QoS marking of a packet?|DSCP|TTL|Protocol|Identification|Routers and switches can prioritise traffic by its DSCP value.
+Q|Which field of the header says how urgent a packet is?|DSCP|TTL|Protocol|Identification|Routers and switches can prioritise traffic by its DSCP value.
 Q|What does the IPv4 header checksum protect?|Only the header|The whole packet|Only the payload|The Ethernet frame|TCP and UDP have their own checksums for the data.
 Q|Two hosts are 172.16.5.10 and 172.16.9.20, both with mask 255.255.0.0. Can they talk without a router?|Yes, the network bits match|No, the third octets differ|No, they use private addresses|Only if they share a switch port|With a /16, the network part is 172.16, which is the same for both.
 
 === 16 | Subnet masks and prefixes | subnetting | C1 | subnet
-GOAL: Convert between mask and prefix, and find network, broadcast and usable hosts for a /24 to /30.
+GOAL: Work out how big a network is, where it starts and where it ends.
+EASY: Imagine a street with 256 houses. You can keep it as one street, or cut it into two halves, four quarters and so on. The number after the slash says how small the pieces are: /24 is the whole street, /25 is half, /26 is a quarter. A bigger number means a smaller piece.
 A **prefix length** is simply the number of ones in the mask. 255.255.255.0 has 24 ones, so it is written /24.
 TABLE|Prefix;Mask;Block size;Usable hosts|/24;255.255.255.0;256;254|/25;255.255.255.128;128;126|/26;255.255.255.192;64;62|/27;255.255.255.224;32;30|/28;255.255.255.240;16;14|/29;255.255.255.248;8;6|/30;255.255.255.252;4;2
+SEE: Go down one row and the size halves. "Usable" is always two fewer, because the first address names the network and the last one is for announcements to everyone.
 ## Two formulas
 - **Addresses in the subnet** = 2^(32 minus prefix).
 - **Usable hosts** = that number minus 2, for the network and broadcast addresses.
@@ -46,8 +50,9 @@ The **block size** is 256 minus the interesting mask octet. Networks start at mu
 - The broadcast is one before the next network: **192.168.1.127**.
 - The usable range is everything between: **.65 to .126**.
 BAR|192.168.1.0/24 split into four /26 networks|.0 to .63=64 addresses|.64 to .127=64 addresses|.128 to .191=64 addresses|.192 to .255=64 addresses
+SEE: One street of 256 addresses, cut into four pieces of 64. Your address 77 lives in the second piece.
 ## Special cases
-A **/31** has two addresses and no room for a broadcast, but is allowed on point-to-point links between routers. A **/32** is a single address, used for host routes and loopbacks.
+A **/31** has only two addresses. It is allowed on a cable between two routers, because nobody else is there. A **/32** is one single address. Routers use it to point at exactly one device.
 ## The fault this causes
 If a host has the wrong mask, it misjudges what is local. A PC set to /24 in a /26 network will send an ARP request for a server in the next subnet instead of using its gateway. Some destinations work and some do not, which is the signature of a mask error.
 > Block size, multiples, then one less than the next network. Three steps solve every question of this type.
@@ -69,7 +74,8 @@ Q[analysis,C1]|A PC reaches some servers in its building but not others. Its col
 Q|Is 172.16.4.95/27 a usable host address?|No, it is the broadcast address|No, it is the network address|Yes, it is the first host|Yes, it is the last host|Blocks of 32 start at 64 and 96, so 95 is the broadcast of the .64 network.
 
 === 17 | Subnetting with confidence | subnetting | C1 | subnet
-GOAL: Answer any /24 to /30 question in under 30 seconds.
+GOAL: Answer the four usual questions about network sizes with a fixed recipe.
+EASY: This is like learning to read a clock. At first you count every minute, and then one day you just see the time. There are only four kinds of question, and each has a fixed recipe. Do not hurry. Speed comes by itself after enough practice.
 Speed comes from asking the same questions in the same order. Exam questions disguise the task, but there are only four types.
 TABLE|Question type;What you do|Which network is this host in?;Find the block, round down|How many hosts or subnets?;Powers of two|Which prefix fits this need?;Round the need up to a power of two|Are these two hosts on the same network?;Find both networks and compare
 ## Type 3 in detail
@@ -79,6 +85,7 @@ TABLE|Question type;What you do|Which network is this host in?;Find the block, r
 - /27 borrows 3 bits from the /24, giving 2^3 = 8 subnets. 6 are needed, so it fits.
 Always check **both** requirements. A prefix can satisfy the hosts and fail the number of networks.
 BAR|192.168.5.0/24 cut into eight /27 networks|.0=32|.32=32|.64=32|.96=32|.128=32|.160=32|.192=32|.224=32
+SEE: Eight pieces of 32 addresses. Six are needed, so two stay free for later.
 ## Type 4 in detail
 Are 192.168.1.30/28 and 192.168.1.33/28 on the same network? Blocks of 16: 0, 16, 32. The first is in .16, the second in .32. They are neighbours by number and strangers by network. They need a router.
 ## Common traps
@@ -107,9 +114,11 @@ Q|Which address is a usable host in 192.168.4.48/29?|192.168.4.54|192.168.4.48|1
 Q|Why does the usable host formula subtract 2?|For the network and broadcast addresses|For the gateway and DNS server|For the switch and the router|For two spare addresses|Those two addresses have special meanings and cannot be assigned to hosts.
 
 === 18 | Subnetting across octets | subnetting | C1 | subnet
-GOAL: Work with prefixes from /8 to /23 without losing track of the octets.
+GOAL: Use the same recipe for bigger networks.
+EASY: Until now you cut one street into pieces. Now you join streets or cut whole districts. The method is the same as before. Only the place changes: you look at the third number of the address, not the fourth.
 Nothing changes when the prefix is shorter than /24 except where the action happens. The **interesting octet** moves left.
 TABLE|Prefix range;Interesting octet;Example mask|/9 to /16;Second;255.240.0.0 is /12|/17 to /24;Third;255.255.252.0 is /22|/25 to /32;Fourth;255.255.255.224 is /27
+SEE: First ask: in which of the four numbers does the cut happen? Then use the method you know, in that number.
 ## Example: 172.16.45.200/20
 - /20 is 16 + 4, so the third octet has four ones: 240.
 - The block size is 256 minus 240 = 16, in the **third** octet.
@@ -143,7 +152,8 @@ Q|Which mask gives exactly 2046 usable hosts?|255.255.248.0|255.255.252.0|255.25
 Q|Are 10.4.3.1/22 and 10.4.4.1/22 on the same network?|No, they are in 10.4.0.0 and 10.4.4.0|Yes, both are in 10.4.0.0|Yes, both are in 10.4.4.0|No, they are in 10.4.3.0 and 10.4.4.0|Blocks of 4 in the third octet: 0 to 3, then 4 to 7.
 
 === 19 | VLSM: subnets of different sizes | subnetting | C1 | subnet
-GOAL: Design an address plan where each network gets a subnet that fits it.
+GOAL: Give each group of devices a network that fits its size.
+EASY: You would not book the same room for a meeting of 3 and a party of 100. Networks are the same: give the big group a big piece and the small group a small one. The trick is to place the biggest first, as when you pack a car.
 Giving every network the same mask wastes addresses. **VLSM**, variable length subnet masking, uses a different prefix for each one.
 ## The method
 - List the networks and their host counts, **largest first**.
@@ -152,6 +162,7 @@ Giving every network the same mask wastes addresses. **VLSM**, variable length s
 Largest first matters. A subnet must start at a multiple of its own size, so placing small ones first leaves gaps you cannot use.
 ## Worked example: 192.168.20.0/24
 TABLE|Need;Prefix;Network;Range|Staff, 100 hosts;/25;192.168.20.0;.0 to .127|Servers, 50 hosts;/26;192.168.20.128;.128 to .191|Phones, 25 hosts;/27;192.168.20.192;.192 to .223|Router link, 2 hosts;/30;192.168.20.224;.224 to .227
+SEE: Each row starts where the row above ended. The biggest need, 100 devices, came first.
 BAR|The /24 after allocation|Staff /25=128|Servers /26=64|Phones /27=32|Link /30=4|Free=28
 There is still space from .228 to .255. The largest block that fits there is a /28 starting at .240, because a /28 must start at a multiple of 16.
 ## Plan for growth
@@ -177,15 +188,18 @@ Q|How many /30 links can be made from one /28?|4|2|8|14|A /28 has 16 addresses, 
 Q|Which habit makes an address plan easiest to operate?|Using the same pattern at every site|Assigning gateways at random|Using a different mask on each host|Filling every subnet completely|Predictable patterns reduce mistakes and speed up troubleshooting.
 
 === 20 | Private, public and special addresses | subnetting | C1 | subnet
-GOAL: Recognise special ranges on sight and summarise several networks into one route.
+GOAL: Recognise special addresses at a glance, and replace several signposts with one.
+EASY: Some addresses are special, like phone numbers that start with 0800 or 112. If you know them, one look tells you a lot. An address that begins with 192.168 is always private. One that begins with 169.254 means "I asked for an address and nobody answered".
 Some addresses tell you a story as soon as you see them.
 TABLE|Range;Purpose|10.0.0.0/8;Private|172.16.0.0/12;Private, 172.16 to 172.31|192.168.0.0/16;Private|127.0.0.0/8;Loopback, this host|169.254.0.0/16;Link-local, DHCP failed|100.64.0.0/10;Shared space for provider NAT|224.0.0.0/4;Multicast|0.0.0.0/0;Default route, any address
-The private ranges come from RFC 1918. Anyone may use them inside, and Internet routers drop them. That is why NAT exists. It is also a security clue: a private source address arriving **from** the Internet is forged and should be dropped at the edge. This is called ingress or bogon filtering.
+SEE: Learn the first five rows. You will see them every week. The others are good to recognise.
+The private ranges come from RFC 1918. Anyone may use them inside, and Internet routers drop them. That is why NAT exists. It is also a security clue: a private source address arriving **from** the Internet is forged and should be dropped at the edge. The job of dropping such impossible addresses is called **ingress filtering** or **bogon filtering**. A "bogon" is an address that should never appear there.
 Be careful with 172.16.0.0/12. It ends at 172.31.255.255, so 172.32.1.1 is public.
 Documentation has its own ranges, 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. This course uses them so that examples never point at a real company.
 ## Summarisation
 Routers can hold one route in place of many if the networks are next to each other and start on the right boundary. Find the bits they share.
 FLOW|Four routes become one|10.1.4.0/24|10.1.5.0/24|10.1.6.0/24|10.1.7.0/24|Summary: 10.1.4.0/22
+SEE: Four signs that point to four neighbouring streets can be replaced by one sign for the whole area.
 Four /24s need two bits, so the prefix becomes 24 minus 2 = 22. Check the boundary: 4 is a multiple of 4. If the networks were 10.1.5.0 to 10.1.8.0, no single /22 would cover them exactly.
 Summaries keep routing tables small and hide local faults from the rest of the network. The cost is precision: a summary may include networks that do not exist, and traffic to them will be sent and then dropped.
 > Seeing 169.254, 127 or a private address in the wrong place is evidence. Read addresses, do not just match them.
@@ -207,13 +221,15 @@ Q[services,C1]|Several PCs show addresses in 169.254.0.0/16. What do they have i
 Q|How large is the private range 172.16.0.0/12 compared with one /16?|16 times larger|12 times larger|4 times larger|The same size|Four fewer prefix bits means 2^4 = 16 times as many addresses.
 
 === 21 | Checkpoint: address a new branch | subnetting | C1 | subnet
-GOAL: Produce and defend a complete address plan, then find the faults in someone else's.
+GOAL: Plan all addresses for a new office, and find the mistakes in someone else's plan.
+EASY: A new office opens, and you must give every group its addresses. It is like dividing a floor into rooms: guests, staff, cameras and servers each need the right size, and no two rooms may overlap. First look at the plan, then find the mistakes a colleague made.
 ## The brief
 A branch has been given **10.20.16.0/22**. It needs staff (200 hosts), Wi-Fi guests (400), servers (20), cameras (40) and one router link (2). Leave space for growth.
 ## A plan that works
 TABLE|Network;Hosts;Prefix;Subnet|Guests;400;/23;10.20.16.0|Staff;200;/24;10.20.18.0|Cameras;40;/26;10.20.19.0|Servers;20;/27;10.20.19.64|Router link;2;/30;10.20.19.96|Free;;;10.20.19.100 to 10.20.19.255
 Check it. The /22 covers 10.20.16.0 to 10.20.19.255. The guests take the first half, staff the third quarter, and the small networks share the last quarter. Each starts at a multiple of its size, none overlap, and a /25 at 10.20.19.128 is still free.
 BAR|10.20.16.0/22 by share|Guests /23=512|Staff /24=256|Cameras /26=64|Servers /27=32|Link /30=4|Free=156
+SEE: The widths show the shares. Half of all addresses goes to the guests, because hundreds of phones come and go.
 ## Find the faults
 A colleague configured three devices. Decide what is wrong with each before reading on.
 - **Camera**: 10.20.19.63, mask 255.255.255.192, gateway 10.20.19.1.

@@ -23,6 +23,23 @@ const shuffle = (a, s) => {
 const cut = l => l.split('|').slice(1).map(x => x.trim());
 const validTag = t => /^C[1-5]$/.test(t) || bp.security.objectives[t];
 
+// The word book: every abbreviation and technical word, with a meaning in everyday language.
+const rows = f => fs.readFileSync(`${root}/content/${f}`, 'utf8').split('\n').filter(l => l && !l.startsWith('#'));
+const words = rows('words.txt').map(l => {
+  const [forms, full, say, day, from] = l.split('|').map(x => x.trim());
+  if (!say || !(+day >= 0)) errors.push(`words.txt: incomplete line "${l.slice(0, 40)}"`);
+  return { forms: forms.split(',').map(x => x.trim()), full, say, day: +day, ...(from ? { from: 1 } : {}) };
+});
+const known = new Set(words.flatMap(w => w.forms));
+// Capital-letter tokens that are names, units, placeholders or part of an example, not terms to learn.
+const NAMES = new Set(rows('names.txt').flatMap(l => l.split(/\s+/)));
+const commands = rows('commands.txt').map(l => { const i = l.indexOf(' => '); return [new RegExp(`^(?:${l.slice(0, i)})$`, 'i'), l.slice(i + 4)]; });
+const meaning = (line, at) => {
+  const t = line.trim(), m = commands.find(c => c[0].test(t));
+  if (!m) { errors.push(`${at}: no plain meaning in commands.txt for "${t}"`); return line; }
+  return m[1] === '-' ? line : [line, t.replace(m[0], m[1])];
+};
+
 const days = [];
 for (let w = 1; w <= 24; w++) {
   const f = `${root}/content/src/week-${String(w).padStart(2, '0')}.txt`;
@@ -45,6 +62,8 @@ for (let w = 1; w <= 24; w++) {
     const last = d.body.at(-1);
     let m;
     if (line.startsWith('GOAL:')) d.goal = line.slice(5).trim();
+    else if (line.startsWith('EASY:')) d.easy = line.slice(5).trim();
+    else if (line.startsWith('SEE:')) d.body.push(['see', line.slice(4).trim()]);
     else if (line.startsWith('DO:')) d.task = line.slice(3).trim();
     else if (line.startsWith('T|')) {
       const [t, x] = cut(line);
@@ -66,7 +85,7 @@ for (let w = 1; w <= 24; w++) {
     else if ((m = line.match(/^(FLOW|BAR|SEQ|TABLE|STACK)\|/))) d.body.push([m[1].toLowerCase(), ...cut(line)]);
     else if (line.startsWith('## ')) d.body.push(['h', line.slice(3)]);
     else if (line.startsWith('> ')) d.body.push(['key', line.slice(2)]);
-    else if (line.startsWith('$ ')) last?.[0] === 'code' ? last.push(line.slice(2)) : d.body.push(['code', line.slice(2)]);
+    else if (line.startsWith('$ ')) last?.[0] === 'code' ? last.push(meaning(line.slice(2), at)) : d.body.push(['code', meaning(line.slice(2), at)]);
     else if (line.startsWith('- ')) last?.[0] === 'ul' ? last.push(line.slice(2)) : d.body.push(['ul', line.slice(2)]);
     else d.body.push(['p', line]);
   });
@@ -81,7 +100,23 @@ days.forEach((d, i) => {
   if (!d.task) errors.push(`day ${d.day}: no hands-on task`);
   if (d.terms.length < 3) errors.push(`day ${d.day}: fewer than 3 terms`);
   if (!d.body.some(b => ['flow', 'bar', 'seq', 'table', 'stack'].includes(b[0]))) errors.push(`day ${d.day}: no diagram or table`);
-  d.words = d.body.flat().join(' ').split(/\s+/).length;
+  if (!d.easy) errors.push(`day ${d.day}: no EASY opening with an everyday comparison`);
+  // Diagrams stack from top to bottom on a phone, so their guide must not name a direction.
+  d.body.forEach((b, i) => { if (b[0] === 'see' && ['flow', 'bar'].includes(d.body[i - 1]?.[0]) && /\b(on|to|at) the (left|right)\b|left to right/i.test(b[1])) errors.push(`day ${d.day}: the diagram guide says left or right`); });
+  if (!d.body.some(b => b[0] === 'see')) errors.push(`day ${d.day}: no SEE line that explains a diagram or table`);
+  // Every abbreviation a learner meets must have an entry in the word book.
+  const shown = [d.title, d.goal, d.easy, d.task, ...d.body.filter(b => b[0] !== 'code').flat(9), ...d.terms.flat(), ...d.qs.flatMap(q => [q.q, ...q.o, q.why])].join(' ').replace(/`[^`]*`/g, ' ');
+  for (const t of new Set(shown.match(/[A-Za-z][A-Za-z0-9]*(?:[-+/.][A-Z0-9][A-Za-z0-9]*)*\+?/g))) {
+    if (known.has(t) || NAMES.has(t)) continue;
+    for (const p of t.split(/[-/.]/)) if (/[A-Z].*[A-Z]/.test(p) && !known.has(p) && !NAMES.has(p)) errors.push(`day ${d.day}: "${p}" is not explained in words.txt`);
+  }
+  const prose = [d.easy, ...d.body.filter(b => ['p', 'ul', 'key', 'see'].includes(b[0])).flatMap(b => b.slice(1))].map(x => x.replace(/`[^`]*`/g, 'code').replace(/(\d)\.(?=\d)/g, '$1'));
+  const sent = prose.flatMap(x => x.split(/(?<=[.!?:])["*)]*\s+/)).map(x => x.split(/\s+/).length);
+  d.pace = sent.reduce((a, b) => a + b, 0) / sent.length;
+  if (d.pace > 14) errors.push(`day ${d.day}: sentences average ${d.pace.toFixed(1)} words, limit 14`);
+  const long = Math.max(...sent);
+  if (long > 34) errors.push(`day ${d.day}: a sentence has ${long} words, limit 34`);
+  d.words = [d.easy, ...d.body].flat(9).join(' ').split(/\s+/).length;
   if (d.words < 220) errors.push(`day ${d.day}: lesson is only ${d.words} words`);
 });
 all.forEach(q => {
@@ -108,7 +143,7 @@ for (const o in bp.security.objectives) if (!topics[o]) errors.push(`objective $
 const missing = {};
 let topicTotal = 0, topicDone = 0;
 for (const [o, list] of Object.entries(topics)) {
-  const text = days.filter(d => d.tags.includes(o)).map(d => [d.title, d.goal, d.task, ...d.body.flat(9), ...d.terms.flat()].join(' ')).join(' ').replace(/\*\*|`/g, '');
+  const text = days.filter(d => d.tags.includes(o)).map(d => [d.title, d.goal, d.easy, d.task, ...d.body.flat(9), ...d.terms.flat()].join(' ')).join(' ').replace(/\*\*|`/g, '');
   const has = v => new RegExp(`(^|[^a-z0-9])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(text);
   const gone = list.filter(t => !(has(t) || t.split('/').some(has)));
   topicTotal += list.length; topicDone += list.length - gone.length;
@@ -129,8 +164,9 @@ if (!errors.length) {
   fs.mkdirSync(out, { recursive: true });
   for (let w = 1; w <= 24; w++) {
     const ds = days.filter(d => d.week === w);
-    if (ds.length) fs.writeFileSync(`${out}/week-${String(w).padStart(2, '0')}.json`, '[\n' + ds.map(d => JSON.stringify(d)).join(',\n') + '\n]\n');
+    if (ds.length) fs.writeFileSync(`${out}/week-${String(w).padStart(2, '0')}.json`, '[\n' + ds.map(d => JSON.stringify({ ...d, pace: undefined })).join(',\n') + '\n]\n');
   }
+  fs.writeFileSync(`${out}/words.json`, '[\n' + words.map(w => JSON.stringify(w)).join(',\n') + '\n]\n');
   fs.writeFileSync(`${out}/index.json`, JSON.stringify({ ...bp, report, days: days.map(({ day, week, title, skill, tags, lab, goal, words }) => ({ day, week, title, skill, tags, lab, goal, words })) }, null, 1));
 }
 warns.forEach(w => console.log('warn  ', w));

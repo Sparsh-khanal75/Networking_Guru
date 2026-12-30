@@ -1,49 +1,59 @@
 === 1 | How the Internet actually works | fundamentals | C1 | journey
-GOAL: Describe what happens between typing an address and seeing a page, and name who handles each step.
-The Internet is not one network. It is tens of thousands of independently run networks, called autonomous systems, that agree to pass traffic to one another. Your home, your provider, a university and a cloud company are each separate networks. What makes them one Internet is a shared set of rules: the Internet Protocol for addressing and forwarding, and a routing protocol called BGP for telling each other which addresses live where.
-## Data travels as packets
-When you request a page, nothing opens a private line to the server. Your computer cuts the request into small **packets**, writes a source and destination address on each one, and hands them to the nearest router. Every router reads the destination, picks the next hop, and forwards. Two packets from the same page can take different paths. This is **packet switching**, and it is why the network keeps working when one link fails.
-FLOW|One request, hop by hop|Laptop: 192.168.1.20|Home router: gateway and NAT|Provider: access network|Transit: BGP between networks|Web server: 203.0.113.10
+GOAL: Explain what happens between typing an address and seeing the page.
+EASY: Think of the postal service. You write a letter, put an address on it and drop it in a box. You do not know which lorries or sorting offices it passes through, but it arrives. The Internet does the same with data. Your laptop writes the address, and many helpers in between pass it along.
+The Internet is not one big network. It is tens of thousands of separate networks that agreed to pass data to each other. Your home is one. Your Internet provider is one. A university and a cloud company have their own. They work together because they all follow the same rules for addresses, called the **Internet Protocol (IP)**.
+## Data travels in small pieces
+When you open a page, your computer does not get a private line to the website. It cuts your request into small pieces called **packets**. Each packet carries two addresses: where it comes from and where it is going.
+A **router** is a box that reads the "going to" address and passes the packet one step closer. Then the next router does the same. If one cable breaks, routers can choose another way. That is why the Internet keeps working when parts of it fail.
+FLOW|The way of one request|Your laptop: writes the address|Home router: the door out of your home|Your provider: the company you pay for Internet|Other big networks: pass it closer|Web server: the computer that holds the website
+SEE: Follow the arrows. Each arrow is one step, called a **hop**. No single box knows the whole way. Each one only knows who is next.
+How do the big networks know where to send a packet? They tell each other: "you can reach these addresses through me". Such a big network is also called an **autonomous system**. The rules for that exchange are called **BGP, the Border Gateway Protocol**. For now, one sentence is enough: BGP is how big networks share directions. You will learn it properly on day 55.
 ## What happens when you open a site
-- Your device already has an address, a gateway and a DNS server, usually handed out by DHCP.
-- It asks DNS to turn the name into an IP address.
-- It sees that the address is not local, so it sends packets to the default gateway.
-- Routers forward the packets across several networks until they reach the server.
-- TCP sets up a reliable conversation, TLS encrypts it, and HTTP carries the actual request.
-## Best effort, on purpose
-IP promises very little. It does not guarantee delivery, order or timing. Reliability is added at the edges by TCP, running on your laptop and the server. Keeping the middle simple is what let the Internet grow.
-> Every step above is a place where something can break, and a place an attacker can interfere. Learn the normal path first and the abnormal one becomes obvious.
-DO: Run `tracert example.com` on Windows or `traceroute example.com` on macOS and Linux. Count the hops, find your own gateway (the first line), and note where the delay jumps.
-T|Packet|A small unit of data with its own source and destination address, forwarded independently.
-T|Router|A device that forwards packets between different networks by destination IP address.
-T|Autonomous system|A network, or group of networks, run under one routing policy and identified by a number.
-Q|What best describes the Internet?|Many independent networks that agree to exchange traffic|A single global network owned by a group of governments|A set of web servers connected to one central switch|A private backbone leased to individual service providers|It is a network of networks. Each operator runs its own part and exchanges routes with others using BGP.
-Q|Two packets from the same web page reach your laptop by different routes. What does this show?|Packet switching is working as designed|The first route has certainly failed|A routing loop exists on the path|The server has two IP addresses|Routers make a forwarding decision for each packet, so paths can differ without anything being wrong.
+Say you type `example.com`. Five things happen, in under a second.
+- **Your device already has an address.** Your home router gave it one when you joined the Wi-Fi. This service is called DHCP.
+- **It looks up the name.** Computers need numbers, not names. A service called DNS works like a phone book and turns `example.com` into a number such as 203.0.113.10.
+- **It sends the packets to your home router.** The website is not in your home, so the packets must go out through the door. This door has a name you will meet often: the **default gateway**.
+- **Routers pass the packets on** until they reach the web server.
+- **The two computers talk.** TCP makes sure nothing gets lost. TLS scrambles the data so nobody can read it on the way. HTTP carries the actual request: "please send me this page".
+TABLE|Short name;Its job in one line;Everyday comparison|DHCP;Gives your device an address;The hotel desk that hands you a room number|DNS;Turns a name into an address;A phone book|TCP;Checks that everything arrives;A parcel you sign for|TLS;Keeps the data private;A sealed envelope|HTTP;Asks for the page and sends it;The letter inside
+You do not need to learn these names today. Each one gets its own lesson. Just notice that every one has a single, simple job.
+## Nothing is promised
+IP itself promises very little. A packet can get lost, arrive late or arrive out of order. That sounds bad, but it keeps the routers in the middle simple and fast. The checking is done at the two ends, by TCP on your laptop and on the server.
+> Every step above is a place where something can break, and a place an attacker can interfere. Learn the normal way first, and the strange cases become easy to spot.
+DO: See the hops yourself. Open a command window. On Windows type `tracert example.com`, on macOS or Linux type `traceroute example.com`. Each line is one router on the way. The first line is your own home router. Count the lines.
+T|Packet|A small piece of data with its own "from" and "to" address, sent on its own.
+T|Router|A box that joins networks and passes each packet one step closer to its address.
+T|Autonomous system|One large network run by one organisation, such as an Internet provider.
+Q|What best describes the Internet?|Many independent networks that agree to exchange traffic|A single global network owned by a group of governments|A set of web servers connected to one central switch|A private backbone leased to individual service providers|It is a network of networks. Each owner runs its own part and tells the others which addresses it can reach.
+Q|Two packets from the same web page reach your laptop by different routes. What does this show?|Packet switching is working as designed|The first route has certainly failed|A routing loop exists on the path|The server has two IP addresses|Routers decide for each packet on its own. Different ways are normal, and nothing is broken.
 Q|Which device does a home laptop send a packet to first when the destination is on the Internet?|The default gateway|The DNS root server|The destination server|The provider's mail relay|Anything outside the local network goes to the default gateway, which forwards it onward.
 Q|A user can open a site by IP address but not by name. Which step is failing?|Name resolution|Packet forwarding|TLS encryption|Address assignment|Reaching the IP proves that forwarding works. Only the name-to-address step, DNS, is missing.
-Q|Which protocol do separate networks on the Internet use to tell each other which addresses they can reach?|BGP|DHCP|ARP|HTTP|Border Gateway Protocol exchanges reachability information between autonomous systems.
-Q|IP is described as a best-effort protocol. What does that mean?|It tries to deliver but guarantees nothing|It retransmits a packet until it arrives|It always picks the fastest path available|It reserves bandwidth before sending data|IP has no delivery, order or timing guarantee. Protocols such as TCP add reliability on top.
+Q|Which protocol do separate networks on the Internet use to tell each other which addresses they can reach?|BGP|DHCP|ARP|HTTP|BGP is how big networks tell each other: "you can reach these addresses through me".
+Q|IP is described as a best-effort protocol. What does that mean?|It tries to deliver but guarantees nothing|It retransmits a packet until it arrives|It always picks the fastest path available|It reserves bandwidth before sending data|IP does not promise that a packet arrives, or when. TCP checks that and sends lost pieces again.
 Q|Where is reliability added when you download a file over TCP?|On the two end hosts|On every router in the path|At the DNS resolver|Inside the network switch|TCP runs on the sender and receiver. Routers in between only forward IP packets.
 Q|In a traceroute from home, what is the first hop normally?|Your own router|The destination server|The nearest DNS server|Your provider's core router|The first device to forward your packet is the default gateway, usually your home router.
-Q|Which service usually gives a laptop its IP address, gateway and DNS server when it joins a network?|DHCP|BGP|SMTP|TLS|DHCP leases an address and supplies the other settings the host needs to communicate.
-Q|What does a router read to decide where to send a packet next?|The destination IP address|The source port number|The website's host name|The sender's MAC address|Forwarding is based on the destination IP address, matched against the routing table.
-Q|An undersea cable fails, yet most traffic keeps flowing a minute later. Why?|Routing protocols find other paths|TCP repairs the broken cable link|DNS servers resend the lost pages|Browsers cache every site in advance|Networks withdraw the failed routes and traffic moves to alternative paths.
-Q|What is an autonomous system?|A network run under one routing policy|A server that works without a network|A router that configures its own addresses|A protocol that encrypts traffic between sites|Each autonomous system has a number and announces its own address ranges to its neighbours.
+Q|Which service usually gives a laptop its IP address, gateway and DNS server when it joins a network?|DHCP|BGP|SMTP|TLS|DHCP is like a hotel desk. It hands your device an address and the other settings it needs.
+Q|What does a router read to decide where to send a packet next?|The destination IP address|The source port number|The website's host name|The sender's MAC address|The router only needs to know where the packet is going. It compares that address with its list of known ways.
+Q|An undersea cable fails, yet most traffic keeps flowing a minute later. Why?|Routing protocols find other paths|TCP repairs the broken cable link|DNS servers resend the lost pages|Browsers cache every site in advance|The networks tell each other that the old way is gone, and traffic takes another one.
+Q|What is an autonomous system?|One large network run by one organisation|A server that works without a network|A router that configures its own addresses|A protocol that encrypts traffic between sites|An Internet provider is a good example. Each such network has its own number and tells its neighbours which addresses it holds.
 
 === 2 | Devices, links and topologies | fundamentals | C1
-GOAL: Tell apart the devices on a network by what they read, and recognise common network layouts.
-Network devices are easiest to understand by one question: **what does this box look at before it decides what to do?** A hub looks at nothing. A switch looks at MAC addresses. A router looks at IP addresses. A firewall looks at addresses, ports, connection state and sometimes the content itself.
+GOAL: Know the boxes in a network and what each one is for.
+EASY: A network has only a few kinds of boxes, and each has one job. A switch is like the corridor in a building: it connects the rooms. A router is the front door that leads to other buildings. A firewall is the guard at that door. Once you know which job a box does, you know what can go wrong with it.
+Network devices are easiest to understand by one question: **what does this box look at before it decides what to do?** There are two kinds of address. A **MAC address** is the hardware address of a device and is used only inside one network. An **IP address** is used to travel between networks. A switch reads the first kind, a router reads the second. A firewall reads more, because it must decide what is allowed. A hub, an old kind of box, reads nothing at all.
 TABLE|Device;Reads;Main job|Switch;MAC address;Moves frames inside one network|Router;IP address;Moves packets between networks|Firewall;IP, port, state, application;Allows or blocks traffic by policy|Access point;Wi-Fi and MAC address;Joins wireless clients to the wired network|Wireless controller;Management traffic;Configures and coordinates many access points|Hub;Nothing;Repeats every signal out of every port
+SEE: Take one row: a switch reads the MAC address and moves data inside one network. If you cannot reach the printer next to you, look at the switch. If you cannot reach the Internet, look at the router.
 Your home router is several of these in one case: a router, a small switch, an access point, a firewall and a DHCP server. In a business they are usually separate boxes, so each can be sized, placed and replaced alone.
 ## Endpoints and servers
 **Endpoints** are where traffic starts and ends: laptops, phones, printers, cameras. **Servers** are endpoints that offer a service. The difference is the role, not the hardware. A laptop sharing a folder is a server while it does so.
 ## Topologies
 - **Star**: every device connects to a central switch. One cable failure affects one device.
-- **Three-tier**: access switches connect users, distribution switches apply policy and route, and a fast core joins everything.
+- **Three-tier**: three levels. Access switches connect the users. Distribution switches join them and apply the rules. A fast core in the middle joins everything.
 - **Collapsed core**: distribution and core share the same switches. Common in one-building sites.
 - **Spine-leaf**: every leaf switch connects to every spine switch, so any two servers are the same distance apart. Common in data centres.
 - **WAN**: links between sites, bought from a provider.
 FLOW|Three-tier campus design|Access: users and phones|Distribution: routing and policy|Core: fast transport|Data centre: servers
+SEE: Picture a tree. Many small branches (access) join a few thick ones (distribution), and those join one thick stem (core). Each level carries the traffic of the one before it.
 ## LAN and WAN
 A LAN covers a site you control and is fast and cheap. A WAN connects sites over distance, normally over someone else's network, so it costs more and adds delay.
 > When you meet an unfamiliar device, ask which address it reads. That tells you which problems it can cause and which it can solve.
@@ -65,12 +75,14 @@ Q|Which functions does a typical home router combine?|Routing, switching, wirele
 Q|Which device makes decisions using IP addresses, ports and connection state?|Firewall|Hub|Access point|Repeater|A stateful firewall evaluates addresses, ports and whether traffic belongs to an existing connection.
 
 === 3 | The OSI and TCP/IP models | fundamentals | C1
-GOAL: Place any protocol or fault at the right layer and use the layers to troubleshoot in order.
+GOAL: Say on which of seven levels a problem sits, from the cable up to the program.
+EASY: Sending a parcel needs several people who each do one thing. You write the letter, someone packs it, someone writes the address, someone drives the van. The driver does not read your letter. Networking works the same way, in seven steps called layers. Engineers use the numbers to say exactly where a problem is.
 The OSI model splits communication into seven layers. No real network is built strictly this way, but every engineer uses the layer numbers as shorthand. "It's a Layer 2 problem" tells a colleague exactly where to look.
-STACK|OSI layers, from the user down to the wire|7 Application;HTTP, DNS, SMTP: what the program wants|6 Presentation;Encoding, compression, encryption format|5 Session;Starting, keeping and ending a dialogue|4 Transport;TCP and UDP: ports, reliability. Unit: segment|3 Network;IP: addressing and routing. Unit: packet|2 Data link;Ethernet and Wi-Fi: MAC addresses. Unit: frame|1 Physical;Cables, radio, light. Unit: bits
+STACK|OSI layers, from the user down to the wire|7 Application;What the program wants, such as a web page (HTTP)|6 Presentation;The format: how text and pictures are written, packed and scrambled|5 Session;Starting, keeping and ending a conversation|4 Transport;Delivery to the right program, complete or fast (TCP or UDP). Data here is a segment|3 Network;Finding the way between networks (IP). Data here is a packet|2 Data link;Delivery to the next device, by Ethernet or Wi-Fi. Data here is a frame|1 Physical;Cables, radio and light. Data here is just bits
+SEE: When you send, your data goes down from 7 to 1. When it arrives, it goes up from 1 to 7. In daily work you will meet layers 1, 2, 3, 4 and 7. Layers 5 and 6 are mostly there for exams.
 The TCP/IP model is what the Internet actually runs. It has four layers: **application** (OSI 5 to 7), **transport** (4), **internet** (3) and **link** (1 and 2).
 ## What each layer adds
-Each layer solves one problem and trusts the layer below. Ethernet moves a frame across one link. IP moves a packet across many links. TCP makes that delivery reliable and separates conversations by port. HTTP says what to fetch. Because the layers are independent, you can swap Wi-Fi for cable without changing the browser.
+Each layer solves one problem and trusts the layer below. Ethernet carries data over one cable. IP carries it across many networks. TCP checks that it all arrived. HTTP says which page you want. Because the layers are independent, you can swap Wi-Fi for cable without changing the browser.
 ## Troubleshooting with layers
 Work from the bottom up when nothing works at all:
 - **Layer 1**: Is the link light on? Is the cable seated?
@@ -98,16 +110,19 @@ Q|Which OSI layer turns bits into electrical, light or radio signals?|Physical|D
 Q|A firewall rule blocks TCP port 443 to a server. Ping still works. At which layer is the block?|Layer 4|Layer 1|Layer 2|Layer 6|The rule matches a transport port, so connectivity at Layer 3 remains.
 
 === 4 | Encapsulation: how a packet is built | fundamentals | C1 | journey
-GOAL: Explain which headers are added, which are rewritten at each hop, and which stay the same end to end.
+GOAL: See how data is packed for its journey, and which part of the packing is replaced on the way.
+EASY: Russian dolls explain this lesson. Your data is the smallest doll. It goes into a doll with program numbers on it, that goes into one with Internet addresses, and that goes into one with hardware addresses. Each box on the way opens only the doll it needs. This packing is called encapsulation.
 When your browser sends a request, each layer wraps the data from the layer above in its own header. This is **encapsulation**. The receiver unwraps them in reverse order.
 BAR|A web request inside an Ethernet frame|Ethernet header=14 bytes|IPv4 header=20 bytes|TCP header=20 bytes|Application data=up to 1460 bytes|FCS=4 bytes
+SEE: Your data is the big last part. Everything before it is labels. The number of bytes shows how much room each label takes: a byte is about one letter of text.
 Read that from the outside in. A switch only needs the Ethernet header. A router removes the Ethernet header to reach the IP header. The server removes all of them to reach the data.
 ## The rule that explains routing
 At every router, the frame is thrown away and a new one is built. The packet inside survives.
 TABLE|Field;Changes at each router?;Why|Source and destination MAC;Yes;They only identify the two ends of one link|Source and destination IP;No;They identify the original sender and final receiver|TTL;Yes, minus one;Stops packets circling forever|Ports;No;They belong to the end hosts
+SEE: The hardware address is only valid for one cable, so it changes at each router. The Internet address names the real sender and receiver, so it stays.
 The important exception is NAT, which rewrites the source IP and often the source port at your network's edge. You will study it in week 8.
 ## MTU and MSS
-Ethernet normally carries up to 1500 bytes of payload. That is the **MTU**. Take away 20 bytes of IP header and 20 bytes of TCP header and 1460 bytes remain for data: the **MSS**. Adding a VPN tunnel adds more headers, so less room remains. That is why VPNs often need a smaller MTU, and why a VPN that connects but stalls on large transfers usually has an MTU problem.
+A road tunnel has a height limit, and a cable has a size limit. One frame can normally carry up to 1500 bytes. That limit is the **MTU**. The two labels inside it, for IP and TCP, take 20 bytes each. So 1460 bytes remain for real data. That number is the **MSS**. Adding a VPN tunnel adds more headers, so less room remains. That is why VPNs often need a smaller MTU, and why a VPN that connects but stalls on large transfers usually has an MTU problem.
 ## Integrity on each link
 The frame ends with an **FCS**, a checksum over the frame. If a bit flips on the wire, the receiving switch or host drops the frame silently. It is not asked for again at this layer. TCP notices the gap and resends.
 > MAC addresses change at every hop. IP addresses stay the same from end to end. Most routing questions are testing that one sentence.
@@ -129,12 +144,13 @@ Q|Which device needs to read only the Ethernet header to do its basic job?|A Lay
 Q|What is the standard Ethernet MTU?|1500 bytes|1460 bytes|1518 bytes|9000 bytes|1500 bytes is the payload limit. 1518 includes the header and FCS, and 9000 is a common jumbo size.
 
 === 5 | Binary and hexadecimal for networking | fundamentals | C1 | subnet
-GOAL: Convert any octet between decimal, binary and hex quickly enough to use it in subnetting.
+GOAL: Read and write small numbers in binary and hex, the way network devices see them.
+EASY: You count with ten fingers, so you use ten digits. A computer has only "off" and "on", so it uses two: 0 and 1. That is binary. It looks strange, but it is only another way to write the same number. You need it because networks are cut into parts at a bit, and bits are easy to see only in binary.
 You need binary for one reason: a subnet mask cuts an address at a **bit**, not at a dot. If you can see the bits, subnetting becomes simple. If you cannot, it stays a list of tricks.
 ## One octet
 An octet is eight bits. Each position is worth twice the one to its right.
 TABLE|128;64;32;16;8;4;2;1|1;1;0;0;0;0;0;0|1;0;1;0;1;0;0;0|0;0;0;0;1;0;1;0
-The rows above are 192 (128 + 64), 168 (128 + 32 + 8) and 10 (8 + 2). To convert decimal to binary, go left to right and ask whether the value still fits. For 172: 128 fits, leaving 44. 64 does not. 32 fits, leaving 12. 16 does not. 8 fits, leaving 4. 4 fits, leaving 0. The result is `10101100`.
+Think of the top row as coins worth 128, 64, 32 and so on. A 1 means "take this coin", a 0 means "leave it". Add the coins you took. The rows above are 192 (128 + 64), 168 (128 + 32 + 8) and 10 (8 + 2). To convert decimal to binary, go left to right and ask whether the value still fits. For 172: 128 fits, leaving 44. 64 does not. 32 fits, leaving 12. 16 does not. 8 fits, leaving 4. 4 fits, leaving 0. The result is `10101100`.
 ## Mask values worth memorising
 Subnet masks are always ones followed by zeros, so only nine values can appear in an octet: 0, 128, 192, 224, 240, 248, 252, 254 and 255. If someone types 255.255.253.0, it is not a valid mask, because 253 is `11111101`.
 ## Powers of two
@@ -142,6 +158,7 @@ With n bits you can count 2^n values. 8 bits give 256, 10 give 1024, 16 give 65,
 ## Hexadecimal
 Hex packs four bits into one character: 0 to 9, then A to F for 10 to 15. Two hex characters make one byte. MAC addresses and IPv6 use hex because long binary strings are unreadable.
 FLOW|Binary to hex, four bits at a time|1100 = 12 = C|1010 = 10 = A|Together: 0xCA|Decimal: 202
+SEE: Cut the eight bits into two groups of four. Turn each group into one character. 1100 is 12, and hex writes 12 as C.
 > Learn the eight place values by heart: 128, 64, 32, 16, 8, 4, 2, 1. Everything in week 3 is built on them.
 DO: Without a calculator, convert 10, 172, 224 and 255 to binary, and 0x1F, 0xC0 and 0xFF to decimal. Then check yourself in the Subnet workbench.
 T|Octet|Eight bits. One of the four numbers in an IPv4 address.
@@ -161,17 +178,19 @@ Q|What is 0x1F in decimal?|31|21|16|25|1 times 16 plus 15 equals 31.
 Q|Which mask octet has exactly five leading ones?|248|240|252|224|128 + 64 + 32 + 16 + 8 = 248.
 
 === 6 | Copper, fibre and interfaces | fundamentals | C1
-GOAL: Choose the right cable for a link and recognise a physical fault from its symptoms.
+GOAL: Choose the right cable and spot a bad one.
+EASY: Before any clever software can help, there must be a working cable. Copper cable sends electricity, fibre sends light. Copper is cheap but short. Fibre is fast, long and more delicate. Many "network problems" are only a bad cable, and it costs one minute to check.
 A surprising share of outages are physical: a bad cable, a dirty connector, a wrong transceiver. Knowing the limits of each medium lets you rule them in or out in seconds.
 TABLE|Medium;Typical limit;Use|Cat 5e;1 Gbps to 100 m;Older office cabling|Cat 6;1 Gbps to 100 m, 10 Gbps to about 55 m;Offices|Cat 6A;10 Gbps to 100 m;New buildings, access points|Multimode fibre;Hundreds of metres;Inside a building or data centre|Single-mode fibre;Kilometres;Between buildings and cities
 ## Copper
-Twisted pair cable cancels interference by twisting each pair. **UTP** has no shield. **STP** adds one for noisy places such as factories. The 100 metre limit covers the whole channel, including patch leads. Too long, and you see errors or a link that drops to a lower speed.
-Straight-through cables join unlike devices, crossover cables like devices. Modern ports use **auto-MDIX** and work out the pairs themselves, so this now matters mainly in exams.
+Inside a network cable are thin wires twisted in pairs. The twist cancels electrical noise. **UTP** is the normal kind, without a metal shield. **Shielded** cable adds one, for noisy places such as factories. The 100 metre limit covers the whole channel, including patch leads. Too long, and you see errors or a link that drops to a lower speed.
+In the past you needed one kind of cable (straight-through) between a PC and a switch, and another (crossover) between two switches. Modern ports work this out themselves with **auto-MDIX**. Today it matters mainly in exams.
 ## Fibre
-Fibre carries light, so it ignores electrical interference and is hard to tap without notice. **Multimode** has a wider core and cheaper optics for short runs. **Single-mode** has a very narrow core for long ones. Both ends need matching transceivers: same speed, same wavelength, same fibre type. The most common faults are dirty connectors and swapped transmit and receive strands.
+Fibre carries light, so it ignores electrical interference and is hard to tap without notice. **Multimode** has a wider core and cheaper optics for short runs. **Single-mode** has a very narrow core for long ones. Both ends need a small plug-in module, a **transceiver**, that turns signals into light. The two must match: same speed, same colour of light (wavelength), same kind of fibre. The most common faults are dirty connectors and swapped transmit and receive strands.
 ## Power over Ethernet
 PoE sends power down the data cable to phones, cameras and access points. The 802.3af standard supplies 15.4 W at the switch, 802.3at (PoE+) 30 W, and 802.3bt up to 60 or 90 W. A switch has a total power budget. When it runs out, the last device plugged in stays dark even though its port is fine.
 FLOW|Checking a dead link|Link light off?|Swap the patch cable|Try another port|Check transceiver or PoE budget|Test the run
+SEE: Begin with the cheapest test. Swap the short cable first. Only call the electrician when all the easy steps have failed.
 > Swap one thing at a time. If you change the cable and the port together and it works, you have not learned which one was faulty.
 DO: Find a cable near you and read the printing on its jacket. Note its category and whether it is UTP or shielded, then work out the fastest speed it supports at 100 metres.
 T|PoE|Power delivered to a device over the same Ethernet cable that carries its data.
@@ -191,11 +210,13 @@ Q|Which core size description matches multimode fibre?|Wider core, shorter dista
 Q|You suspect a faulty cable or a faulty port. What is the best method?|Change one at a time and retest|Replace both together to save time|Reboot the switch and wait|Assign a static IP address|Changing one variable at a time shows which part caused the fault.
 
 === 7 | Checkpoint: follow one packet | fundamentals | C1 | journey
-GOAL: Explain a full journey from laptop to server using every idea from this week.
+GOAL: Tell the whole story of one request, from your laptop to the website and back.
+EASY: This week you met the boxes, the layers and the packing. Now you put them together and follow one request from a laptop to a website, step by step. If a word is not clear, tap it. Take your time: this one story explains most of networking.
 This checkpoint puts the week together. Read the case, answer it in your own words before reading on, then take the assessment.
 ## The case
 Asha's laptop is 192.168.1.20 with gateway 192.168.1.1. Asha opens a page on 203.0.113.10. The home router has a private side and a provider side. The laptop is on a cable to a small switch, which connects to the router.
 SEQ|What each device does|Laptop,Switch,Router,Server|Laptop>Switch Frame to the router's MAC|Switch>Router Same frame, unchanged|Router>Server New frame, TTL minus one|Server>Router Reply to the public address|Router>Laptop New frame to the laptop's MAC
+SEE: Each arrow is one message, and time runs downwards. Follow the first three arrows: the laptop hands the data to the switch, the switch passes it to the router, and the router sends it out.
 ## What should you be able to say?
 - **Why the frame goes to the router.** The server's address is not in 192.168.1.0/24, so the laptop uses its gateway. The destination IP is the server's. The destination MAC is the router's.
 - **What the switch does.** It reads the destination MAC and sends the frame out of one port. It does not touch the IP header.
@@ -204,7 +225,7 @@ SEQ|What each device does|Laptop,Switch,Router,Server|Laptop>Switch Frame to the
 ## When it fails
 Asha's page does not load. Match the symptom to the layer:
 TABLE|Symptom;Layer;First check|No link light;1;Cable and port|Link up, no address;3, via DHCP;Address, mask, gateway|Can ping the gateway, not the Internet;3;Router's provider link|Can ping 203.0.113.10, name fails;7;DNS settings|Page connects, then shows an error;7;The server
-> If you can explain this one journey without notes, you understand more than someone who has memorised a hundred port numbers.
+> If you can explain this one journey without notes, you know more than someone who learned a hundred numbers by heart.
 DO: Explain the case aloud or in writing, from key press to page, in under two minutes. Then run the Packet journey lab and correct anything you missed.
 T|Default gateway|The router a host uses for any destination outside its own network.
 T|Hop|One step from a device to the next Layer 3 device along the path.

@@ -1,5 +1,17 @@
 # Course plan, weeks 6 to 24
 
+## Write for a beginner
+
+The reader knows how to use a phone and a browser, and nothing else.
+
+1. Open every day with an everyday comparison (`EASY:`), before any technical word.
+2. Explain a term in the sentence that introduces it. If a later lesson teaches it, say what it does in one sentence and name the day.
+3. Keep diagram boxes to words the reader already has. Follow every diagram and table with `SEE:`, which says how to read it.
+4. Say it the short way first, then give the exam word in bold.
+5. Add every new abbreviation to `words.txt`. The build stops if one is missing.
+
+## Weeks
+
 Weeks 1 to 10 are written. Every seventh day is a checkpoint with cases. Topics follow the official SY0-801 objectives, version 2.0.
 
 | Week | Days | Topics | Objectives |

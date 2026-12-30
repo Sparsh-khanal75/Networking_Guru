@@ -1,7 +1,9 @@
 === 64 | A method for troubleshooting | analysis | C1,C5
-GOAL: Work through a fault in seven steps and choose the best starting layer.
+GOAL: Use a calm, seven-step way to solve any fault.
+EASY: When a lamp does not work, you do not rewire the house. You try another bulb, then another lamp, then the fuse. That is a method, even if you never gave it a name. Today you give it a name and use it for networks.
 Good troubleshooters are not luckier. They ask better questions and change one thing at a time.
 FLOW|Seven steps|1. Identify the problem|2. Form a theory|3. Test the theory|4. Plan the fix|5. Carry it out|6. Verify everything works|7. Document
+SEE: People under stress jump to step 5. The time you spend on step 1 comes back many times.
 ## Step 1 decides the rest
 Before you touch anything, ask:
 - **Who** is affected: one person, one room, one VLAN, everyone?
@@ -11,6 +13,7 @@ Before you touch anything, ask:
 The scope points at the place. One user: the PC or its port. One VLAN: gateway, trunk or DHCP. One site: the WAN. Everyone: a shared service.
 ## Where to begin
 TABLE|Approach;Begin at;Good when|Bottom-up;Cable and port;New cabling, no link light|Top-down;The application;One program fails, the rest works|Divide and conquer;The middle, with a ping;You have no idea yet|Follow the path;The first hop;Traffic stops somewhere on the way|Compare;A working device;The neighbour has no trouble|Swap;A known good part;You suspect hardware
+SEE: If you do not know where to start, take the third row: ping the target and see which half works.
 **Divide and conquer** is usually fastest. If a ping to the server works, layers 1 to 3 are fine, and half the possibilities are gone.
 ## Theory, test, result
 Write the theory as a sentence that can be wrong: "If the cable is faulty, then another cable will bring the link up." A test that cannot fail teaches you nothing.
@@ -36,9 +39,11 @@ Q|A user says "the Internet is broken". What is the best reply?|"Which site, and
 Q|Why change only one thing at a time?|You learn which change had the effect|It is faster in every case|It needs fewer tools|It avoids documentation|With two changes, the cause stays unknown.
 
 === 65 | Tools on the host | analysis | C1,C4 | tickets
-GOAL: Choose the right command for a question and read the parts of its output that matter.
+GOAL: Choose the right command for a question and read the important part of its answer.
+EASY: A plumber has a bag with a few good tools and knows when to take which. You need about eight commands. You do not have to remember every option. You need to know which question each one answers.
 You can answer most questions from the user's own computer.
 TABLE|Question;Windows;Linux|My address?;`ipconfig /all`;`ip addr`|My gateway?;`route print`;`ip route`|Does the path work?;`ping`;`ping`|Where does it stop?;`tracert`;`traceroute`|Does the name resolve?;`nslookup`;`dig`|Who is on my subnet?;`arp -a`;`ip neigh`|What is listening here?;`netstat -ano`;`ss -tulpn`|Is a port open?;`Test-NetConnection -Port`;`nc -zv`
+SEE: Find your question on the left, then your system. All of these only look. None of them can break anything.
 ## Reading ping
 TABLE|Result;What it means|Reply;The path works in both directions|Request timed out;No answer: dropped, filtered or lost on the way back|Destination host unreachable, from your own address;No ARP answer on your own subnet|Destination net unreachable, from a router;That router has no route|TTL expired in transit;Probably a routing loop
 A failed ping does not prove that a host is down. Many firewalls drop ICMP. Test the port you need instead:
@@ -54,6 +59,7 @@ $ tcp LISTEN 0 511 127.0.0.1:8080  users:(("node",pid=4410))
 ## Testing the speed of a path
 `iperf3` measures the real throughput between two hosts. `mtr` and `pathping` combine ping and traceroute, and show at which hop loss begins. Loss that appears at one hop but not later is harmless: that router just gives ICMP low priority.
 FLOW|Five commands, one minute|ip or ipconfig|ping gateway|ping outside address|nslookup name|test the port
+SEE: The same five questions as on day 35, now as commands. In one minute you know which part is ill.
 > Test the service you need, on the port you need. Ping is a hint, not a verdict.
 DO: On your computer, list the listening ports. Choose three, find the program behind each, and say if other computers can reach it.
 T|Listening port|A port on which a program waits for connections.
@@ -73,7 +79,8 @@ Q|A web server works at http://localhost on the server but not from other PCs. W
 Q|Which command follows the path to a host on Windows?|tracert|traceroute|pathping /all|route|Windows uses the short name.
 
 === 66 | Wireshark: from noise to answer | analysis | C1,C5 | capture
-GOAL: Capture in the right place, filter down to one conversation and read its layers.
+GOAL: Record traffic and filter it until only the interesting part is left.
+EASY: A switch is like a post office, and Wireshark lets you look at every envelope that passes. That is a lot of envelopes. The skill is not to read them all. The skill is to ask for the three you need. That is what filters are for.
 **Wireshark** shows every byte a network card sees. The difficulty is not getting data but getting rid of it.
 ## Where to capture
 A switch sends your card only its own traffic, plus broadcasts. To see another host's traffic, capture **on that host** or use **port mirroring**:
@@ -85,9 +92,11 @@ TABLE|Kind;When;Syntax|Capture filter;Before: decides what is saved;`host 10.0.2
 Data left out by a capture filter is gone for good. If you are unsure, capture more and filter later.
 ## Display filters worth knowing
 TABLE|Filter;Shows|`ip.addr==10.0.10.5`;Everything to or from a host|`tcp.port==443`;One service|`dns.flags.rcode != 0`;Failed DNS answers|`tcp.flags.syn==1 && tcp.flags.ack==0`;Every connection attempt|`tcp.flags.reset==1`;Refused or aborted connections|`tcp.analysis.retransmission`;Repeated segments
+SEE: Do not learn these by heart. Notice the pattern: name of the thing, two equal signs, value. Wireshark suggests the rest while you type.
 Combine with `&&`, `||` and `!`. To exclude a host, write `!(ip.addr==10.0.10.5)`.
 ## The three panes
 FLOW|How to read the window|List: one line for each packet|Details: layers, from Ethernet to application|Bytes: the raw data
+SEE: The window has three parts, from top to bottom. The top part is a list. Click one line, and the two parts below show what is inside.
 Right-click a packet and choose **Follow, TCP Stream** to see a whole conversation. **Statistics, Conversations** shows who sent the most. That is often the fastest way to begin.
 ## Law and privacy
 A capture can contain passwords, letters and private data. Capture only on networks where you have **permission**, keep files safe, and delete them when done.
@@ -110,13 +119,16 @@ Q|Which filter shows DNS queries that failed?|dns.flags.rcode != 0|dns.qry.name=
 Q|Which expression excludes one host from the view?|!(ip.addr==10.0.10.5)|ip.addr==!10.0.10.5|-ip.addr 10.0.10.5|not host==10.0.10.5|Negate the whole test with brackets.
 
 === 67 | TCP in a capture | analysis | C1,C4 | capture
-GOAL: Tell from a TCP capture whether the client, the network or the server is slow.
+GOAL: Tell from a recording whether the computer, the network or the server is slow.
+EASY: You order in a restaurant and wait an hour. Was the waiter slow or the kitchen? If the waiter came back at once and said "order received", it was the kitchen. In a recording you can see the same thing: the first answer comes from the network, the food comes from the server.
 Users say "it is slow". A capture tells you which part. Measure three times.
 SEQ|Where does the time go?|Client,Server|Client>Server SYN at 0 ms|Server>Client SYN-ACK at 40 ms|Client>Server GET at 41 ms|Server>Client ACK at 81 ms|Server>Client first data at 1,250 ms
+SEE: The first answer came after 40 ms, so the road is fast. The food came after 1,250 ms, so the kitchen was slow.
 TABLE|Measure;Between;Tells you|Network round trip;SYN and SYN-ACK: 40 ms;The path|Server time;GET and first data, minus one round trip: about 1,170 ms;The application|Transfer;First and last data;Bandwidth and loss
 Here the network is fine. The server needs more than a second to think. Show this to the application team, and the discussion is over.
 ## Signs of trouble
 TABLE|You see;Meaning|SYN, SYN, SYN;No answer: filtered, or host down|SYN, then RST;Nothing listens on that port|Retransmissions;Segments were lost|Duplicate ACKs;The receiver has a gap and asks for the missing part|Zero window;The receiver cannot take more: it is overloaded|RST in the middle;A device or program cut the connection
+SEE: You know all of these from days 25 and 26. The new part is only that you now see them in a recording.
 **Three duplicate ACKs** cause a fast retransmission. Waiting for the timer costs much more: 200 ms or longer each time.
 A **zero window** is often blamed on the network. It is the opposite. The network delivers faster than the receiver can read.
 ## Throughput has a limit
@@ -145,9 +157,11 @@ Q|A copy is slow over a 1 Gb/s line to another continent, with no loss. What lim
 Q|SYN is followed at once by RST from the server. What does it mean?|No program listens on that port|The path is blocked silently|The server is overloaded|The client's window is full|The host is up and refuses the connection.
 
 === 68 | DNS, HTTP and TLS in a capture | analysis | C4,C1 | capture
-GOAL: Read names, response codes and certificates in a capture, even when the content is encrypted.
+GOAL: See what a recording still reveals when the content is scrambled.
+EASY: A sealed letter hides its content, but the envelope still shows who wrote to whom, when, and how thick the letter is. Encrypted traffic is like that. You cannot read the page, but you can see a lot around it. That is useful for a defender, and for a spy.
 Every web visit tells the same story. Once you know it, a missing chapter stands out.
 SEQ|One visit to a website|Laptop,DNS,Web server|Laptop>DNS A shop.example?|DNS>Laptop 203.0.113.10|Laptop>Web server SYN, then handshake|Laptop>Web server Client Hello with SNI|Web server>Laptop Server Hello|Laptop>Web server Encrypted request
+SEE: First the name is looked up, then the two say hello, then the site is named, and from there on everything is scrambled.
 ## DNS
 Match question and answer by the **transaction ID**. Look at the response code and the time between them. A query repeated after exactly 5 seconds means that the first server did not answer.
 $ Standard query 0x3a1f A shop.example
@@ -157,7 +171,7 @@ Unencrypted HTTP is fully readable: method, path, cookies and even passwords. Fi
 ## TLS
 The content is hidden, but much is still visible:
 TABLE|Visible;Where|The site's name;SNI in the Client Hello|Offered versions and ciphers;Client Hello|Chosen version and cipher;Server Hello|Certificate;Readable in TLS 1.2, encrypted in 1.3|Amount and times of data;Every packet
-If the handshake fails, look for an **Alert**. `handshake_failure` means that no common version or cipher exists. `unknown_ca` means the client does not trust the issuer. `certificate_expired` explains itself.
+If the two sides cannot agree, one of them sends an **Alert** that says why. `handshake_failure` means that they know no common way to encrypt (a "cipher" is such a way). `unknown_ca` means the client does not trust the issuer. `certificate_expired` explains itself.
 Since the name in SNI is readable, a firewall can block sites without decrypting. **Encrypted Client Hello (ECH)** will hide this too.
 ## What an analyst looks for
 - Names never seen before, or long random ones.
@@ -184,11 +198,14 @@ Q[incident,4.8]|A PC opens a connection to an IP address with no DNS query befor
 Q|Why can a firewall block a site without decrypting TLS?|It reads the SNI|It knows the server's private key|It guesses the content|It asks the user|The name is sent before encryption begins.
 
 === 69 | Slow, intermittent and hard to catch | analysis | C1,C5
-GOAL: Turn "sometimes slow" into measurements and find a pattern that points to the cause.
+GOAL: Turn "it is sometimes slow" into numbers, and find the pattern.
+EASY: The car makes a strange noise, and of course not when the mechanic listens. So you write down when it happens: only when cold, only uphill. After a week, the pattern tells you the cause. With networks that are "sometimes slow", you do the same.
 A fault that is always there is easy. The hard ones disappear when you arrive. Do not chase them. Measure until they show a pattern.
 FLOW|From a feeling to a cause|Define: slow means what, in seconds?|Measure all the time|Find the pattern|Match it with other events|Test one cause
+SEE: First turn "slow" into a number. You cannot find a pattern in feelings.
 ## Patterns and their usual causes
 TABLE|Pattern;Look at|Same time each day;Backup, scan, scheduled job|Every few minutes, exactly;A timer: DHCP, HSRP, ARP, session timeout|Only when it is busy;Congestion, duplex, overloaded device|Only in one place;Wi-Fi coverage, local cable|When it is hot or damp;Hardware, connectors, outdoor links|After about 30 seconds of silence;Idle timeout in a firewall or NAT|Every second attempt;Two servers or paths, one faulty
+SEE: Find the row that fits, and you know where to start looking. The time of the fault is often the best clue.
 The last one deserves attention. With a load balancer or ECMP, each connection goes to one of two paths. If one is broken, half of all attempts fail. It looks random, yet it is as regular as a coin.
 ## Read the interface counters
 $ Switch# show interfaces gi1/0/7
@@ -220,9 +237,11 @@ Q|Users in one corner of a hall lose Wi-Fi several times a day. What do you chec
 Q|Every 40 seconds, a route vanishes and returns. Which kind of cause fits?|A timer in a routing protocol|A worn-out cable jacket|A user's habit|A slow web server|40 seconds is OSPF's dead interval on Ethernet.
 
 === 70 | Capstone: the branch is down | analysis | C1,C2,C3,C4 | tickets
-GOAL: Solve a fault with several causes, and write a report that another person can use.
+GOAL: Solve a case with more than one fault, and write a report others can use.
+EASY: This is the big one: a whole office is down, and there is more than one fault. Everything you need was in the last ten weeks. Take it slowly. After the first repair, ask yourself: does really everything work now?
 This is the final case of the networking phase. A branch office calls at 08:05: "Nothing works since the weekend." A new switch was installed on Saturday.
 STACK|The branch network|Internet;198.51.100.0/30 to the provider|R1;NAT, OSPF to headquarters over a VPN|SW1, new;VLAN 10 Staff 10.7.10.0/24, VLAN 20 Phones 10.7.20.0/24|Users;PCs and phones on SW1
+SEE: From top to bottom: the Internet, the router R1, the new switch and the people. Read it like a map while you follow the case.
 ## Evidence
 A staff PC has 169.254.33.8. The phones work. From R1, a ping to 8.8.8.8 works.
 $ SW1# show interfaces trunk

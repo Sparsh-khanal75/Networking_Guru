@@ -1,5 +1,6 @@
 // Question runner used by daily assessments, adaptive practice and mock exams.
 import { esc, fmt, pct, $, index, hue, loadAll } from './ui.js';
+import { explain } from './words.js';
 import * as store from './store.js';
 
 const KEY = 'packet-shield:session';
@@ -47,7 +48,9 @@ function question(root) {
     <div class="track"><i style="width:${(R.at + (done ? 1 : 0)) / R.ids.length * 100}%"></i></div>
     <h1 class="stem" tabindex="-1">${fmt(q.q)}</h1>${options(q, R.picks[R.at], done)}
     <div class="why" role="status">${done ? `<p><b>${R.picks[R.at] === q.a ? 'Correct.' : 'Not quite.'}</b> ${fmt(q.why)}</p><p class="small"><a href="#day-${q.id.split('-')[0]}">Reread day ${q.id.split('-')[0]}</a></p>` : ''}</div>
-    <p class="row"><button class="btn" id="qnext">${!done ? 'Check answer' : R.at + 1 === R.ids.length ? 'See result' : 'Next question'}</button><span class="small hint">Keys 1 to 4 choose, Enter continues</span></p></div>`;
+    <p class="row"><button class="btn" id="qnext">${!done ? 'Check answer' : R.at + 1 === R.ids.length ? 'See result' : 'Next question'}</button><span class="small hint">${done ? 'Tap a word with a dotted line to see what it means' : 'Keys 1 to 4 choose, Enter continues'}</span></p></div>`;
+  // Meanings appear only after the answer, because before it they would give the answer away.
+  if (done) explain($('.quiz', root), +q.id.split('-')[0]);
   $('h1', root).focus({ preventScroll: true });
   act = {
     choose: i => { if (done) return; const r = $(`input[value="${i}"]`, root); r.checked = true; r.focus(); },
@@ -121,6 +124,7 @@ function result(root) {
     <div class="list">${Object.entries(group).map(([k, [a, b]]) => `<div class="mrow ${hue(k)}"><span><i class="chip"></i>${esc(index().skills[k])}</span>${store && meterHTML(a / b, `${a} of ${b}`)}<span class="mono">${a}/${b}</span></div>`).join('')}</div>
     <p class="row">${R.kind === 'day' ? (index().days[R.day] ? `<a class="btn" href="#day-${R.day + 1}">Go to day ${R.day + 1}</a>` : '<a class="btn" href="#practice">Open practice</a>') : '<a class="btn" href="#practice">Back to practice</a>'}<a class="btn ghost" href="#today">Today</a></p>
     ${missed.length ? `<h2>What you missed</h2><div class="list">${missed.map(([q, p]) => `<details class="miss"><summary>${fmt(q.q)}</summary><p>${p == null ? 'You did not answer.' : `You chose: ${fmt(q.o[p])}`}</p><p><b>${fmt(q.o[q.a])}</b></p><p>${fmt(q.why)}</p><p class="small"><a href="#day-${q.id.split('-')[0]}">Reread day ${q.id.split('-')[0]}</a></p></details>`).join('')}</div>` : ''}</div>`;
+  root.querySelectorAll('.miss').forEach((el, i) => explain(el, +missed[i][0].id.split('-')[0]));
   $('h1', root).focus({ preventScroll: true });
   R = null; keep();
 }

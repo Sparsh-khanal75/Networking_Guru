@@ -1,10 +1,12 @@
 === 36 | VLANs: one switch, many networks | switching | C2 | switch
-GOAL: Explain what a VLAN separates, assign access ports and predict who receives a broadcast.
+GOAL: Split one switch into separate networks, and explain why you would want to.
+EASY: Think of one big open-plan office where everyone hears everyone. Now put up walls: finance here, sales there. Nobody moved to another building, but each group has its own room. A VLAN is such a wall inside a switch. It costs nothing, because it is only a setting.
 A switch with no configuration is one broadcast domain. Every ARP request reaches every port. A **VLAN** divides the switch into separate broadcast domains, as if you had bought several switches.
 FLOW|One switch, two VLANs|VLAN 10 Finance: ports 1 to 8|VLAN 20 Sales: ports 9 to 16|Router or Layer 3 switch: the only way between them
-Hosts in different VLANs cannot exchange frames, even when they sit on neighbouring ports. Traffic between them must be routed. That is useful, because a router or firewall is a place where you can apply rules.
+SEE: Two rooms in one building. To go from one to the other you must use the door, and the door is a router. There a guard can check you.
+Devices in different VLANs cannot reach each other directly, even if they are plugged in side by side. Their traffic must go through a router. That is useful, because a router or firewall can check it against rules.
 ## Why use them
-- **Security**: guests never share a segment with payroll.
+- **Security**: guests never share a network with payroll.
 - **Performance**: broadcasts stay in a smaller group.
 - **Flexibility**: a department can be spread over several floors.
 In practice, **one VLAN equals one IP subnet**.
@@ -37,9 +39,11 @@ Q[concepts,1.1]|Why does separating guests into their own VLAN improve security?
 Q|An interface is assigned to VLAN 50, which was deleted from the switch. What happens to the port?|It stops forwarding traffic|It returns to VLAN 1|It becomes a trunk|It floods to all VLANs|The port stays assigned to a missing VLAN and is inactive until the VLAN exists again.
 
 === 37 | Trunks and 802.1Q tags | switching | C2
-GOAL: Carry several VLANs between switches and find a trunk that drops one of them.
+GOAL: Carry several separate networks over one cable, and find out why one of them does not arrive.
+EASY: Two buildings each have a finance room and a sales room. You do not build one bridge for each room. You build one bridge and give everyone a coloured badge, so they reach the right room on the other side. The bridge is the trunk, and the badge is the tag.
 If two switches each have VLANs 10, 20 and 30, you do not want three cables between them. A **trunk** carries many VLANs on one link. The sender adds a **tag** so the receiver knows which VLAN each frame belongs to.
 BAR|An Ethernet frame with an 802.1Q tag|Destination MAC=6 bytes|Source MAC=6 bytes|802.1Q tag=4 bytes|EtherType=2 bytes|Data=46 to 1500 bytes
+SEE: It is the same frame you know from day 8, with one small sticker added in the middle. The sticker says "I belong to VLAN 10".
 The tag holds a 12-bit VLAN ID, which allows VLANs 1 to 4094, and a 3-bit priority for QoS. The tag is removed before the frame leaves an access port.
 $ interface gi1/0/48
 $  switchport mode trunk
@@ -47,12 +51,12 @@ $  switchport trunk allowed vlan 10,20,30
 $  switchport trunk native vlan 999
 $  switchport nonegotiate
 ## The native VLAN
-Frames in the **native VLAN** cross the trunk without a tag. Both ends must agree on it. If one side uses 1 and the other 999, untagged frames land in the wrong VLAN. Cisco switches log a CDP native VLAN mismatch.
+Frames in the **native VLAN** cross the trunk without a tag. Both ends must agree on it. If one side uses 1 and the other 999, untagged frames land in the wrong VLAN. Cisco switches notice this and write a warning, "native VLAN mismatch", in their log.
 ## When one VLAN does not cross
 TABLE|Check;Command|Is the link really a trunk?;`show interfaces trunk`|Is the VLAN allowed on both ends?;Allowed list in the same output|Does the VLAN exist on both switches?;`show vlan brief`|Do the native VLANs match?;`show interfaces trunk`
 A classic mistake: typing `switchport trunk allowed vlan 40` **replaces** the whole list. Use `switchport trunk allowed vlan add 40`.
 ## VLAN hopping
-Two attacks try to cross VLANs. In **switch spoofing**, a PC negotiates a trunk using DTP and receives every VLAN. In **double tagging**, the attacker adds two tags. The first switch strips the outer one, which matches the native VLAN, and the next switch reads the inner one. Set user ports to access mode, turn off negotiation, and use a native VLAN that no host uses.
+Two attacks try to cross VLANs. In **switch spoofing**, a PC pretends to be a switch and asks for a trunk. If the port agrees by itself (a feature called DTP), the PC receives every VLAN. In **double tagging**, the attacker puts two stickers on a frame. The first switch removes the outer one, and the next switch believes the inner one. Set user ports to access mode, turn off negotiation, and use a native VLAN that no host uses.
 > One VLAN fails across a trunk while others work: look at the allowed list before anything else.
 DO: Write the commands for a trunk that carries VLANs 10, 20 and 40 with native VLAN 999. Then write the single command that adds VLAN 50 later.
 T|Trunk|A link that carries frames of several VLANs, each marked with a tag.
@@ -72,7 +76,8 @@ Q|A log says "native VLAN mismatch". What does it mean?|The two ends use differe
 Q|Which field of the 802.1Q tag is used for QoS?|The 3-bit priority|The 12-bit VLAN ID|The EtherType|The FCS|The priority value is called PCP or CoS.
 
 === 38 | Routing between VLANs | switching | C2,C3
-GOAL: Compare router-on-a-stick with a Layer 3 switch and fix a VLAN that cannot leave its subnet.
+GOAL: Let separate networks talk to each other in a controlled way.
+EASY: The rooms are separate now, but finance still needs the printer in sales. So each room needs a door, and somebody must stand in the corridor and lead people from door to door. That somebody is a router, or a switch that can also route.
 Hosts in different VLANs need a gateway in each VLAN. There are two usual ways to provide one.
 ## Router-on-a-stick
 One physical router interface connects to a trunk. It is divided into **subinterfaces**, one for each VLAN.
@@ -90,6 +95,7 @@ $ interface vlan 10
 $  ip address 10.0.10.1 255.255.255.0
 $  no shutdown
 FLOW|A packet from VLAN 10 to VLAN 20 on a Layer 3 switch|PC sends to its gateway: SVI 10|The switch looks up the route|New frame from SVI 20: new MAC addresses|Server in VLAN 20
+SEE: The PC only knows its own door. The switch opens it, looks up where to go, and sends the packet out of the other door in a new wrapper.
 A port can also be made a pure router port with `no switchport`. It then has its own IP address and belongs to no VLAN.
 ## Why an SVI is down
 An SVI is up only if the VLAN exists, is not shut down, and has at least one active port, either access or trunk. An SVI that shows "down/down" on a new VLAN usually just has no active port yet.
@@ -113,7 +119,8 @@ Q[architecture,3.2]|Where is the best place to filter traffic between Finance an
 Q|Which design routes between 20 busy VLANs with the least delay?|A Layer 3 switch|A router-on-a-stick|A hub with 20 ports|An unmanaged switch|Layer 3 switches forward in hardware and have no single shared link.
 
 === 39 | Spanning Tree: why loops are fatal | switching | C2 | switch
-GOAL: Explain what a Layer 2 loop does and work out the root bridge and the blocked port.
+GOAL: Explain why a cable circle stops a whole network, and how switches prevent it.
+EASY: Put a microphone next to its own loudspeaker and it screams, because the sound goes round and round. A network does the same if two switches are joined in a circle. Spanning tree is the person who unplugs one cable of the circle, and plugs it back in when another one breaks.
 Good networks have spare links. But Ethernet frames have **no TTL**. If two switches are joined by two cables, a broadcast goes round forever, and is copied each time. Within seconds, this **broadcast storm** fills the links, the MAC tables jump about, and the whole network stops.
 **Spanning Tree Protocol (STP)** keeps the spare links but blocks some of them, so only one path is active. If that path fails, a blocked port opens.
 ## How it decides
@@ -122,14 +129,16 @@ Good networks have spare links. But Ethernet frames have **no TTL**. If two swit
 - Each link gets one **designated port**: the port that forwards onto that link.
 - Every port left over is blocked.
 BAR|The bridge ID|Priority=16 bits|MAC address=48 bits
+SEE: Two numbers in a row. The switch with the smallest number becomes the centre, called the root.
 The default priority is 32768. If all are equal, the lowest MAC address wins, which is often the **oldest** switch. That is a poor choice for the centre of the network, so set it yourself:
 $ spanning-tree vlan 10 priority 4096
 $ spanning-tree vlan 10 root primary
 TABLE|Link speed;Classic STP cost|10 Mb/s;100|100 Mb/s;19|1 Gb/s;4|10 Gb/s;2
 FLOW|Three switches in a triangle|SW1: root, all ports designated|SW2: root port toward SW1|SW3: root port toward SW1, port toward SW2 blocked
+SEE: SW1 is the centre. SW2 and SW3 each keep their direct way to it. The cable between SW2 and SW3 would close the circle, so one end of it is blocked.
 The link between SW2 and SW3 has equal costs on both sides. The switch with the lower bridge ID gets the designated port. The other blocks.
 ## Port states
-Classic STP moves a port through **blocking, listening, learning and forwarding**, which takes about 30 seconds after link-up. Switches share this information in frames called **BPDUs**, sent every 2 seconds.
+A port does not start at once. It goes through four steps: **blocking, listening, learning and forwarding**. After you plug in a cable, this takes about 30 seconds. To agree on all this, switches send each other a short message every 2 seconds, called a **BPDU**.
 > No TTL at Layer 2 means one loop can stop everything. Never switch off spanning tree to "fix" a slow port.
 DO: Draw three switches in a triangle with 1 Gb/s links and invent bridge IDs. Mark the root, each root port, each designated port and the blocked port.
 T|Root bridge|The switch with the lowest bridge ID, from which all spanning tree paths are measured.
@@ -149,16 +158,18 @@ Q|What happens to a blocked port when the active path fails?|It starts forwardin
 Q|Two ports on the same link compare for the designated role with equal path costs. What decides?|The lower bridge ID|The higher port speed|The larger VLAN number|The longer cable|The switch with the lower bridge ID forwards on the link.
 
 === 40 | Rapid PVST+ and port protections | switching | C2
-GOAL: Choose the right protection for each port and recover a port in err-disabled state.
+GOAL: Protect each switch port the right way, and bring a switched-off port back.
+EASY: The loop protection you met yesterday is careful but slow: it makes every port wait half a minute. For a PC that is annoying, because a PC cannot cause a circle. So you tell the switch "this is only a PC, let it in at once", and add an alarm in case someone plugs in a switch anyway.
 Classic STP takes 30 to 50 seconds to recover. **Rapid Spanning Tree** (802.1w) usually takes less than a second, because neighbours agree directly instead of waiting for timers. Cisco's **Rapid PVST+** runs one instance for each VLAN.
 Rapid STP has three port states: **discarding, learning and forwarding**. It names the spare ports by purpose:
 - **Alternate**: a second path to the root, ready to replace the root port.
-- **Backup**: a second port on the same shared segment. Rare today.
+- **Backup**: a second port into the same shared piece of network. Rare today.
 Because each VLAN has its own tree, two core switches can share the work: one is the root for VLANs 10 and 20, the other for 30 and 40.
 ## Edge ports
 A port with a PC cannot cause a loop, so it need not wait. **PortFast** lets it forward at once. Without it, a PC may give up on DHCP while the port is still waiting.
 ## Protections
 TABLE|Feature;Where;What it does|BPDU Guard;Edge ports;Disables the port if a BPDU arrives|Root Guard;Ports toward switches that must not be root;Blocks a neighbour that claims a better bridge ID|Loop Guard;Root and alternate ports;Keeps a port blocked if BPDUs suddenly stop|Storm control;Edge ports;Limits broadcast and multicast traffic
+SEE: The first row is the one to remember. BPDU Guard is the alarm on ports where only PCs should be.
 $ interface range gi1/0/1-24
 $  switchport mode access
 $  spanning-tree portfast
@@ -190,9 +201,11 @@ Q[hardening,4.1]|Which pair of settings suits every user port?|PortFast and BPDU
 Q|Two core switches should share the traffic of four VLANs. What do you configure?|A different root for each pair of VLANs|The same root for all VLANs|No spanning tree on the core|One VLAN for all users|Per-VLAN trees allow each core switch to be root for half of them.
 
 === 41 | EtherChannel and LACP | switching | C2
-GOAL: Bundle links so spanning tree sees one, and find the setting that stops a bundle from forming.
+GOAL: Join several cables into one stronger link, and find out why joining sometimes fails.
+EASY: One lane is not enough, so you build a second one. But the loop protection sees two roads to the same place and closes one. The solution is to tell the switches: "These two are one road with two lanes." That is an EtherChannel.
 Two 1 Gb/s links between switches do not give 2 Gb/s, because spanning tree blocks one. **EtherChannel** joins up to eight active links into one logical link, a **port channel**. Spanning tree sees a single link, so nothing is blocked. If one cable fails, the others carry on.
 FLOW|Four cables, one logical link|SW1: port-channel 1|Gi1/0/1 to Gi1/0/4: four members|SW2: port-channel 1
+SEE: Four real cables, but both switches treat them as one. If one cable breaks, three are left and nobody notices.
 ## Building one
 TABLE|Method;Modes;Forms when|LACP, an open standard;active, passive;At least one side is active|PAgP, Cisco only;desirable, auto;At least one side is desirable|Static;on;Both sides are on
 Prefer **LACP**. It checks that both ends agree before traffic flows. A static bundle with an error on one side can create a loop.
@@ -208,7 +221,7 @@ $ show etherchannel summary
 $ 1  Po1(SU)  LACP  Gi1/0/1(P) Gi1/0/2(P) Gi1/0/3(I)
 **P** means bundled. **I** means standing alone, and **s** suspended. `SU` means a Layer 2 channel that is in use.
 ## What it cannot do
-Traffic is shared by a **hash** of addresses, not packet by packet. One conversation always uses one member. So a single file copy over four 1 Gb/s links still reaches 1 Gb/s at most. Many users together can use all four.
+Traffic is not shared packet by packet. The switch works out a number from the addresses, a **hash**, and that number picks the cable. So one conversation always uses one cable, like a car that stays in its lane. So a single file copy over four 1 Gb/s links still reaches 1 Gb/s at most. Many users together can use all four.
 Servers can use LACP too, where it is often called **bonding** or **NIC teaming**.
 > EtherChannel adds capacity for many flows and safety for all of them. It does not make one flow faster.
 DO: Write the configuration for a two-link LACP trunk on both switches. Then change one setting so it would fail, and note which command would reveal it.
@@ -229,9 +242,11 @@ Q|What does the flag (I) next to a port mean in the summary output?|It is workin
 Q[resilience,3.4]|What does an EtherChannel to a server mainly add besides capacity?|Redundancy for cables and ports|Encryption of traffic|A backup of the server's data|Protection against malware|The server stays reachable if one link fails.
 
 === 42 | Checkpoint: the switched network | switching | C2,C4 | tickets
-GOAL: Read switch output, find the one wrong setting and name the command that proves it.
+GOAL: Find one wrong setting on a switch, and name the command that proves it.
+EASY: Four short cases, and all of them are about switches. You already know every idea in them: rooms, badges, circles and joined cables. Try to name the cause before you read the answer.
 Switching faults are easier than they look, because the switch tells you almost everything. Ask in this order.
 FLOW|Follow the frame|Port up? show interfaces status|Right VLAN? show vlan brief|MAC learned? show mac address-table|Trunk carries it? show interfaces trunk|Not blocked? show spanning-tree
+SEE: Five questions, one command for each. Follow the data as it goes from the socket through the switch and out on the other side.
 ## Case 1
 A new floor has its own switch. Staff in VLAN 10 work, and those in VLAN 30 do not.
 $ Port       Mode   Status     Native vlan

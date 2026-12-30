@@ -1,5 +1,6 @@
 // Router and page views.
 import { esc, fmt, $, $$, pct, meter, loadIndex, index, loadDay, loadWeek, loadAll, readyWeeks, estimate, lessonBody, hue, PHASE_HUES } from './ui.js';
+import { explain, watch, hideWord, book } from './words.js';
 import * as store from './store.js';
 import * as quiz from './quiz.js';
 import subnet from './labs/subnet.js';
@@ -63,6 +64,7 @@ const views = {
         <p class="row"><a class="btn" href="#day-${n}">${s.read ? 'Continue' : 'Start'} day ${n}</a>${d.lab ? `<a class="btn ghost" href="#lab-${d.lab}">Open lab</a>` : ''}</p>` : `<h2>You have finished every lesson written so far</h2><p>Keep what you learned with adaptive practice. The next weeks are being written.</p><p class="row"><a class="btn" href="#practice">Practise now</a></p>`}</section>
       <section class="panel"><h2>Where to focus</h2>${weak.length ? `<p>Practice gives these topics more questions.</p><div class="list">${weak.map(([k, m]) => `<a class="mrow ${hue(k)}" href="#practice-${k}"><span><i class="chip"></i>${esc(I.skills[k])}</span>${meter(m.score, `Mastery ${pct(m.score)}`)}<span class="mono">${pct(m.score)}</span></a>`).join('')}</div>` : `<p>${Object.keys(st().q).length ? 'No weak topic so far. Topics below 80% will appear here after six answers.' : 'Answer a few questions, and your weakest topics will appear here. Practice then favours them.'}</p>`}
         <p>${due ? `<b>${due}</b> question${due > 1 ? 's are' : ' is'} due for review.` : 'Nothing is due for review today.'}</p><p class="row"><a class="btn ghost" href="#practice">Open practice</a></p></section></div>`;
+    if (d) explain($('.today'), n);
   },
 
   async course(_, week) {
@@ -88,11 +90,13 @@ const views = {
     const d = await loadDay(n), s = () => st().days[n] || {}, L = LABS.find(l => l.id === d.lab);
     main.innerHTML = `<article class="lesson ${hue(d.skill)}"><header class="banner"><p class="crumb"><a href="#week-${d.week}">Week ${d.week}: ${esc(index().weeks[d.week - 1])}</a></p><h1 tabindex="-1">${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p>
       <p class="small">Day ${n}, about ${estimate(meta)} minutes. ${d.tags.map(objLabel).map(esc).join('. ')}.</p></header>
+      <section class="easy"><h2>In plain words</h2><p>${fmt(d.easy)}</p><p class="small">Tap any word with a dotted line to see what it means.</p></section>
       ${lessonBody(d.body)}
       <section class="panel"><h2>Do it</h2><p>${fmt(d.task)}</p>${L ? `<p><a class="btn ghost" href="#lab-${L.id}">Open ${esc(L.title)}</a></p>` : ''}<label class="inline"><input type="checkbox" id="tk" ${s().task ? 'checked' : ''}> I have done this</label></section>
       <h2>Words to keep</h2><dl class="terms">${d.terms.map(([t, x]) => `<div><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
       <p class="row"><button class="btn" id="qz">${s().done ? 'Retake' : 'Start'} the 12 questions</button>${s().done ? `<span class="small">Best score ${pct(s().score)}</span>` : ''}</p>
       <nav class="row between" aria-label="Lessons">${n > 1 ? `<a href="#day-${n - 1}">Day ${n - 1}: ${esc(ready(n - 1).title)}</a>` : '<span></span>'}${ready(n + 1) ? `<a href="#day-${n + 1}">Day ${n + 1}: ${esc(ready(n + 1).title)}</a>` : ''}</nav></article>`;
+    explain($('.lesson'), n);
     $('#tk').onchange = e => store.day(n, { task: e.target.checked ? 1 : 0 });
     $('#qz').onclick = () => { store.day(n, { read: 1 }); quiz.begin({ title: `Day ${n}: ${d.title}`, kind: 'day', day: n, back: 'day-' + n, qs: d.qs }); };
   },
@@ -136,6 +140,7 @@ const views = {
     if (!L) return views.labs();
     main.innerHTML = `<p class="crumb"><a href="#labs">Labs</a></p><h1 tabindex="-1">${esc(L.title)}</h1><p>${esc(L.about)}${ready(L.from) ? ` <a href="#day-${L.from}">Lesson: day ${L.from}</a>` : ''}</p><div id="lab" class="c${LABS.indexOf(L) % 8}"></div>`;
     L.mount($('#lab'));
+    watch($('#lab'));
   },
 
   async progress() {
@@ -153,10 +158,13 @@ const views = {
   },
 
   async glossary() {
-    const T = (await loadAll()).flatMap(d => d.terms.map(([t, x]) => [t, x, d.day])).sort((a, b) => a[0].localeCompare(b[0]));
-    main.innerHTML = `<h1 tabindex="-1">Glossary and references</h1><p>${T.length} terms, each linked to the lesson that explains it.</p><p><label class="field search">Search terms<input id="gs" type="search" placeholder="MTU, duplex, prefix"></label></p><dl class="terms" id="gl"></dl>
+    const T = (await loadAll()).flatMap(d => d.terms.map(([t, x]) => [t, x, d.day]));
+    const named = new Set(T.map(t => t[0].toLowerCase()));
+    book().forEach(w => { if (!w.forms.some(f => named.has(f.toLowerCase()))) T.push([w.forms[0], w.say, w.day, w.full]); });
+    T.sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
+    main.innerHTML = `<h1 tabindex="-1">Glossary and references</h1><p>${T.length} words and short names in plain language, each linked to the lesson that teaches it.</p><p><label class="field search">Search terms<input id="gs" type="search" placeholder="MTU, duplex, prefix"></label></p><dl class="terms" id="gl"></dl>
       <h2>Primary references</h2><p>Check exam details here before you book. This course paraphrases the objectives and is not affiliated with any of these organisations.</p><div class="list">${[['CompTIA Security+', 'https://www.comptia.org/certifications/security', 'Official SY0-801 objectives and exam details'], ['Cisco CCNA v2.0 exam topics', 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics', 'First testing date: February 3, 2027'], ['Wireshark documentation', 'https://www.wireshark.org/docs/', 'User guide and display filter reference'], ['MITRE ATT&CK', 'https://attack.mitre.org/', 'Tactics and techniques seen in real intrusions'], ['NIST Cybersecurity Framework 2.0', 'https://www.nist.gov/cyberframework', 'Govern, Identify, Protect, Detect, Respond, Recover'], ['OWASP Top 10:2025', 'https://owasp.org/Top10/2025/', 'The most critical web application risks']].map(([t, u, x]) => `<a class="drow two" href="${u}" target="_blank" rel="noopener"><span><b>${esc(t)}</b><small>${x}</small></span></a>`).join('')}</div>`;
-    const draw = q => $('#gl').innerHTML = T.filter(t => (t[0] + t[1]).toLowerCase().includes(q)).map(([t, x, d]) => `<div><dt class="${hue(ready(d).skill)}">${esc(t)}</dt><dd>${esc(x)} <a href="#day-${d}">Day ${d}</a></dd></div>`).join('') || '<p>No term matches. Try fewer letters.</p>';
+    const draw = q => $('#gl').innerHTML = T.filter(t => (t[0] + ' ' + (t[3] || '') + ' ' + t[1]).toLowerCase().includes(q)).map(([t, x, d, full]) => `<div><dt class="${d ? hue(ready(d).skill) : ''}">${esc(t)}</dt><dd>${full ? `<b>${esc(full)}.</b> ` : ''}${esc(x)} ${d ? `<a href="#day-${d}">Day ${d}</a>` : '<span class="soft">Comes later</span>'}</dd></div>`).join('') || '<p>No term matches. Try fewer letters.</p>';
     draw(''); $('#gs').oninput = e => draw(e.target.value.trim().toLowerCase());
   }
 };
@@ -167,7 +175,7 @@ let first = true, seq = 0;
 async function go() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today', m = h.match(/^([a-z]+)(?:-([a-z0-9]+))?$/) || [], name = views[m[1]] ? m[1] : 'today', arg = m[2], id = ++seq;
   if (h === 'main') return;
-  quiz.leave();
+  quiz.leave(); hideWord();
   const tab = { day: 'course', week: 'course', lab: 'labs', quiz: 'practice' }[name] || name;
   $$('nav.top a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#menu').setAttribute('aria-expanded', 'false');

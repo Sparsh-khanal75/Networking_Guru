@@ -1,0 +1,396 @@
+# The plain-English word book. The site shows these meanings wherever a word is used.
+# word, other forms | full name | meaning in everyday words | day it is taught (0 = not written yet) | from (optional: before its day the word has its ordinary meaning, so it is not explained)
+# Words in capitals match exactly. Lower-case words match in any case.
+packet, packets | | A small piece of data with a "from" and a "to" address on it, like one envelope of a long letter sent in many envelopes. | 1
+router, routers | | The box that passes data from one network to another, like a sorting office that decides where each envelope goes next. | 1
+server, servers | | A computer that waits for requests and answers them, such as the one that holds a website. | 2
+client, clients | | The device or program that asks a server for something. Your browser is a client. | 2
+protocol, protocols | | A set of rules both sides follow so they understand each other, like a shared language with agreed manners. | 1
+gateway, gateways | | The door out of your network. Data for anywhere outside goes to this router first. | 7
+autonomous system, autonomous systems | | One large network run by one organisation, such as an Internet provider. The Internet is made of many thousands of them. | 1
+switch, switches | | The box that joins devices inside one network and passes data to the right cable. | 2
+firewall, firewalls | | A guard at the network's door. It checks traffic against rules and lets it in or turns it away. | 2
+access point, access points | | The box that provides Wi-Fi and connects wireless devices to the wired network. | 2
+hop, hops | | One step on the way from router to router, like one stop on a train journey. | 7
+header, headers | | The label in front of the data. It holds addresses and notes the network needs for delivery. | 4
+frame, frames | | The wrapper data travels in on one cable or Wi-Fi link. It is thrown away and replaced at each router. | 8
+payload | | The contents being carried, without the labels around them. | 4
+encryption, encrypted, encrypts, encrypt | | Scrambling data so only someone with the right key can read it. | 33
+topology, topologies | | The shape of a network: what is connected to what. | 2
+bandwidth | | How much data a link can carry each second, like the number of lanes on a road. | 69
+throughput | | How much data really arrives each second. It is always a little less than the bandwidth. | 69
+latency | | The delay before data arrives, like travel time on a road, however many lanes it has. | 69
+unicast | | Sent to one device only. | 8
+broadcast, broadcasts | | Sent to every device in the same network, like an announcement over a loudspeaker. | 8
+multicast | | Sent only to devices that joined a group, like a mailing list. | 8
+checksum | | A small number worked out from the data. If the receiver gets a different number, the data was damaged. | 4
+subnet, subnets | | A smaller network cut out of a bigger one, like one street in a town. | 15
+octet, octets | | One of the four numbers in an address such as 192.168.1.20. Each can be 0 to 255. | 5
+prefix | | The front part of an address that all devices in one network share. /24 means the first 24 bits. | 16
+cache | | A short-term memory. The answer is kept for a while so the question need not be asked again. | 11
+spoofing | | Pretending to be someone else by using a false address. | 11
+handshake | | The short exchange that starts a conversation: "Can you hear me?" "Yes, can you hear me?" "Yes." | 25
+authentication | | Proving who you are, for example with a password. | 57
+certificate, certificates | | A digital identity card for a website, signed by an organisation your browser trusts. | 33
+interface, interfaces | | A connection point on a device, such as one socket on a router or your laptop's Wi-Fi. | 13
+tunnel, tunnels | | Traffic wrapped inside other traffic, so it crosses a network as if through a private pipe. | 55 | from
+resolver, resolvers | | The helper that looks up a website's address for you. | 31
+fragmentation | | Cutting a packet into smaller pieces because it is too big for a link. | 22
+loopback | | The address a computer uses to talk to itself. | 20
+congestion | | Too much traffic for a link, like a jam at rush hour. | 26
+failover | | A backup takes over when the main device or link fails. | 48
+redundancy | | Having a spare, so that one failure does not stop everything. | 48
+baseline | | What normal looks like. You need it to notice what is unusual. | 58
+hash | | A fixed-size fingerprint worked out from some data. The same data always gives the same fingerprint. | 41
+malware | | Harmful software, such as a virus or ransomware. | 0
+phishing | | A fake message or website that tricks people into giving away passwords or money. | 0
+transceiver, transceivers | | A small plug-in part that turns a device's signals into light or electricity for a cable. | 6
+mask, masks | | The number that shows which part of an address is the network and which part is the device. | 15
+IP, IPs | Internet Protocol | The rules for addresses on the Internet. An IP address is like a postal address for a device. | 1
+IPv4 | Internet Protocol version 4 | The older and still most common kind of address, such as 192.168.1.20. | 15
+IPv6 | Internet Protocol version 6 | The newer, much longer kind of address, made because the older ones ran out. | 27
+TCP/IP | | The family of rules the whole Internet uses, named after its two most important members. | 3
+OSI | Open Systems Interconnection | A model that divides networking into seven layers, so people can say exactly where a problem is. | 3
+BGP | Border Gateway Protocol | How the big networks of the Internet tell each other "you can reach these addresses through me". | 55
+NAT | Network Address Translation | Your router swaps your private home address for its public one, so many devices can share one Internet address. | 50
+PAT | Port Address Translation | The usual kind of NAT. It gives each conversation its own number, so replies find the right device. | 50
+DNS | Domain Name System | The Internet's phone book. It turns a name like example.com into an address. | 31
+DHCP | Dynamic Host Configuration Protocol | Gives your device an address and its other settings automatically when it joins a network. | 30
+TCP | Transmission Control Protocol | Makes sure all data arrives, complete and in the right order. Missing pieces are sent again. | 25
+UDP | User Datagram Protocol | Sends data quickly without checking that it arrived. Good for calls and games. | 24
+TLS | Transport Layer Security | Scrambles the data between you and a website and proves which site it is. It is behind the browser's padlock. | 33
+SSL | Secure Sockets Layer | The old, unsafe version of TLS. People still use the name. | 33
+HTTP | Hypertext Transfer Protocol | The language browsers and websites use to ask for pages and send them. | 33
+HTTPS | HTTP Secure | HTTP with TLS around it, so nobody on the way can read or change the page. | 33
+MAC, MACs | Media Access Control | The hardware address of a network card. It works only inside the local network, like a name badge in one building. | 9
+ARP | Address Resolution Protocol | Asks the local network: "Who has this IP address? Tell me your hardware address." | 11
+ICMP | Internet Control Message Protocol | The network's messenger for tests and error reports. Ping uses it. | 22
+ICMPv6 | ICMP for IPv6 | The same messenger for the newer addresses. It also helps devices find each other. | 29
+LAN, LANs | Local Area Network | A network in one place, such as your home or office. | 2
+WAN, WANs | Wide Area Network | A connection between places that are far apart, usually rented from a provider. | 2
+VLAN, VLANs | Virtual Local Area Network | Splits one switch into several separate networks, as if you had bought several switches. | 36
+VPN, VPNs | Virtual Private Network | A protected tunnel through the Internet, for example from your laptop to the office. | 55
+TTL | Time To Live | A counter that stops old data. In a packet it counts routers. In DNS it counts seconds. | 15
+MTU | Maximum Transmission Unit | The biggest packet a link can carry, like the height limit of a road tunnel. Usually 1500 bytes. | 4
+MSS | Maximum Segment Size | How much real data fits in one packet after the labels are taken off. | 4
+FCS | Frame Check Sequence | A check number at the end of a frame that shows whether it was damaged on the way. | 4
+CRC | Cyclic Redundancy Check | The sum used to find damaged frames. "CRC error" means a frame arrived broken. | 13
+OUI | Organizationally Unique Identifier | The first half of a hardware address. It tells you which company made the device. | 9
+EtherType | | A small label in a frame that says what is inside. | 8
+UTP | Unshielded Twisted Pair | Ordinary network cable, without a metal shield. | 6
+STP | Spanning Tree Protocol | Switches use it to switch off spare links, so data cannot run round in circles. | 39
+PoE, PoE+ | Power over Ethernet | Electricity sent through the network cable, so a camera or phone needs no power plug. | 6
+SFP | Small Form-factor Pluggable | A small plug-in module for a switch that fits a fibre or copper cable. | 6
+auto-MDIX | | Lets a port work out the wire order in a cable by itself, so any cable works. | 6
+SPAN | Switched Port Analyzer | Tells a switch to copy traffic to a second port, so you can watch it. | 10
+CSMA/CD | Carrier Sense Multiple Access with Collision Detection | The manners of old shared cables: listen first, then talk, and try again if two talk at once. | 12
+BPDU, BPDUs | Bridge Protocol Data Unit | The short message switches send each other to detect loops. | 39
+BPDU Guard | | Turns a port off if a switch is plugged in where only a PC should be. | 40
+APIPA | Automatic Private IP Addressing | The emergency address starting with 169.254 that a device gives itself when nobody hands one out. | 14
+CIDR | Classless Inter-Domain Routing | The modern way to write network sizes, with a slash and a number, such as /24. | 15
+VLSM | Variable Length Subnet Mask | Giving each network a size that fits it, not the same size for all. | 19
+RFC | Request for Comments | A numbered document that defines how something on the Internet works. | 20
+DF | Do Not Fragment | A mark on a packet that says "do not cut me into pieces". | 22
+FTP | File Transfer Protocol | An old way to copy files. It sends passwords unprotected, so avoid it. | 34
+SFTP | SSH File Transfer Protocol | A safe way to copy files, through an encrypted SSH connection. | 34
+FTPS | FTP over TLS | The old FTP with encryption added. Not the same as SFTP. | 34
+TFTP | Trivial File Transfer Protocol | A very simple file copier with no login, used to load software onto phones and switches. | 34
+SSH | Secure Shell | A safe way to type commands on another computer over the network. | 34
+Telnet | | The old, unprotected way to control a device remotely. Everyone on the way can read it. | 34
+SMTP | Simple Mail Transfer Protocol | Sends email from one mail server to the next. | 34
+IMAP | Internet Message Access Protocol | Reads email and leaves it on the server, so all your devices see the same inbox. | 34
+POP3 | Post Office Protocol 3 | An older way to read email. It downloads messages to one device. | 34
+STARTTLS | | A command that switches an open mail connection to an encrypted one. | 34
+NTP | Network Time Protocol | Keeps the clocks of all devices the same. | 34
+NTS | Network Time Security | A protected version of NTP, so nobody can send you the wrong time. | 34
+stratum | | How many steps a time server is away from an exact clock. Lower is closer. | 34
+SNMP | Simple Network Management Protocol | Lets a monitoring system ask devices how they are doing: traffic, temperature, errors. | 58
+SNMPv1 | SNMP version 1 | The first, unprotected version. | 58
+SNMPv2c | SNMP version 2c | An older version whose password travels unprotected. | 58
+SNMPv3 | SNMP version 3 | The version with a real login and encryption. Use this one. | 58
+LDAP | Lightweight Directory Access Protocol | Looks up people, groups and computers in a company's directory. | 34
+LDAPS | LDAP over TLS | The same lookup, but encrypted. | 34
+SMB | Server Message Block | Windows file sharing: the "shared folder" on a server. | 34
+SMBv1 | SMB version 1 | The first version of Windows file sharing. It has dangerous holes and should be off. | 34
+NFS | Network File System | File sharing between Linux computers. | 34
+RDP | Remote Desktop Protocol | Shows you the screen of another Windows computer and lets you control it. | 34
+Kerberos | | The login system in Windows company networks. It hands out short-lived tickets. | 0
+WannaCry | | Ransomware that spread around the world in 2017 through old Windows file sharing. | 34
+SYN, SYNs | Synchronise | The first message of a TCP conversation: "I would like to talk." | 25
+SYN-ACK | Synchronise and acknowledge | The server's answer to a SYN: "Yes, I hear you. Can you hear me?" | 25
+ACK, ACKs | Acknowledgement | "I have received it." TCP sends this for data that arrived. | 25
+RST, RSTs | Reset | "Stop, I will not talk about this." It ends or refuses a connection at once. | 25
+FIN, FINs | Finish | "I have nothing more to send." The polite way to end a connection. | 26
+PSH | Push | A mark that says: give this data to the program now, do not wait for more. | 25
+URG | Urgent | A mark for urgent data. Almost never used. | 25
+ESTABLISHED | | The connection is open and both sides can send. | 25
+LISTEN | | A program is waiting for someone to connect. | 26
+RTP | Real-time Transport Protocol | Carries voice and video, and numbers each piece so it can be played in order. | 24
+QUIC | | A modern, encrypted way to load websites faster. It runs on top of UDP. | 24
+SCTP | Stream Control Transmission Protocol | A less common cousin of TCP, used in telephone networks. | 0
+IANA | Internet Assigned Numbers Authority | The organisation that keeps the official lists of addresses and port numbers. | 23
+EUI-64 | Extended Unique Identifier, 64 bits | A recipe for building the last half of an IPv6 address from the hardware address. | 27
+SLAAC | Stateless Address Autoconfiguration | A device makes its own IPv6 address, without asking a server. | 29
+NDP | Neighbor Discovery Protocol | How IPv6 devices find routers and each other. It replaces ARP. | 29
+RS | Router Solicitation | A device asks: "Is there a router here?" | 29
+RA, RAs | Router Advertisement | A router announces: "I am here, and this is the network's address." | 29
+NS | Neighbor Solicitation, or Name Server | In IPv6: "Who has this address?" In DNS: the server responsible for a name. | 29
+NA | Neighbor Advertisement | The reply: "I have that address, and here is my hardware address." | 29
+RA Guard | | A switch feature that blocks false router announcements. | 29
+DHCPv6 | DHCP for IPv6 | Hands out settings in IPv6 networks. | 29
+NAT64 | | Translates between IPv6-only devices and old IPv4 servers. | 29
+DNS64 | | Helps NAT64 by giving IPv6-only devices an address they can use for an IPv4 server. | 29
+dual stack | | Using old and new addresses, IPv4 and IPv6, side by side. | 29
+DORA | Discover, Offer, Request, Acknowledge | A memory aid for the four messages that give a device its address. | 30
+DHCP relay | | A router that passes address requests on to a server in another network. | 30
+DHCP snooping | | A switch checks who hands out addresses, and blocks impostors. | 30
+TLD | Top-Level Domain | The last part of a name, such as .com or .org. | 31
+DNSSEC | DNS Security Extensions | Signs DNS answers, so a forged one can be recognised. It does not hide them. | 31
+DoH | DNS over HTTPS | Sends DNS questions encrypted, so others cannot see which names you look up. | 31
+AAAA | | The DNS entry that holds a name's IPv6 address. | 32
+CNAME | Canonical Name | A DNS entry that says "this name is another name for that one". | 32
+MX | Mail Exchanger | The DNS entry that says where to deliver a domain's email. | 32
+TXT | Text | A DNS entry with free text, often used to prove something about the domain. | 32
+SPF | Sender Policy Framework | A public list of servers allowed to send email for a domain. | 32
+DKIM | DomainKeys Identified Mail | A digital signature on an email that shows it was not changed. | 32
+DMARC | Domain-based Message Authentication, Reporting and Conformance | Tells receivers what to do with email that fails the SPF or DKIM check. | 34
+PTR | Pointer | A DNS entry that works backwards: from an address to a name. | 32
+SOA | Start of Authority | The DNS entry with the basic facts about a domain, such as its version number. | 32
+SRV | Service | A DNS entry that says which server and port offer a service. | 32
+CAA | Certification Authority Authorization | A DNS entry that lists who may issue certificates for a domain. | 32
+NXDOMAIN | Non-existent domain | The DNS answer "this name does not exist". | 32
+SERVFAIL | Server failure | The DNS answer "something went wrong, I could not find out". | 32
+REFUSED | | The DNS answer "I will not answer you". | 32
+AXFR | Full zone transfer | Copying the complete list of a domain's DNS entries. | 32
+802.1Q | | The standard way to write a VLAN number on a frame, so one cable can carry many VLANs. | 37
+DTP | Dynamic Trunking Protocol | Cisco switches use it to agree on a trunk by themselves. Turn it off on ports for users. | 37
+PCP | Priority Code Point | The part of a VLAN tag that says how urgent a frame is. | 37
+CoS | Class of Service | A number from 0 to 7 that says how urgent a frame is. It works only on the local network. | 59
+QoS | Quality of Service | Letting urgent traffic, such as calls, go first when a link is full. | 59
+DSCP | Differentiated Services Code Point | A mark in the packet that says how urgent it is, all the way to its destination. | 59
+native VLAN | | The one VLAN whose frames cross a trunk without a label. | 37
+trunk, trunks | | One cable that carries several VLANs, with a label on each frame. | 37 | from
+SVI | Switch Virtual Interface | The switch's own address inside a VLAN. Devices there use it as their door out. | 38
+router-on-a-stick | | One router cable that serves several VLANs. | 38
+PVST+ | Per-VLAN Spanning Tree Plus | Cisco's loop protection, worked out separately for each VLAN. | 40
+PortFast | | Lets a port for a PC start working at once, without the loop check first. | 40
+EtherChannel | | Several cables between two switches that act as one thick cable. | 41
+LACP | Link Aggregation Control Protocol | How two devices agree to join several cables into one. | 41
+PAgP | Port Aggregation Protocol | Cisco's own older way to join several cables. | 41
+NIC | Network Interface Card | The part of a computer that connects it to a network. | 41
+IEEE | Institute of Electrical and Electronics Engineers | The organisation behind the Ethernet and Wi-Fi standards. | 41
+OSPF | Open Shortest Path First | Routers inside one company use it to share a map and find the best way. | 46
+EIGRP | Enhanced Interior Gateway Routing Protocol | A Cisco method for routers to share routes. | 44
+RIP | Routing Information Protocol | A very old method for routers to share routes. It only counts the steps. | 44
+ECMP | Equal-Cost Multipath | Using several equally good routes at the same time. | 44
+administrative distance | | How much a router trusts a source of routes. Lower means more trusted. | 44
+metric | | A number for how good a path is. Lower is better. | 43 | from
+HQ | Headquarters | The company's main office. | 45
+LSA, LSAs | Link-State Advertisement | A router's note to the others: "These are my connections." | 46
+LSDB | Link-State Database | The complete map a router builds from everyone's notes. | 46
+SPF algorithm | Shortest Path First | The calculation that finds the cheapest way on the map. | 46
+DR | Designated Router | The router that collects and shares news for a whole group, like a class representative. | 46
+BDR | Backup Designated Router | The stand-in for the designated router. | 46
+ExStart | | A step in which two OSPF routers begin to swap their maps. Being stuck here is a fault. | 46
+IOS | Internetwork Operating System | The software on Cisco routers and switches. | 13
+wildcard mask, wildcard masks | | A mask turned inside out: 0 means "must match", 255 means "any value". | 47
+FHRP | First Hop Redundancy Protocol | The family of methods that let a second router take over as the door out. | 48
+HSRP | Hot Standby Router Protocol | Cisco's method: one router works, one waits, and both share one address. | 48
+VRRP | Virtual Router Redundancy Protocol | The same idea as HSRP, but an open standard. | 48
+GLBP | Gateway Load Balancing Protocol | Like HSRP, but both routers work at the same time. | 48
+AVG | Active Virtual Gateway | In GLBP, the router that shares out the work. | 48
+AVF | Active Virtual Forwarder | In GLBP, a router that carries part of the traffic. | 48
+ACL, ACLs | Access Control List | A list of "allow" and "block" rules that a router checks from top to bottom. | 51
+stateful | | Remembers open conversations, so replies are let in by themselves. | 52
+stateless | | Judges each packet alone and remembers nothing. | 52
+implicit deny | | The invisible last rule: whatever was not allowed is blocked. | 51
+GHz | Gigahertz | A measure of radio frequency. Wi-Fi uses 2.4, 5 and 6 GHz. | 53
+MHz | Megahertz | A thousandth of a gigahertz. Used for the width of a Wi-Fi channel. | 53
+Gbps | Gigabits per second | A speed: a thousand million bits each second. | 6
+Mbps | Megabits per second | A speed: a million bits each second. | 6
+dBm | Decibels relative to one milliwatt | The strength of a radio signal. Closer to zero is stronger, so -50 beats -70. | 53
+SNR | Signal-to-Noise Ratio | How much louder the signal is than the background noise. | 53
+DFS | Dynamic Frequency Selection | Makes Wi-Fi leave a channel when it hears a radar. | 53
+SSID, SSIDs | Service Set Identifier | The name of a Wi-Fi network, the one you pick from the list. | 54
+BSS | Basic Service Set | One access point and the devices connected to it. | 54
+BSSID | Basic Service Set Identifier | The hardware address of one access point's radio. | 54
+WLC | Wireless LAN Controller | The box that manages many access points from one place. | 54
+CAPWAP | Control and Provisioning of Wireless Access Points | The language between access points and their controller. | 54
+FlexConnect | | A Cisco mode in which an access point sends traffic straight into the local network. | 54
+WEP | Wired Equivalent Privacy | The first Wi-Fi protection. It can be broken in minutes. | 54
+WPA | Wi-Fi Protected Access | The first repair for broken Wi-Fi protection. Now out of date. | 54
+WPA2 | Wi-Fi Protected Access 2 | The Wi-Fi protection most homes use. Good with a long password. | 54
+WPA3 | Wi-Fi Protected Access 3 | The newest Wi-Fi protection, and the one to choose. | 54
+TKIP | Temporal Key Integrity Protocol | An old, weak way to protect Wi-Fi. Do not use it. | 54
+AES | Advanced Encryption Standard | The strong encryption used almost everywhere today. | 54
+CCMP | Counter Mode CBC-MAC Protocol | The way WPA2 uses AES to protect each frame. | 54
+SAE | Simultaneous Authentication of Equals | How WPA3 checks a password without letting anyone guess it later at home. | 54
+OWE | Opportunistic Wireless Encryption | Protects open Wi-Fi that has no password. | 54
+WPS | Wi-Fi Protected Setup | The button or PIN that connects a device quickly. The PIN is unsafe, so turn it off. | 54
+802.1X | | Asks each person or device to log in before the network opens the door. | 54
+RADIUS | Remote Authentication Dial-In User Service | A central server that checks logins for Wi-Fi and VPN. | 57
+TACACS+ | Terminal Access Controller Access-Control System Plus | A central server that checks which commands an administrator may use on network devices. | 57
+AAA | Authentication, Authorization, Accounting | Who are you? What may you do? What did you do? | 57
+MPLS | Multiprotocol Label Switching | A private connection between offices, run by a provider. Reliable but expensive. | 55
+SD-WAN | Software-Defined Wide Area Network | Uses several Internet lines and picks the best one for each program. | 55
+IPsec | Internet Protocol Security | The common way to encrypt traffic between two offices. | 55
+IKE | Internet Key Exchange | The first part of IPsec: both sides agree on secret keys. | 55
+ESP | Encapsulating Security Payload | The part of IPsec that encrypts the data. | 55
+AH | Authentication Header | A part of IPsec that proves data was not changed but does not hide it. | 55
+GRE | Generic Routing Encapsulation | A simple tunnel. It wraps traffic but does not protect it. | 55
+AS | Autonomous System | One large network run by one organisation, such as an Internet provider. | 55
+RPKI | Resource Public Key Infrastructure | Lets networks check who may really announce an address range. | 55
+CDP | Cisco Discovery Protocol | Cisco devices introduce themselves to their neighbours with it. | 57
+LLDP | Link Layer Discovery Protocol | The same introduction, but for devices of every brand. | 57
+syslog | | The diary of a device: short messages about what happened and when. | 58
+NetFlow | | A record of who talked to whom and how much, like an itemised phone bill. It does not contain the content. | 58
+IPFIX | IP Flow Information Export | The open standard version of NetFlow. | 58
+OID | Object Identifier | The number of one value a device can report, such as "traffic on port 3". | 58
+MIB | Management Information Base | The list that explains what each of those numbers means. | 58
+jitter | | How unevenly packets arrive. Too much makes a voice call choppy. | 59
+EF | Expedited Forwarding | The mark for the most urgent traffic, usually voice. | 59
+AF11 | Assured Forwarding class 1, low drop | A mark for ordinary business data. | 59
+CS7 | Class Selector 7 | A mark kept for the network's own control messages. | 59
+LLQ | Low Latency Queuing | A fast lane for voice, with a limit so others still get through. | 59
+CBWFQ | Class-Based Weighted Fair Queuing | Gives each kind of traffic a fair share of the link. | 59
+WRED | Weighted Random Early Detection | Drops a few packets early, so senders slow down before the link is full. | 59
+VM, VMs | Virtual Machine | A computer that exists only as software inside a real computer. | 60
+hypervisor | | The software that runs several virtual computers on one real one. | 60
+container, containers | | A program packed together with everything it needs, so it runs the same everywhere. | 60
+VRF | Virtual Routing and Forwarding | Several separate routers inside one box. | 60
+VPC | Virtual Private Cloud | Your own closed-off network at a cloud provider. | 60
+IaaS | Infrastructure as a Service | You rent a computer in the cloud and look after the software yourself. | 60
+PaaS | Platform as a Service | You bring only your program. The provider runs everything below it. | 60
+SaaS | Software as a Service | You just use a finished program over the Internet, such as webmail. | 60
+API | Application Programming Interface | A way for programs to talk to each other, like a waiter who carries orders to the kitchen. | 61
+REST | Representational State Transfer | A common style for APIs that uses ordinary web requests. | 61
+JSON | JavaScript Object Notation | A simple text format for data, made of names and values. | 61
+YAML | YAML Ain't Markup Language | A text format for settings that uses indentation. Easy for people to read. | 61
+XML | Extensible Markup Language | An older text format that puts data between tags. | 61
+CSV | Comma-Separated Values | A simple table in a text file. | 61
+NETCONF | Network Configuration Protocol | A standard way for programs to change a device's settings. | 61
+RESTCONF | | Like NETCONF, but through web requests. | 61
+GET | | A web request that reads something. | 33
+POST | | A web request that sends something new. | 61
+PUT | | A web request that replaces something. | 61
+PATCH | | A web request that changes part of something. | 61
+DELETE | | A web request that removes something. | 61
+URL | Uniform Resource Locator | A web address, such as https://example.com/news. | 33
+AI | Artificial Intelligence | Software that learns from examples, and can predict, write or plan. | 62
+SNI | Server Name Indication | The website's name, sent at the start of a secure connection and still readable. | 68
+ECH | Encrypted Client Hello | Hides that name as well. | 68
+beaconing | | Contacting the same place again and again at regular times, as infected computers often do. | 68
+PID | Process ID | The number a computer gives to each running program. | 65
+CPU | Central Processing Unit | The part of a device that does the thinking. | 14
+KB | Kilobyte | About a thousand characters of data. | 26
+MB | Megabyte | About a million characters of data. | 26
+GB | Gigabyte | About a thousand megabytes of data. | 58
+LED | Light-Emitting Diode | A small light. | 0
+host, hosts | | Any device with an address on the network: a PC, a phone, a printer or a server. | 2
+port, ports | | Two meanings. On a switch or router: a socket for a cable. In software: a number that leads to one program, like an apartment number. | 23
+endpoint, endpoints | | A device at the end of a connection, such as a laptop, phone or printer. | 2
+segment, segments | | One piece of a TCP conversation. Sometimes also: one part of a network. | 3 | from
+encapsulation | | Packing data into a wrapper, and that wrapper into the next one. | 4
+bit, bits | | The smallest piece of data: a 0 or a 1. | 5
+byte, bytes | | Eight bits. About one letter of text. | 5
+binary | | Writing numbers with only 0 and 1. | 5
+hexadecimal, hex | | Writing numbers with sixteen characters: 0 to 9 and A to F. | 5
+duplex | | Whether a link can send and receive at the same time (full) or only take turns (half). | 12
+duplex mismatch | | One end talks and listens at once, the other takes turns. They disturb each other, and the link is slow. | 12
+collision, collisions | | Two devices send at the same moment, and both messages are ruined. | 12
+broadcast domain, broadcast domains | | Everyone who hears an announcement to all: the devices of one network or VLAN. | 12
+collision domain, collision domains | | The area in which two devices can disturb each other by sending at once. | 12
+preamble | | A short signal before each frame that says "attention, data follows". | 8
+padding | | Meaningless filler that makes a frame long enough. | 8
+jumbo frames | | Extra-large frames, often 9000 bytes, that must be switched on at both ends. | 8
+runt, runts | | A frame that is too short, usually the remains of a collision. | 8
+giant, giants | | A frame that is too long. | 8 | from
+flood, floods, flooding | | Sending a frame out of every port because the right one is not known. | 10
+MAC flapping | | The same device seems to jump between two ports. Usually a sign of a loop. | 10
+port mirroring | | The switch copies traffic of one port to another, so you can watch it. | 10
+Dynamic ARP Inspection, DAI | | The switch checks ARP answers and drops the lies. | 11
+err-disabled | | The switch turned a port off by itself, to protect the network. | 13
+next hop | | The next router on the way, the one you hand the packet to. | 43
+default gateway | | The router a device uses for every address outside its own network. | 7
+default route | | The sign "everything else, this way". Used when no other route fits. | 43
+static route, static routes | | A route a person typed in. It does not change by itself. | 45
+routing loop | | Two routers send a packet back and forth to each other until it dies. | 45
+bogon | | An address that should never appear on the Internet. | 20
+ephemeral | | Used for a short time only. | 23
+connectionless | | Sends without saying hello first. | 24
+amplification | | A small question causes a huge answer, which an attacker sends to the victim. | 24
+sequence number, sequence numbers | | The page number of the data, so it can be put in order. | 25
+round-trip time | | The time to the other side and back. | 28
+window scaling | | An agreement that allows more data to be on the way at once. | 25
+three-way handshake | | The three messages that open a TCP connection: SYN, SYN-ACK, ACK. | 25
+retransmission, retransmissions | | Sending something again because it was lost. | 26
+TIME_WAIT | | The connection is closed, but the computer waits a little for late packets. | 26
+CLOSE_WAIT | | The other side has hung up, but this program has not yet. | 26
+SYN_SENT | | We have knocked, and nobody has answered yet. | 26
+SYN_RECEIVED | | Someone knocked, we answered, and we wait for the last "yes". | 25
+lease, leases | | The time for which a device may keep its address. | 30 | from
+reservation | | An address kept for one particular device. | 30 | from
+rogue | | Not allowed and not known, such as a box someone secretly plugged in. | 30
+recursive | | "Give me the final answer, not a hint where to look." | 31
+iterative | | "Tell me what you know, even if it is only where to ask next." | 31
+authoritative | | The server that holds the original entries, not a copy. | 31
+zone, zones | | The part of the DNS tree that one organisation looks after. | 31 | from
+zone transfer, zone transfers | | Copying the whole list of a domain's entries to another DNS server. | 32
+domain controller, domain controllers | | The server that handles logins in a Windows company network. | 32
+cookie, cookies | | A small ticket a website gives your browser to recognise you. | 33
+confidentiality | | Nobody else can read it. | 33
+integrity | | Nobody has changed it. | 33
+proxy | | A middleman that asks for you and passes on the answer. | 33
+multi-factor authentication | | Logging in with two proofs, such as a password and a code on your phone. | 34
+clear text | | Not scrambled. Anyone who sees it can read it. | 34
+access port, access ports | | A switch port for one normal device, in one VLAN. | 36
+double tagging | | A trick with two VLAN labels to sneak into another VLAN. | 37
+subinterface, subinterfaces | | One slice of a router's port, for one VLAN. | 38
+root bridge | | The switch in the centre of the loop protection. | 39
+broadcast storm | | Announcements circle endlessly and block the whole network. | 39
+port channel | | Several cables that act as one. | 41
+link-state | | Every router knows the whole map, not only the next sign. | 46
+path-vector | | Every route carries the list of networks it passes. | 55
+backbone | | The central part that joins all others. | 46
+preempt, preemption | | Taking the job back after a repair. | 48 | from
+standby | | Waiting, ready to take over. | 48 | from
+translation table | | The router's note of which private address uses which public number. | 50
+port forwarding | | A fixed rule: whatever arrives at this number goes to that device inside. | 50
+shadowed | | Hidden behind an earlier rule, so it is never used. | 51
+least privilege | | Give each person or program only the rights it needs, and no more. | 52
+next-generation firewall | | A firewall that also knows which program, which user and what content. | 52
+roam, roaming | | Moving from one access point to the next without losing the connection. | 54
+captive portal | | The web page that appears first on guest Wi-Fi, where you accept the rules. | 54
+supplicant | | The device that wants to join and must prove who it is. | 54
+authenticator | | The switch or access point that lets the device in or keeps it out. | 54
+offline guessing | | Trying passwords at home on a recording, as fast as the computer can. | 54
+hub-and-spoke | | Every branch connects only to the main office, like spokes of a wheel. | 55
+full mesh | | Everyone is connected directly to everyone else. | 55
+split tunnel | | Only company traffic uses the VPN. The rest goes straight to the Internet. | 55
+full tunnel | | All traffic goes through the VPN. | 55
+NAT gateway | | Lets private machines in the cloud go out, but nobody come in. | 60
+security group | | The firewall rules of one machine in the cloud. | 60
+load balancer | | Shares visitors between several servers. | 60
+kernel | | The inner core of an operating system. | 60
+bare metal | | Directly on the hardware, with nothing in between. | 60
+KVM | Kernel-based Virtual Machine | A free program that runs virtual computers on Linux. | 60
+ESXi | | A program from VMware that runs virtual computers on a server. | 60
+VMware | | A company that makes programs for virtual computers. | 60
+VirtualBox | | A free program that runs a virtual computer on your own PC. | 60
+trust boundary | | The point from which you believe the urgency marks on packets. | 59
+policing | | Throwing away traffic above a limit. | 59 | from
+shaping | | Holding extra traffic back and sending it a little later. | 59 | from
+trap, traps | | A message a device sends by itself when something happens. | 58 | from
+community string | | The password of old SNMP versions. It travels unprotected. | 58
+management plane | | The part of a device you talk to when you change its settings. | 61
+control plane | | The part of a device that decides where traffic should go. | 61
+data plane | | The part of a device that moves the traffic. | 61
+northbound | | Upwards, from the controller to your tools. | 61
+southbound | | Downwards, from the controller to the devices. | 61
+idempotent | | You can run it twice, and the second time changes nothing. | 61
+hallucinate, hallucination | | When an AI states something false with full confidence. | 62
+prompt injection | | Hiding orders in a text so that an AI follows them. | 62
+cipher, ciphers | | A method for scrambling data. | 68
+uplink | | The cable that connects a switch to the rest of the network. | 63
+out-of-band | | Over a separate way, not over the network itself. | 57
+Proxy ARP | | A router answers an ARP question for a device that is somewhere else. | 11
