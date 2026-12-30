@@ -1,0 +1,273 @@
+=== 71 | What security protects | concepts | 1.1
+GOAL: Name the three things security protects, and say which one an incident has harmed.
+EASY: Think of a diary. You want nobody else to read it. You want nobody to change what you wrote. And you want to find it when you need it. Security for computers is about the same three wishes.
+You know how networks work. From today you learn how to protect them. It starts with three words, and every later lesson comes back to them.
+## The three wishes
+TABLE|Exam word;In plain words;Harmed when|**Confidentiality**;Only the right people can read it;A customer list is leaked|**Integrity**;Nobody has changed it unnoticed;A bank account number on an invoice is swapped|**Availability**;It works when you need it;The online shop is down on Saturday
+SEE: Each row is one wish from the diary. The last column shows what it looks like when that wish fails.
+People call the three together the **CIA triad**, after the first letters. It has nothing to do with the spy agency.
+The three can pull against each other. A document in a safe is very confidential. But it is not very available if only one person has the key.
+## Who are you, and what may you do?
+To protect something, you must know who is asking. That takes three steps:
+FLOW|At the door of a hotel|Authentication: show your passport|Authorization: your key opens room 12 only|Accounting: the desk writes down when you came and went
+SEE: The order never changes. First who you are, then what you may do, and last a note of what you did.
+Together these steps are called **AAA**. You met the name on day 57, for logging in to network devices. It works the same way everywhere.
+- **Authentication** proves who you are. It works for people and for computers. A person uses a password or a fingerprint. A computer usually shows a **certificate**.
+- **Authorization** decides what you may do. A guest and a manager both get in, but they see different things.
+- **Accounting** keeps the record. Without it, you cannot find out later what happened.
+## "It was not me"
+Imagine a contract with a real signature. The person who signed cannot say later: "I never agreed." This is **non-repudiation**: nobody can deny what they did.
+On a computer, a **digital signature** does this job. You will learn how it works next week. A shared password destroys it. If five people use one account, each of them can say it was somebody else.
+> Ask of every incident: was something read, changed or stopped? The answer names the wish that failed.
+DO: Think of three apps you use every day. For each one, decide which of the three wishes matters most to you, and why.
+T|Confidentiality|Only people who are allowed to can read the information.
+T|Integrity|The information is complete and has not been changed without permission.
+T|Availability|Systems and information can be used when they are needed.
+T|Non-repudiation|Proof of who did something, so that the person cannot deny it later.
+Q|A stolen laptop holds unprotected patient files. Which wish of security is harmed first?|Confidentiality|Integrity|Availability|Accounting|Strangers can now read the files. That is a loss of confidentiality.
+Q|An attacker changes the amount in a payment order from 100 to 9,000. What was harmed?|Integrity|Confidentiality|Availability|Authentication|The information was changed without permission.
+Q|A website is flooded with requests and nobody can reach it. What was harmed?|Availability|Integrity|Confidentiality|Non-repudiation|Nothing was read or changed, but the service cannot be used.
+Q|You show your staff card, and the door knows it is you. Which step is this?|Authentication|Authorization|Accounting|Availability|The card proves who you are. What you may open comes after that.
+Q|Two people log in. One sees all salaries, the other sees only their own. Which step decides this?|Authorization|Authentication|Accounting|Non-repudiation|Both proved who they are. Now the system decides what each may see.
+Q|Which step answers the question "who deleted this file last night"?|Accounting|Authorization|Authentication|Encryption|It keeps the record of who did what and when.
+Q|A customer says, "I never sent that order." What would prove that they did?|A digital signature on the order|A backup copy of the order|A longer password for the shop|A second Internet connection|A signature ties the order to one person. That is non-repudiation.
+Q|Why is an account shared by the whole team a problem for security?|You cannot tell who did something|It makes the network slower|It can be used only from one computer|It always needs a longer password|With a shared account, accounting shows a name that could be any of them.
+Q|How does a server usually prove who it is to your browser?|With a certificate|With a fingerprint|With its serial number|With its IP address|Computers cannot type passwords. They show a certificate signed by someone the browser trusts.
+Q|A company keeps a spare copy of its web server in another city. Which wish does this mainly serve?|Availability|Confidentiality|Integrity|Accounting|If the first server fails, the second one keeps the service running.
+Q|A download page shows a hash next to the file. What can you check with it?|That the file was not changed|That nobody else has read the file|That the server is always reachable|That you are allowed to use the file|If your copy gives the same fingerprint, its integrity is intact.
+Q|Why can the three wishes work against each other?|A very well locked system is harder to use|Each one needs its own separate network|Only one of them can be bought at a time|Encryption makes integrity impossible|More locks protect secrets, but each lock also slows down the people who need access.
+
+=== 72 | Kinds of controls | concepts | 1.1
+GOAL: Sort any protection by what it is made of and by what it does.
+EASY: How do you protect a house? A lock keeps people out. A sign says "beware of the dog". A camera shows who was there. Insurance pays for the damage. They are all protection, but each one does a different job.
+In security, every protection is called a **control**. A lock, a rule and an alarm are all controls. You sort them with two questions.
+## Question 1: what is it made of?
+TABLE|Category;In plain words;Examples|**Technical control**;A computer does it;Firewall, encryption, antivirus|**Managerial control**;Managers decide and write it down;Risk assessment, security policy|**Operational control**;People do it;Security training, guards on patrol|**Physical control**;You can touch it;Fence, door lock, safe
+SEE: Ask who or what does the work: a computer, a decision, a person or an object.
+A guard is a common trap in the exam. The guard is a person who acts, so many books list guards as operational. A guard at a gate also protects a place, so you may see them as physical. Read the question, and choose what it stresses.
+## Question 2: what does it do?
+TABLE|Type;What it does;At home;At work|**Preventive**;Stops it before it happens;A lock;A firewall rule|**Deterrent**;Makes people think twice;A dog sign;A warning at login|**Detective**;Notices that it happened;A camera;A log that someone reads|**Corrective**;Repairs the damage;The insurance;A backup you restore|**Compensating**;Stands in when the best way is impossible;A chain until the lock is fixed;An old machine moved to its own network|**Directive**;Tells people what to do;House rules on the fridge;A policy: "lock your screen"
+SEE: Follow one burglar through the rows. The sign puts them off, the lock stops them, the camera sees them, the insurance pays.
+## One thing, several jobs
+A camera **detects**. But if everyone can see it, it also **deters**. So one control can have more than one type. The exam then asks for the main purpose, and the wording tells you which.
+A **compensating** control needs a reason. Say a hospital has a scanner that cannot be updated. Updating would be the best control, but it is impossible. So the scanner gets its own network with a strict firewall. That firewall compensates.
+## Why sort them at all?
+Because you want a mix. A company with ten locks and no alarm never learns that someone got in. If you sort your controls into the table, the empty rows show what you forgot.
+FLOW|One break-in, four chances|Before: deter and prevent|During: detect|After: correct|Always: direct
+SEE: Follow the arrows through time. A good plan has at least one control for each moment.
+> First ask what the control is made of. Then ask when it helps: before, during or after.
+DO: Walk through your home and find six protections. Give each one a category and a type. Which type is missing?
+T|Security control|Any measure that lowers a risk: a device, a rule, a habit or a program.
+T|Compensating control|A replacement that gives similar protection when the proper control is not possible.
+T|Detective control|A control that notices and reports an event, but does not stop it.
+Q|Which type is a login screen that says "All activity is recorded. Misuse will be punished"?|Deterrent|Corrective|Compensating|Detective|The text stops nobody. It makes people think twice.
+Q|A company restores its files from a backup after an attack. Which type of control is the backup?|Corrective|Preventive|Deterrent|Directive|It repairs the damage after the event.
+Q|What category does a firewall belong to?|Technical|Managerial|Operational|Physical|A machine does the work.
+Q|An old machine cannot be updated, so it gets its own locked-down network. What type is this?|Compensating|Directive|Corrective|Deterrent|The best control is impossible, so another one stands in for it.
+Q|Which control is managerial?|A yearly risk assessment|A fence around the building|Antivirus on every laptop|A guard who checks bags|Managers look at the risks, decide and write it down.
+Q|A camera records a back door that nobody knows is watched. What is its main type?|Detective|Deterrent|Preventive|Directive|A hidden camera cannot put anyone off. It only shows what happened.
+Q|A policy says that visitors must always be accompanied. Which type is it?|Directive|Detective|Corrective|Compensating|It tells people how to behave.
+Q|Which control stops an event before it takes place?|A locked server room|A log file that is read weekly|A restored backup|An alarm that calls the police|The lock is preventive. The others help during or after the event.
+Q|Security training for all staff belongs to which category?|Operational|Physical|Technical|Corrective|People carry it out, day by day. "Corrective" is a type, not a category.
+Q|A company has strong locks and firewalls but learned of a break-in only after eight months. What was missing?|Detective controls|Preventive controls|Physical controls|Directive controls|Nothing told them that someone was inside.
+Q|What is a fence with a warning sign?|A physical control that prevents and deters|A technical control that only corrects|A managerial control that detects|An operational control that compensates|You can touch it. The fence stops people, and the sign puts them off.
+Q|Why should a company mix several types of control?|Each type helps at a different moment|Each type must come from another vendor|The law allows only one of each type|A mix always costs less than one control|Some work before an attack, some during it and some after it.
+
+=== 73 | Defense in depth and Zero Trust | concepts | 1.1,3.2
+GOAL: Explain why one strong wall is not enough, and what "never trust, always verify" means.
+EASY: A castle has a ditch, a wall, a gate with guards and a locked tower. Whoever crosses the ditch still has not reached the gold. Now think of an airport. Your passport is checked at the desk, at security and again at the gate. Nobody says: "You were checked once, so go anywhere." The castle and the airport are the two ideas of today.
+## Many layers
+**Defense in depth** means several different protections, one behind the other. If one fails, the next one still holds.
+STACK|From the outside in|Building;door lock, guard|Network;firewall, separate VLANs|Computer;updates, antivirus|Program;login, checked input|Data;encryption, backup
+SEE: An attacker must get through every line, from the first to the last. You only need one line to hold.
+The layers should be **different**. Two firewalls of the same make share the same weakness. If one can be opened with a trick, so can the other.
+## The old way: trust the inside
+For many years, networks were built like the castle alone. Outside was dangerous, inside was safe. Once you were in, nobody asked again.
+That fails today, for two reasons:
+- People work from home and use programs in the cloud. There is hardly an "inside" any more.
+- One stolen password puts the attacker inside. From there, they can walk from machine to machine.
+## The new way: Zero Trust
+**Zero Trust** means: nobody is trusted because of where they are. Every request is checked, every time. The motto is "never trust, always verify".
+FLOW|A request in a Zero Trust network|You: want to open the salary file|Checkpoint: stops the request|Decision: who, which device, from where, normal time?|Salary file: opens for this request only
+SEE: Follow the arrows. The box in the middle asks again for each request, even if you were fine a minute ago.
+The exam has names for these parts. The place that decides is the **policy engine**. Its helper, the **policy administrator**, sends out the decision. The checkpoint that opens or closes the way is the **policy enforcement point**.
+The parts that decide form the **control plane**. The parts that carry the actual traffic form the **data plane**. You know these two words from day 61.
+## What the check looks at
+- **Who** are you, and did you log in with more than a password?
+- **Device**: is the laptop known, updated and healthy?
+- **Place and time**: does it fit your habits? A login from another continent at 3 a.m. does not.
+- **How little** is enough? You get this one file, not the whole server.
+Changing the answer when the situation changes is called **adaptive** access. At your desk, a password may do. From a strange place, you also have to confirm on your phone.
+> Defense in depth: many different layers. Zero Trust: no free pass, even inside.
+DO: Draw your home network. Mark every place where a device is trusted only because it is on your Wi-Fi. Which one would you check first?
+T|Defense in depth|Several different layers of protection, so that one failure is not the end.
+T|Zero Trust|A model in which every request is checked, no matter where it comes from.
+T|Policy enforcement point|The checkpoint that lets a request through or stops it, after the policy engine has decided.
+Q|What is the main idea of defense in depth?|If one layer fails, another still protects|One very strong layer replaces all others|All protection sits at the outer edge|Every layer uses the same product|Several different layers must all be passed.
+Q|Which sentence describes Zero Trust best?|Never trust, always verify|Trust the inside, block the outside|Trust everyone with a VPN|Check once a day, then allow all|The place of a user gives no special rights.
+Q|Why is "inside the office network" no longer a good reason for trust?|A stolen password puts an attacker inside too|Office networks are always slower than others|Firewalls no longer exist in modern offices|Office computers cannot use encryption|Once inside, an attacker could move freely if nobody asked again.
+Q|Two identical firewalls stand one behind the other. What is weak about this design?|The same flaw opens both|Traffic cannot pass two firewalls|The second one is never powered on|Firewalls must not be in one building|Layers should be different, so that one trick does not open all of them.
+Q|Which part of Zero Trust decides if a request is allowed?|Policy engine|Policy enforcement point|Data plane|Default gateway|The engine decides. The enforcement point carries out the decision.
+Q|Which part actually opens or blocks the way?|Policy enforcement point|Policy engine|Control plane|Certificate authority|It stands in the path of the traffic, like a gate.
+Q|A user usually logs in from one city. Tonight the login comes from far away, and the system asks for an extra code. What is this?|Adaptive access|Port forwarding|A broadcast domain|Non-repudiation|The check gets stricter when the situation looks unusual.
+Q|What does a health check of the laptop add to Zero Trust?|An infected device is refused, even with the right password|The laptop is trusted for a year and needs no more updates after that|The user no longer needs to log in|The network cable is tested for faults|The person may be fine while the device is not.
+Q|A bank uses guards, locked doors, a firewall and encrypted files. What is this an example of?|Defense in depth|Zero Trust|Single sign-on|Accounting|Different layers protect the same thing.
+Q|In a Zero Trust network, what does a successful login give you?|Access to what this request needs|Access to the whole internal network|Access without checks for one month|Administrator rights on your own server|Each request is judged on its own, and you get as little as possible.
+Q|Where do the policy engine and policy administrator belong?|Control plane|Data plane|Physical layer|Guest network|They decide. The traffic itself flows through the data plane.
+Q|Which step moves a flat office network closer to Zero Trust?|Ask for a check before each internal application|Give all staff one common password|Remove the logs of internal traffic|Allow everything inside, block only the outside|Being inside is then no longer enough.
+
+=== 74 | Least privilege and risk words | concepts | 1.1,4.5
+GOAL: Give people only what they need, and use the words threat, vulnerability and risk correctly.
+EASY: You give a neighbour your key so they can water the plants. You do not also give them your bank card. They need the first and not the second. That is the whole idea of least privilege.
+## Only what you need
+**Least privilege** means that people and programs get the rights their work needs, and no more. It limits the damage in two cases: when someone makes a mistake, and when an attacker takes over an account.
+TABLE|Who;Needs;Does not need|Receptionist;Calendar, visitor list;Salaries|Web shop program;Read products, write orders;Delete the customer table|Administrator, reading mail;A normal account;Administrator rights
+SEE: Look at the last row. Even an administrator uses a normal account for normal work, and a second one for repairs.
+## Rights pile up
+Someone starts in sales, moves to finance, then to marketing. Each time they get new rights. Nobody takes the old ones away. After five years they can open almost everything. This is called **privilege creep**.
+The cure is simple: regularly check who has which rights, and remove what is no longer needed.
+## Two people for one dangerous job
+In a shop, one person orders the goods and another pays the bill. If one person did both, they could invent a bill and pay themselves. This is **separation of duties**: no single person can do a harmful thing alone.
+**Job rotation** helps too. When people swap jobs from time to time, hidden tricks come to light.
+## Three words people mix up
+FLOW|How a risk is made|Vulnerability: an open window|Threat: a burglar in the street|Risk: how likely a theft is, and how bad|Control: close the window
+SEE: No window or no burglar means no theft. You need both for a risk. The last box makes the risk smaller.
+- A **vulnerability** is a weakness, such as a program without its updates.
+- A **threat** is something that could use it, such as a criminal or a flood.
+- A **risk** is the chance that it happens, together with the damage it would do.
+- An **exploit** is the trick or tool that uses the weakness. For the window, it is the ladder.
+You can rarely remove the threat. You cannot arrest every criminal. But you can close windows. So most security work is about weaknesses.
+> Weakness plus threat makes a risk. You usually fix the weakness.
+DO: Look at the apps on your phone. Find one that has a right it does not need, such as your location or contacts. Take that right away.
+T|Least privilege|Giving each person or program only the rights that the work needs.
+T|Separation of duties|Splitting a sensitive job, so that no single person can misuse it alone.
+T|Vulnerability|A weakness that someone could use to do harm.
+T|Risk|How likely a harmful event is, together with how much damage it would do.
+Q|A trainee needs to read one folder. What does least privilege say?|Give read access to that folder only|Give full access and watch closely|Give the same rights as the manager|Give no access until the training ends|Rights should match the task: this folder, and only reading.
+Q|Someone changed jobs four times and still has all the old rights. What is this called?|Privilege creep|Job rotation|Non-repudiation|Defense in depth|Rights pile up when nobody removes the old ones.
+Q|Why should an administrator read e-mail with a normal account?|A bad attachment then gets fewer rights|Normal accounts receive no spam at all|Administrator accounts cannot open mail|Normal accounts need no password|Whatever runs in the mail program has the rights of the logged-in account.
+Q|One person creates new suppliers, another approves payments. What is this?|Separation of duties|Job rotation|Privilege creep|Single sign-on|Neither of them can pay a false supplier alone.
+Q|A server is missing an important update. What is the missing update?|A vulnerability|A threat|An exploit|A control|It is a weakness. Someone still has to use it.
+Q|Which of these is a threat?|A criminal group that attacks hospitals|A server room without a lock on the door|A password with four letters|A server without a backup|The others are weaknesses that a threat could use.
+Q|What two things make up a risk?|How likely it is and how bad it would be|How old the system is and what it cost|How many users and how many servers|How fast it spreads and where it began|A rare but terrible event can matter as much as a frequent small one.
+Q|What is an exploit?|The trick or tool that uses a weakness|The person who carries out an attack|The list of all known weaknesses|The damage after an attack|A weakness is the open window. The exploit is the ladder.
+Q|A web shop's database account may delete every table, but the shop only reads and adds. What should you do?|Take away the right to delete|Give the account a longer name|Move the shop to a faster server|Make a second account with all rights|If the shop is hacked, the attacker gets the rights of that account.
+Q|Why do some banks make staff swap jobs from time to time?|A successor may notice hidden fraud|It reduces the number of passwords|It keeps the network cables in order|It replaces all other controls|A trick often needs the same person in the same chair every day.
+Q|What can a company normally change most easily?|Its own weaknesses|The number of criminals|The weather|The motives of attackers|Threats come from outside. Closing gaps is in your own hands.
+Q|A flood could destroy a server in the cellar. Which words fit best?|The flood is the threat, the cellar is the weakness|The flood is the weakness, the server is the threat|The server is the exploit, the cellar is the threat|The cellar is the risk, the flood is the control|The place makes the server easy to harm. The water does the harm.
+
+=== 75 | Changing things safely | concepts | 1.2
+GOAL: Take a change from the first idea to the final note without surprising anyone.
+EASY: Before a surgeon operates, somebody asks questions. Is it the right patient? What could go wrong? What do we do if it does? Is the family informed? Changing an important computer system is similar. Most big failures are not attacks. They are changes that nobody thought through.
+On day 64 you learned that the question "what changed?" finds most faults. Today you make sure there is always an answer.
+## The way of a change
+FLOW|From idea to done|1. Request: what and why|2. Impact analysis: who and what is affected?|3. Test: try it on a copy|4. Approval: someone says yes|5. Do it: at a quiet time|6. Check: does everything work?|7. Write it down
+SEE: The work itself is only step 5. The other steps are there so that step 5 is boring.
+## Who is involved?
+- The **owner** is responsible for the system and for the change.
+- **Stakeholders** are all people who notice the change: users, other teams, customers.
+- The **change advisory board** is a small group that looks at bigger changes and gives the **approval**. It sees clashes that one team would miss.
+Small, well-known jobs do not need a meeting every time. They follow a **standard operating procedure**: a written recipe that was approved once.
+## Before you begin
+TABLE|Question;What you prepare|What could break?;**Impact analysis**|Does it work at all?;**Test results** from a copy of the system|When does it hurt least?;A **maintenance window**, for example Sunday at 2 a.m.|What if it fails?;A **backout plan**: how to go back to the old state
+SEE: If one line has no answer, the change is not ready. The last line is the one people forget most often.
+A **maintenance window** is a time when everybody knows: now something may be down. Nobody is surprised, and the damage is small.
+## Going back, or going on
+If something goes wrong, you normally go back to the old state. That is what the **backout plan** is for.
+Sometimes you cannot go back. Perhaps the database has already been changed. Then you repair the problem in the new state, with a quick correction. This is called **fail forward**. Decide before you start which of the two you will do.
+## Emergencies
+A dangerous gap must be closed today, not after the next meeting. For this there is an **emergency change**. One or two named people approve it quickly. The paperwork is done afterwards, but it is done.
+> A change is ready when you can say what it affects, when it happens and how to undo it.
+DO: Plan the change "replace the home router" with the seven steps. Who are the stakeholders, and what is your backout plan?
+T|Change advisory board|A group that reviews and approves important changes before they happen.
+T|Backout plan|Written steps for returning to the old state if a change fails.
+T|Maintenance window|An agreed time in which systems may be changed and may be unavailable.
+T|Impact analysis|Finding out in advance which people and systems a change affects.
+Q|An update went wrong, and nobody knows how to restore the old version. What was missing?|A backout plan|A maintenance window|A stakeholder|A deny list|It describes how to get back before you begin.
+Q|Which question does an impact analysis answer?|Which people and systems does it affect?|Who wrote the program we change?|How much did the old server cost?|Which password will the system use?|It looks for side effects before the change.
+Q|Why is a change done on Sunday at 2 a.m.?|Few people are affected if it fails|The Internet is always switched off then|Changes need no approval at night|Servers run faster on weekends|This agreed quiet time is the maintenance window.
+Q|What is the task of a change advisory board?|To review and approve important changes|To write the program code of changes|To repair broken cables in the building|To answer the calls of all users|It looks at risk, timing and clashes with other changes.
+Q|After an update, a fault appears. The database can no longer return to its old form, so the team repairs the new version. What is this?|Fail forward|Backout|Failover|A cold restart|Going back is impossible, so they fix the problem and continue.
+Q|Resetting a password follows the same approved recipe each time. What is the recipe called?|Standard operating procedure|Emergency change|Impact analysis|Maintenance window|Routine work needs no new approval if the steps were approved once.
+Q|Who are the stakeholders of a change to the e-mail system?|Everyone who uses or depends on e-mail|Only the person who installs the update|Only the company that wrote the software|The attackers who may misuse it|They should know about it before it happens.
+Q|A serious gap is being attacked right now. How should the fix be handled?|As an emergency change, documented afterwards|As a normal change in the next monthly meeting|Without telling anyone, to save time|Not at all until the test is complete|A short way with named approvers exists for such cases.
+Q|What should happen right after a change is made?|Check that everything still works|Delete the backout plan|Close all user accounts|Start the next change at once|Only a test shows that the change did what it should.
+Q|Why test a change on a copy first?|Faults appear where they hurt nobody|The copy makes the real system faster|The law forbids changes without copies|Users prefer to work on a copy|The test results show if the plan works before real users depend on it.
+Q|Two teams plan to change the same server on the same night. Who is most likely to notice?|The change advisory board|The DNS resolver|The antivirus program|The users on Monday|It sees all planned changes together.
+Q|Which change is not ready to start?|One that has approval but no way back|One that is tested and announced|One with an owner and a quiet time|One that follows an approved recipe|Without a way back, a small mistake can become a long failure.
+
+=== 76 | What a change does to systems | concepts | 1.2
+GOAL: Foresee the technical side effects of a change, from a restart to a forgotten connection.
+EASY: You replace the lock on the front door. Good idea. But the cleaner, the neighbour and your sister all have the old key. The change was right, and still three people stand outside. Computers have old keys everywhere too.
+## The hidden connections
+Hardly any system works alone. The shop needs the database. The database needs the clock. The clock needs the network. If A cannot work without B, then B is a **dependency** of A.
+FLOW|What hangs on one database|Database: gets an update|Web shop: cannot save orders|Warehouse: gets no lists|Invoices: are not sent
+SEE: The change happens in the first box only. The arrows show who feels it. The team of the last box may never have heard of your update.
+So before a change, ask each team: "What do you use from this system?" That list of **dependencies** is worth more than any tool.
+## Typical side effects
+TABLE|Side effect;Why it happens;What to do|**Downtime**;The service stops during the change;Tell people, use the quiet time|**Restart**;Many updates only work after one;Check that all programs start again by themselves|Blocked traffic;A new firewall rule is too strict;Test each needed connection|Broken **legacy** program;It only works with the old version;Ask before, keep the old one apart
+SEE: Read one row at a time: what you notice, where it comes from, and how to avoid it.
+**Legacy** means old software that nobody dares to touch but everybody needs. It may run on a system the maker no longer supports. A change nearby can break it.
+## Lists of what is allowed
+Security changes often edit a list:
+- An **allow list** names what is allowed. Everything else is blocked. It is strict, and you will forget something at first.
+- A **deny list** names what is blocked. Everything else is allowed. It is easy, but it only stops what you already know.
+A new allow list is a typical reason for a phone that rings all morning. Watch first which programs people really use. Then switch it on.
+## Keep the papers in step
+After the change, the drawings and instructions must show the new state. An old network drawing is worse than none, because people believe it.
+**Version control** keeps every older version of a file or configuration, with name, date and reason. You met it on day 61. It answers "what changed?" in seconds, and it takes you back with one command.
+> The change you make is rarely the problem. The thing connected to it is.
+DO: Pick one device at home, such as the router. List everything that depends on it. What would stop working if you changed its password today?
+T|Dependency|Something another system needs in order to work.
+T|Legacy system|Old technology that is still needed but hard to update or replace.
+T|Allow list|A list of what is permitted. Everything that is not on it is blocked.
+T|Version control|Keeping every earlier version of a file, with who changed it, when and why.
+Q|After a database update, the invoices stop. Nobody thought of them. What was overlooked?|A dependency|A deny list|A certificate|An approval|The invoice program needs the database, and nobody had listed it.
+Q|Which list blocks everything that is not named on it?|Allow list|Deny list|Revocation list|Version list|Only named things may pass.
+Q|What is the weakness of a deny list?|It only stops what is already known|It blocks every program by default|It cannot be changed after the start|It works only without a network|New harmful programs are not on the list yet.
+Q|An update needs a restart of the server. What should you check afterwards?|That all services started again|That the server has a new IP address|That the users have new passwords|That the old version is still running|Some programs have to be started by hand, and that is easily forgotten.
+Q|What is meant by a legacy system?|An old system that is still needed|A system that was bought this year|A system without any users|A spare system for emergencies|It often cannot be updated, so changes around it need care.
+Q|Which tool shows who changed a configuration file, when and why?|Version control|A port scanner|A load balancer|A deny list|It keeps each older version with name, date and reason.
+Q|How should you introduce an allow list for programs?|Watch what is used first, then switch it on|Block everything today and wait for calls|Allow all programs forever|Ask only the newest employee|If you know what people need, you forget less.
+Q|Why is an outdated network drawing dangerous?|People act on wrong information|It takes up too much storage|It slows down the routers|It cannot be printed any more|In an emergency, someone will trust it and look in the wrong place.
+Q|What is downtime?|Time in which a service cannot be used|Time a change needs for its approval|Time between two backups|Time a packet needs to arrive|Changes should cause as little of it as possible.
+Q|A new firewall rule was added in the morning. Since then, one branch cannot print. What do you check first?|If the rule blocks the print traffic|If the printer has paper of the right size|If the users typed the right password|If the building has a new address|The fault began with the change, so begin there.
+Q|Before a change, how do you best find the dependencies of a system?|Ask the teams and look at its connections|Read the price list of the maker|Restart it and wait for complaints|Count the cables behind it|People and traffic together show who uses it.
+Q|A configuration change made things worse. How does version control help?|You can return to the last good version|It prevents every mistake in advance|It tests the change on all devices|It informs the customers by itself|The older version is stored, so going back is quick.
+
+=== 77 | Checkpoint: one company, many gaps | concepts | 1.1,1.2
+GOAL: Look at a small company, find what is wrong and choose a fitting control for each gap.
+EASY: A good doctor does not list illnesses. They listen, ask and then connect the signs. Today you do that with a company. You have all the words. Now you use them together.
+## The company
+Lotus Print has 25 people and one server. Here is what you find on a visit:
+TABLE|What you see;Which idea is missing?|All staff log in as "office" with one password;Accounting, non-repudiation|The trainee can open the salary folder;Least privilege|There is a firewall, but nothing behind it;Defense in depth|Nobody reads the logs;A detective control|The boss changes settings at noon, without telling anyone;Change management
+SEE: Cover the second column with your hand. Name the idea yourself, and only then look.
+## One bad day
+FLOW|What happened on Tuesday|09:00: a stolen password is used from abroad|09:20: files are copied|10:00: order numbers are changed|11:00: the server is switched off|16:00: the backup is restored
+SEE: Go box by box and ask: was something read, changed or stopped?
+At 09:20, something was read: **confidentiality**. At 10:00, something was changed: **integrity**. At 11:00, something was stopped: **availability**. The restored backup was a **corrective** control, and the only one that worked.
+## What would have helped?
+- **Before**: a login that asks for more than a password. That is preventive and technical.
+- **During**: an alarm for logins from unusual countries. That is detective.
+- **In between**: checks for every request, as in **Zero Trust**. The stolen password would then have opened very little.
+- **After**: named accounts. Then the log would show whose password was stolen.
+## The repair is a change too
+You want to give everyone their own account. This touches every program and all 25 people. So it needs what you learned this week: an impact analysis, a test, an approval, a quiet time and a way back.
+Do not do everything at once. Start with what is cheap and helps a lot. Here that is named accounts and a second proof at login.
+> A list of gaps is not a plan. A plan says which gap comes first, and why.
+DO: Write a plan for Lotus Print with three steps. For each step, name the control, its category and type, and how you would undo it.
+T|Gap|The difference between how things are and how they should be.
+T|Quick win|A measure with little effort and a large effect. A good first step.
+T|Mitigation|An action that makes a risk smaller, without always removing it.
+Q|All staff share the account "office". Which two things are lost first?|Accounting and non-repudiation|Availability and encryption|Downtime and restart|Routing and switching|The log shows one name for 25 people, so anyone can deny an action.
+Q|Copies of customer files left the company. Nothing was changed or stopped. Which wish failed?|Confidentiality|Availability|Integrity|Non-repudiation|Strangers have read the files.
+Q|Which measure would have warned Lotus Print at 09:00?|An alarm for logins from unusual places|A thicker door on the server room|A written policy in the kitchen|A restored backup|It is a detective control that works while the attack is running.
+Q|A stolen password opened everything in the company. Which idea limits this best?|Zero Trust|A longer maintenance window|A second identical firewall|A change advisory board|Each request is checked again, and only what is needed is opened.
+Q|What category and type is a login that also asks for a code from a phone?|Technical and preventive|Physical and corrective|Managerial and detective|Operational and directive|A computer does it, and it stops a false login before it succeeds.
+Q|You want to introduce personal accounts for everyone. What do you do first?|Find out which programs and people are affected|Delete the shared account, so that everyone must switch|Buy a second server for the office|Change all network cables|This is the impact analysis.
+Q|The new accounts fail for the print program. What should be ready?|A backout plan|A deny list|A new firewall|A guest network|It says how to return to the old state until the fault is fixed.
+Q|The boss changes the firewall at noon and forgets to tell anyone. The shop stops. Which control was missing?|A change process|Disk encryption|A door lock|A longer password|A process would have asked about effects, time and approval.
+Q|Lotus Print has a policy, a firewall and a fence, but no one ever looks for signs of an attack. Which type should come next?|Detective|Preventive|Directive|Deterrent|The others are already there. What is missing is a way to notice.
+Q|An old machine can only talk to other devices without encryption, and it cannot be replaced this year. What is sensible?|Put it in its own network with strict rules|Connect it directly to the Internet|Remove the encryption of all other devices|Ignore it because it is old|This is a compensating control.
+Q|You can afford one measure this month. How do you choose?|By how much risk it removes for its cost|By how many functions the product has to offer|By which vendor called last|By the colour of the product box|Start where a small effort makes a large difference.
+Q|Which sentence describes a risk, not just a weakness?|A thief will probably use the weak password and cause a large loss|The password has only four letters|The server room in the cellar has no lock, no alarm and no camera at the door|The program is three versions old|A risk names the chance and the damage. The others only name a gap.

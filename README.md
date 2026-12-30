@@ -20,7 +20,7 @@ The live site is https://packet-and-shield.vercel.app. Vercel serves the `site` 
 |---|---|---|---|
 | 1, done | 1 to 5 | Models, Ethernet, subnetting, transport, services (35 days, 420 questions) | Packet journey, subnet workbench, switch and ARP, TCP, DNS, packet capture, tickets |
 | 2, done | 6 to 10 | Switching, routing, edge, wireless, operations, troubleshooting (35 days, 420 questions) | Route lookup, ACL and firewall rules |
-| 3 | 11 to 16 | Security concepts, cryptography, threats, vulnerabilities, attacks, AI | Cryptography bench |
+| 3, done | 11 to 16 | Security concepts, cryptography, threats, vulnerabilities, attacks, AI (42 days, 504 questions) | Cryptography bench |
 | 4 | 17 to 22 | Architecture, resilience, hardening, IAM, monitoring, incident response | SOC console |
 | 5 | 23 to 24 | Governance, risk and final review | Security+ mock exam opens |
 

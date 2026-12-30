@@ -15,7 +15,7 @@ hop, hops | | One step on the way from router to router, like one stop on a trai
 header, headers | | The label in front of the data. It holds addresses and notes the network needs for delivery. | 4
 frame, frames | | The wrapper data travels in on one cable or Wi-Fi link. It is thrown away and replaced at each router. | 8
 payload | | The contents being carried, without the labels around them. | 4
-encryption, encrypted, encrypts, encrypt | | Scrambling data so only someone with the right key can read it. | 33
+encryption, encrypted, encrypts, encrypt | | Scrambling data so only someone with the right key can read it. | 78
 topology, topologies | | The shape of a network: what is connected to what. | 2
 bandwidth | | How much data a link can carry each second, like the number of lanes on a road. | 69
 throughput | | How much data really arrives each second. It is always a little less than the bandwidth. | 69
@@ -30,8 +30,8 @@ prefix | | The front part of an address that all devices in one network share. /
 cache | | A short-term memory. The answer is kept for a while so the question need not be asked again. | 11
 spoofing | | Pretending to be someone else by using a false address. | 11
 handshake | | The short exchange that starts a conversation: "Can you hear me?" "Yes, can you hear me?" "Yes." | 25
-authentication | | Proving who you are, for example with a password. | 57
-certificate, certificates | | A digital identity card for a website, signed by an organisation your browser trusts. | 33
+authentication | | Proving who you are, for example with a password. | 71
+certificate, certificates | | A digital identity card for a website, signed by an organisation your browser trusts. | 81
 interface, interfaces | | A connection point on a device, such as one socket on a router or your laptop's Wi-Fi. | 13
 tunnel, tunnels | | Traffic wrapped inside other traffic, so it crosses a network as if through a private pipe. | 55 | from
 resolver, resolvers | | The helper that looks up a website's address for you. | 31
@@ -41,9 +41,9 @@ congestion | | Too much traffic for a link, like a jam at rush hour. | 26
 failover | | A backup takes over when the main device or link fails. | 48
 redundancy | | Having a spare, so that one failure does not stop everything. | 48
 baseline | | What normal looks like. You need it to notice what is unusual. | 58
-hash | | A fixed-size fingerprint worked out from some data. The same data always gives the same fingerprint. | 41
-malware | | Harmful software, such as a virus or ransomware. | 0
-phishing | | A fake message or website that tricks people into giving away passwords or money. | 0
+hash | | A fixed-size fingerprint worked out from some data. The same data always gives the same fingerprint. | 80
+malware | | Harmful software, such as a virus or ransomware. | 106
+phishing | | A fake message or website that tricks people into giving away passwords or money. | 108
 transceiver, transceivers | | A small plug-in part that turns a device's signals into light or electricity for a cable. | 6
 mask, masks | | The number that shows which part of an address is the network and which part is the device. | 15
 IP, IPs | Internet Protocol | The rules for addresses on the Internet. An IP address is like a postal address for a device. | 1
@@ -222,7 +222,7 @@ WPA | Wi-Fi Protected Access | The first repair for broken Wi-Fi protection. Now
 WPA2 | Wi-Fi Protected Access 2 | The Wi-Fi protection most homes use. Good with a long password. | 54
 WPA3 | Wi-Fi Protected Access 3 | The newest Wi-Fi protection, and the one to choose. | 54
 TKIP | Temporal Key Integrity Protocol | An old, weak way to protect Wi-Fi. Do not use it. | 54
-AES | Advanced Encryption Standard | The strong encryption used almost everywhere today. | 54
+AES | Advanced Encryption Standard | The strong encryption used almost everywhere today. | 78
 CCMP | Counter Mode CBC-MAC Protocol | The way WPA2 uses AES to protect each frame. | 54
 SAE | Simultaneous Authentication of Equals | How WPA3 checks a password without letting anyone guess it later at home. | 54
 OWE | Opportunistic Wireless Encryption | Protects open Wi-Fi that has no password. | 54
@@ -338,8 +338,8 @@ zone, zones | | The part of the DNS tree that one organisation looks after. | 31
 zone transfer, zone transfers | | Copying the whole list of a domain's entries to another DNS server. | 32
 domain controller, domain controllers | | The server that handles logins in a Windows company network. | 32
 cookie, cookies | | A small ticket a website gives your browser to recognise you. | 33
-confidentiality | | Nobody else can read it. | 33
-integrity | | Nobody has changed it. | 33
+confidentiality | | Nobody else can read it. | 71
+integrity | | Nobody has changed it. | 71
 proxy | | A middleman that asks for you and passes on the answer. | 33
 multi-factor authentication | | Logging in with two proofs, such as a password and a code on your phone. | 34
 clear text | | Not scrambled. Anyone who sees it can read it. | 34
@@ -357,7 +357,7 @@ standby | | Waiting, ready to take over. | 48 | from
 translation table | | The router's note of which private address uses which public number. | 50
 port forwarding | | A fixed rule: whatever arrives at this number goes to that device inside. | 50
 shadowed | | Hidden behind an earlier rule, so it is never used. | 51
-least privilege | | Give each person or program only the rights it needs, and no more. | 52
+least privilege | | Give each person or program only the rights it needs, and no more. | 74
 next-generation firewall | | A firewall that also knows which program, which user and what content. | 52
 roam, roaming | | Moving from one access point to the next without losing the connection. | 54
 captive portal | | The web page that appears first on guest Wi-Fi, where you accept the rules. | 54
@@ -389,8 +389,114 @@ northbound | | Upwards, from the controller to your tools. | 61
 southbound | | Downwards, from the controller to the devices. | 61
 idempotent | | You can run it twice, and the second time changes nothing. | 61
 hallucinate, hallucination | | When an AI states something false with full confidence. | 62
-prompt injection | | Hiding orders in a text so that an AI follows them. | 62
+prompt injection | | Hiding orders in a text so that an AI follows them. | 111
 cipher, ciphers | | A method for scrambling data. | 68
 uplink | | The cable that connects a switch to the rest of the network. | 63
 out-of-band | | Over a separate way, not over the network itself. | 57
 Proxy ARP | | A router answers an ARP question for a device that is somewhere else. | 11
+CIA | confidentiality, integrity, availability | The three wishes of security: keep it secret, keep it correct, keep it running. | 71
+IT | Information Technology | Everything to do with computers. The IT team looks after a company's computers. | 1
+non-repudiation | | Proof of who did something, so the person cannot deny it later. | 71
+Zero Trust | | Nobody is trusted because of where they are. Every request is checked. | 73
+vulnerability, vulnerabilities | | A weakness, like a window that does not close. | 74
+exploit, exploits | | The trick or tool that uses a weakness, like the ladder for an open window. | 74
+stakeholder, stakeholders | | Everyone who notices or cares about a change. | 75
+backout plan | | The written way back to the old state if a change goes wrong. | 75
+maintenance window | | An agreed quiet time in which something may be switched off for work. | 75
+legacy | | Old technology that is still needed but hard to update. | 76 | from
+allow list | | A list of what is allowed. Everything else is blocked. | 76
+deny list | | A list of what is blocked. Everything else is allowed. | 76
+plaintext | | Readable text, before it is locked by encryption. | 78
+ciphertext | | The unreadable result of encryption. | 78
+symmetric | | One and the same key locks and opens. | 78 | from
+asymmetric | | Two keys that belong together: what one locks, only the other opens. | 79 | from
+brute force | | Trying every possibility until one fits, like all combinations of a bicycle lock. | 78
+DES | Data Encryption Standard | An old way to encrypt. Its keys are too short, so it is broken. | 78
+BitLocker | | The disk encryption that comes with Windows. | 78
+FileVault | | The disk encryption that comes with a Mac. | 78
+public key, public keys | | The key you give to everyone, like the slot of a letter box. | 79
+private key, private keys | | The key you never give away, like the key to your letter box. | 79
+key exchange | | A way to agree on a secret while others are listening. | 79
+RSA | Rivest, Shamir, Adleman | A well-known method with a public and a private key, named after its three inventors. | 79
+ECC | Elliptic Curve Cryptography | A newer method with a public and a private key. Its keys are much shorter than those of RSA. | 79
+SHA-256, SHA256 | Secure Hash Algorithm, 256 bits | The usual way to make a fingerprint of data today. | 80
+SHA-1 | Secure Hash Algorithm 1 | An older way to make a fingerprint of data. It is broken. | 80
+MD5 | Message Digest 5 | A very old way to make a fingerprint of data. It is broken. | 80
+salt | | A random value mixed into a password before it is stored, so that equal passwords look different. | 80 | from
+digital signature, digital signatures | | Proof of who sent something and that nobody changed it. | 80
+PBKDF2 | Password-Based Key Derivation Function 2 | A slow way to store passwords, so that guessing takes very long. | 80
+CA, CAs | Certificate Authority | The office that checks who owns a name and signs the certificate. | 81
+PKI | Public Key Infrastructure | The whole system of offices, keys and certificates that makes trust on the Internet work. | 81
+CSR | Certificate Signing Request | The message in which you ask an office for a certificate. | 81
+CRL | Certificate Revocation List | The list of all certificates that were cancelled before their end date. | 81
+OCSP | Online Certificate Status Protocol | A quick question: "Is this one certificate still valid?" | 81
+GCM | Galois/Counter Mode | A way of using AES that hides the data and notices changes at the same time. | 82
+downgrade | | Pushing two sides to use an old, weak version. | 82 | from
+TPM | Trusted Platform Module | A small chip in a computer that keeps keys safe. | 83
+HSM | Hardware Security Module | A strong box for keys, used by banks and certificate offices. | 83
+ML-KEM | Module-Lattice Key Encapsulation Mechanism | A new way to agree on a key that should resist even quantum computers. | 83
+CVE | Common Vulnerabilities and Exposures | The public number of one known weakness, so that everyone means the same one. | 85
+CVSS | Common Vulnerability Scoring System | A score from 0 to 10 that says how bad a weakness is. | 85
+OSINT | Open-Source Intelligence | Knowledge collected from public places such as news and websites. | 85
+zero-day, zero-days | | A weakness that is attacked before there is a repair for it. | 85
+APT | Advanced Persistent Threat | A skilled group that stays hidden in a network for months or years. | 86
+SMS | Short Message Service | A normal text message on the phone. | 87
+RCS | Rich Communication Services | The newer kind of SMS, with pictures and a sender logo. | 87
+QR | Quick Response | A square picture of dots. Your phone's camera reads it, usually as a link. | 87
+CAPTCHA | | A small test that shows you are human, such as "click on all buses". | 87
+macro, macros | | A small program inside an office document. | 87 | from
+PDF | Portable Document Format | A common kind of document that looks the same everywhere. | 87
+RTF | Rich Text Format | An old kind of text document. | 87
+ZIP | | A packed file that holds other files. | 87
+session token, session tokens | | The wristband you get after login, so you need not log in for every page. | 88
+VNC | Virtual Network Computing | A program for controlling another computer from far away. | 88
+PowerShell | | A powerful command window that comes with every Windows. Useful for administrators, and for attackers. | 88
+USB | Universal Serial Bus | The common plug for sticks, keyboards and chargers. | 89
+SolarWinds | | The maker of a network program. In 2020 attackers hid harmful code in one of its updates. | 89
+supply chain | | Everyone who delivers something to you: programs, devices, services. | 89
+watering hole | | A website that a certain group often visits, infected to catch them. | 89
+IoT | Internet of Things | Everyday things with a network connection, such as cameras and lamps. | 90
+OT | Operational Technology | Computers that control real machines, such as pumps and robots. | 90
+NFC | Near Field Communication | Radio over a few centimetres, used for paying by card or phone. | 90
+biometric, biometrics | | Using your finger, face or eye to prove who you are. | 90
+patch, patches | | A small repair for a program, often for a security hole. | 92 | from
+race condition | | A fault that depends on which of two actions is faster. | 93
+SBOM | Software Bill of Materials | The list of all ready-made parts in a program, like the ingredients on food. | 93
+OWASP | Open Worldwide Application Security Project | Volunteers who make web programs safer and publish the list of the ten biggest dangers. | 94
+SQL | Structured Query Language | The language in which programs talk to a database. | 94
+injection | | Input that a program mistakes for a command. | 94
+misconfiguration | | The technology is fine, but someone set it up wrongly. | 95
+shadow IT | | Programs or devices that a team uses without telling the IT team. | 95
+LLM, LLMs | Large Language Model | An AI program that has read huge amounts of text and answers in sentences. | 97
+identity provider | | A service that checks your login once and vouches for you at many programs. | 97
+reconnaissance | | Looking around and collecting information before an attack. | 99
+port scan, port scans | | Knocking on many doors of a computer to see which ones open. | 99
+sniffing | | Recording network traffic that is meant for others. | 100
+nonce | | A random number that is used only once, so that old messages do not work again. | 101
+HSTS | HTTP Strict Transport Security | A rule that tells the browser: open this site only with encryption. | 101
+DoS | Denial of Service | An attack that only wants to stop a service from working. | 102
+DDoS | Distributed Denial of Service | Thousands of computers overload a service at the same time. | 102
+botnet | | Many hacked devices that obey one attacker. | 102
+tailgating | | Slipping through a door behind someone who has a card. | 103
+evil twin | | A false Wi-Fi with the name of a real one. | 103
+PIN | Personal Identification Number | A short secret number, for example for your bank card. | 103
+MFA | Multi-Factor Authentication | Two different proofs at login, such as a password and your phone. | 104
+SIM | Subscriber Identity Module | The small card in a phone that holds your number. | 104
+passkey, passkeys | | A login without a password. Your device proves who you are, and only to the real site. | 104
+password spraying | | Trying one common password on very many accounts. | 104
+credential stuffing | | Trying names and passwords that were stolen from another site. | 104
+ransomware | | Malware that locks your files and demands money for the key. | 107
+worm, worms | | Malware that moves from computer to computer by itself. | 106
+trojan, trojans | | Malware that looks like a useful program. | 106
+rootkit, rootkits | | Malware that hides so deep that normal tools do not see it. | 106
+keylogger | | Malware that records every key you press. | 106
+sandbox | | A locked room in which you can run a suspicious program and watch it. | 106
+social engineering | | Tricking people instead of breaking technology. | 108
+deepfake, deepfakes | | A false voice, picture or video made by AI. | 108
+buffer overflow | | More data is written than fits, and it spills into the memory next to it. | 109
+directory traversal | | Using "../" to climb out of the allowed folder. | 109
+privilege escalation | | Getting more rights than you were given. | 109
+XSS | Cross-Site Scripting | Someone places a small program in a web page, and it runs in the browsers of other visitors. | 109
+WAF | Web Application Firewall | A guard in front of a web server that reads each request. | 109
+IoC, IoCs | Indicator of Compromise | A sign that someone has broken in. | 110
+jailbreak | | Clever words that make an AI ignore its rules, or a trick that removes a phone's protection. | 111 | from

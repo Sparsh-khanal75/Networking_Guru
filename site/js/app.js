@@ -12,9 +12,10 @@ import capture from './labs/capture.js';
 import tickets from './labs/tickets.js';
 import route from './labs/route.js';
 import acl from './labs/acl.js';
+import bench from './labs/crypto.js';
 
-const LABS = [journey, subnet, sw, tickets, tcp, capture, dns, route, acl];
-const LATER = [['crypto', 'Cryptography bench', 80, 'Hash, encrypt and tamper with messages in the browser.'], ['soc', 'SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
+const LABS = [journey, subnet, sw, tickets, tcp, capture, dns, route, acl, bench];
+const LATER = [['soc', 'SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
 // Small line drawings, one for each lab.
 const ART = {
   journey: '<path d="M52 59h166"/><rect x="26" y="44" width="30" height="30" rx="3"/><rect x="82" y="50" width="30" height="18" rx="3"/><circle cx="146" cy="59" r="15"/><rect x="194" y="40" width="30" height="38" rx="3"/><path d="M200 50h18M200 59h18M200 68h18"/>',
@@ -39,7 +40,9 @@ const score = n => st().days[n]?.score;
 const objName = t => index().security.objectives[t] || index().ccna.domains.find(d => d.id === t)?.name;
 const objLabel = t => /^C/.test(t) ? `CCNA ${t[1]}.0 ${objName(t)}` : `Security+ ${t} ${objName(t)}`;
 let all = null;
-const questions = async () => all ||= (await loadAll()).flatMap(d => d.qs);
+// A page that is still loading when the reader moves on must not draw over the new page: its wait never ends.
+const fresh = p => { const id = seq; return p.then(v => id === seq ? v : new Promise(() => {})); };
+const questions = () => fresh((async () => all ||= (await loadAll()).flatMap(d => d.qs))());
 const skillStats = qs => { const g = {}; qs.forEach(q => (g[q.sk] ||= []).push(q)); return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { ...store.mastery(v), of: v.length }])); };
 
 // The course drawn as one packet: phases are header fields, weeks are columns, days are cells.
@@ -87,7 +90,7 @@ const views = {
   async day(_, n) {
     const meta = ready(n);
     if (!meta) { main.innerHTML = `<h1 tabindex="-1">Day ${esc(n)} is not written yet</h1><p>The course is written through day ${index().report.days}.</p><p><a class="btn" href="#course">Open course</a></p>`; return; }
-    const d = await loadDay(n), s = () => st().days[n] || {}, L = LABS.find(l => l.id === d.lab);
+    const d = await fresh(loadDay(n)), s = () => st().days[n] || {}, L = LABS.find(l => l.id === d.lab);
     main.innerHTML = `<article class="lesson ${hue(d.skill)}"><header class="banner"><p class="crumb"><a href="#week-${d.week}">Week ${d.week}: ${esc(index().weeks[d.week - 1])}</a></p><h1 tabindex="-1">${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p>
       <p class="small">Day ${n}, about ${estimate(meta)} minutes. ${d.tags.map(objLabel).map(esc).join('. ')}.</p></header>
       <section class="easy"><h2>In plain words</h2><p>${fmt(d.easy)}</p><p class="small">Tap any word with a dotted line to see what it means.</p></section>
@@ -158,7 +161,7 @@ const views = {
   },
 
   async glossary() {
-    const T = (await loadAll()).flatMap(d => d.terms.map(([t, x]) => [t, x, d.day]));
+    const T = (await fresh(loadAll())).flatMap(d => d.terms.map(([t, x]) => [t, x, d.day]));
     const named = new Set(T.map(t => t[0].toLowerCase()));
     book().forEach(w => { if (!w.forms.some(f => named.has(f.toLowerCase()))) T.push([w.forms[0], w.say, w.day, w.full]); });
     T.sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
@@ -186,6 +189,7 @@ async function go() {
     main.classList.toggle('narrow', ['day', 'quiz', 'practice', 'progress', 'course', 'week', 'glossary'].includes(name));
     await views[name](arg, /^\d+$/.test(arg) ? +arg : arg);
   } catch (e) {
+    if (id !== seq) return;
     console.error(e);
     main.innerHTML = '<h1 tabindex="-1">This page did not load</h1><p>The lesson files could not be reached. Check your connection, then try again.</p><p><button class="btn" id="retry">Try again</button></p>';
     $('#retry').onclick = go;

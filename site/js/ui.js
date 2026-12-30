@@ -53,7 +53,7 @@ export function ladder(who, msgs) {
   const n = who.length;
   return `<div class="scroll"><div class="ladder" style="--n:${n}"><div class="lrow lhead">${who.map((w, i) => `<b class="${cyc(i)}">${esc(w)}</b>`).join('')}</div>${msgs.map(m => {
     const a = who.indexOf(m.from), b = who.indexOf(m.to), lo = Math.min(a, b), span = Math.abs(a - b) + 1;
-    return `<div class="lrow">${who.map((_, i) => `<i style="grid-column:${i + 1}"></i>`).join('')}<div class="msg ${b < a ? 'left' : ''} ${m.cls || ''}" style="grid-column:${lo + 1}/span ${span};margin-inline:${50 / span}%"><span>${fmt(m.text)}</span></div></div>`;
+    return `<div class="lrow">${who.map((_, i) => `<i style="grid-column:${i + 1}"></i>`).join('')}<div class="msg ${a === b ? 'self' : b < a ? 'left' : ''} ${m.cls || ''}" style="grid-column:${lo + 1}/span ${span};margin-inline:${a === b ? '4px' : 50 / span + '%'}"><span>${fmt(m.text)}</span></div></div>`;
   }).join('')}</div></div>`;
 }
 // Commands and output: each line stands beside its meaning in everyday words.

@@ -1,0 +1,279 @@
+=== 78 | Locking data with one key | crypto | 1.3 | crypto
+GOAL: Explain how one shared key locks and opens data, and choose how much of a computer to encrypt.
+EASY: You and a friend each have the same key to one box. You put a letter in, lock the box and send it. On the way, nobody can read the letter. Your friend opens the box with the same key. That is the oldest and fastest kind of encryption.
+**Encryption** turns readable text into nonsense. Only someone with the right key can turn it back. The readable text is called **plaintext**, the nonsense is called **ciphertext**.
+FLOW|One key for both ways|Plaintext: Meet at 8|Lock with the key|Ciphertext: x9Kd2qPz|Open with the same key|Plaintext: Meet at 8
+SEE: Follow the arrows. The same key appears twice, once for locking and once for opening.
+Because both sides use the same key, this is called **symmetric** encryption. It is very fast. So it protects large things: disks, videos, whole connections. The method used almost everywhere is **AES**.
+## The method is public, the key is secret
+Everyone may know how AES works. It is in every textbook. What protects you is the key alone. A method that is only safe while nobody knows it breaks on the day someone tells.
+## Key length
+A key is a very long number. An attacker can try all numbers. This is called **brute force**. So the key must be long enough.
+TABLE|Key length;How many keys?;Can someone try them all?|56 bits (the old DES);72 thousand million million;Yes, in days|128 bits;A number with 39 digits;No|256 bits;A number with 78 digits;No, not even with future computers
+SEE: Each extra bit doubles the work. So 128 bits are not twice as hard as 56. They are more than a billion times a billion times harder.
+## How much do you lock?
+TABLE|What is encrypted;Good for|**Full disk**;A lost laptop: without the key, nothing can be read|**Partition**;One area of the disk, while the rest stays open|**Volume**;An area that can span several disks|**File**;A single document you send or store|**Database**;All customer data in one go|**Record**;One entry, such as a single credit card number
+SEE: The table goes from large to small. Large is easy to use. Small protects even against someone who is already logged in.
+Full disk encryption has a limit you must know. It protects a computer that is **switched off**. When you are logged in, the disk is open, for you and for any harmful program too.
+You also encrypt data on the way. This is called **transport** or communication encryption. HTTPS and VPNs do it.
+## The big problem
+How do you give your friend the key? If you send it along, anyone on the way can take it. For a long time, people carried keys around in suitcases. Tomorrow you will see a much better idea.
+> One key locks and opens. Fast and strong, but both sides must have the key first.
+DO: Find out if your phone and laptop are encrypted. On Windows look for "Device encryption" or BitLocker, on a Mac for FileVault. Where is the recovery key?
+T|Symmetric encryption|Encryption in which the same key locks and opens the data.
+T|Ciphertext|The unreadable result of encryption.
+T|Key length|The size of a key in bits. More bits mean many more possible keys.
+T|Full disk encryption|Everything on a disk is encrypted. It protects a device that is off or locked.
+Q|What is special about symmetric encryption?|The same key locks and opens|It needs no key at all|Each message needs a new method|Only computers of one maker can use it|Both sides hold one shared secret key.
+Q|Which method is the usual choice for encrypting a disk today?|AES|DES|DNS|SSH|AES is fast, strong and built into most processors.
+Q|What must stay secret in good encryption?|Only the key|The method and the key|Only the method|The length of the message|The method is public and well tested. The key does the protecting.
+Q|A thief steals a switched-off laptop with full disk encryption. What can they read?|Nothing without the key|Everything except the passwords|Only the pictures|All files, but not the mail|All data on the disk is locked while the laptop is off.
+Q|You are logged in and open a harmful attachment. Does full disk encryption protect your files now?|No, the disk is open while you work|Yes, it always protects every file|Yes, but only the large files|No, because harmful programs know AES|Everything that runs under your login can read what you can read.
+Q|What is an attacker doing in a brute force attack on a key?|Trying every possible key|Asking the owner for the key|Changing the method|Cutting the cable|A long key makes this hopeless.
+Q|One bit is added to a key. How many more keys must an attacker try?|Twice as many|One more|Ten times as many|The same number|Each bit has two values, so the number of keys doubles.
+Q|A shop wants to protect card numbers even from staff who can open the database. What fits best?|Encrypting the single records or fields|Encrypting only the disk of the server|Encrypting the web shop's logo|Encrypting nothing, but adding a policy|Whoever opens the database still sees only ciphertext in that field.
+Q|What is the main difficulty with symmetric encryption?|Getting the key safely to the other side|It is too slow for large files|It works only on switched-off devices|It can be used only once|Anyone who catches the key can read everything.
+Q|What is the unreadable result of encryption called?|Ciphertext|Plaintext|Checksum|Certificate|Plaintext goes in, ciphertext comes out.
+Q|Only one part of a disk should be locked, and the rest should stay open. What do you encrypt?|The partition|The full disk|The network cable|The certificate|A partition is one area of a disk.
+Q|A company invented its own secret encryption method. Why is that a bad sign?|Nobody has tested it, and its secret may leak|Own methods are always too slow to use|The law allows only one method|Secret methods need no key|Public methods have survived years of attacks by experts.
+
+=== 79 | Two keys: one public, one private | crypto | 1.3 | crypto
+GOAL: Explain how two strangers can agree on a secret while everybody listens.
+EASY: Imagine a letter box on your front door. Anyone can drop a letter in. Only you have the key that opens it. So a stranger can send you something secret, without ever having met you. Today's encryption works like this letter box.
+## A pair of keys
+In **asymmetric** encryption, each person has two keys that belong together:
+- The **public key** is the slot of the letter box. You give it to everyone.
+- The **private key** opens the box. You never give it to anyone.
+What one key locks, only the other one opens.
+SEQ|Asha sends a secret to Ben|Asha,Ben|Ben>Asha Here is my public key|Asha>Asha Locks the message with it|Asha>Ben Ciphertext|Ben>Ben Opens it with the private key
+SEE: Read from top to bottom. The private key never travels. Everything on the way may be seen by others.
+You know the names of the most common methods: **RSA**, and the newer **ECC**, which uses curves. ECC reaches the same strength with much shorter keys. That helps small devices.
+TABLE|;Symmetric;Asymmetric|Keys;One, shared;Two, a pair|Speed;Very fast;Slow|Used for;The data itself;Starting a conversation, signatures|Example;AES;RSA, ECC|Usual length;128 or 256 bits;RSA 2048 or more, ECC 256
+SEE: Compare the last row with care. You cannot compare lengths between kinds. An ECC key of 256 bits is about as strong as an AES key of 128.
+## The best of both
+Asymmetric encryption is far too slow for a video. So computers combine the two. They use the slow kind once, to agree on a shared key. Then they use the fast kind for everything else. HTTPS does exactly this.
+## Agreeing in public
+There is an even neater trick, called **key exchange**. Two people agree on a secret, although everybody hears every word. Think of mixing paint:
+FLOW|Mixing a secret colour|Both take yellow, known to all|Each adds a secret colour|They swap the mixtures|Each adds the secret colour again|Both have the same final colour
+SEE: A listener sees yellow and the two mixtures. But nobody can take a mixture apart again. So the final colour stays secret.
+With numbers, this is the **Diffie-Hellman** method. The lab lets you do it with small numbers.
+Good connections use a new secret for each conversation and throw it away afterwards. If someone steals the server's private key next year, the old conversations still cannot be read. This is called **perfect forward secrecy**.
+> Public key: give it away. Private key: never. What one locks, the other opens.
+DO: Open the lab and run the key exchange with your own secret numbers. Write down which numbers a listener would see.
+T|Public key|The key of a pair that everyone may know. It locks messages for the owner and checks signatures.
+T|Private key|The secret key of a pair. It opens messages and makes signatures.
+T|Key exchange|A way for two sides to agree on a shared secret over a line that others can hear.
+T|Perfect forward secrecy|Each conversation gets its own throw-away key, so a key stolen later does not open old ones.
+Q|Ben wants to receive secret messages from strangers. Which key does he hand out?|His public key|His private key|A shared key|Both of his keys|Everyone may have it. It only locks.
+Q|A message was locked with Ben's public key. What opens it?|Ben's private key|Ben's public key|The sender's private key|The sender's public key|Only the other key of the same pair opens it.
+Q|Why is a film on the Internet not encrypted with asymmetric encryption alone?|It is too slow for large data|It works only for text|Its keys are too short|It needs no key, so it is unsafe|So the slow kind only sets up a key for the fast kind.
+Q|What does a key exchange achieve?|Both sides get the same secret, though others listen|Both sides swap their private keys, so that each can read all|One side sends the key in clear text|A third person chooses the password|Nothing that travels is enough to work out the secret.
+Q|What is the advantage of ECC over RSA?|The same strength with shorter keys|It needs no private key|It can be read by everyone|It is much older and better known|Shorter keys save time and power, which helps phones and small devices.
+Q|A server's private key is stolen. Recorded talks from last year still cannot be read. Why?|Each talk had its own throw-away key|The attacker needs the public key too|Old talks lose their encryption|The private key expires after one day|This property is called perfect forward secrecy.
+Q|Someone asks you by mail to send your private key "for testing". What do you do?|Refuse, nobody else needs it|Send it, but encrypted|Send half of it|Send it by post|Whoever has it can read your messages and sign as you.
+Q|How does HTTPS use both kinds of encryption?|Asymmetric to start, symmetric for the data|Symmetric to start, asymmetric for the data|Asymmetric for text, symmetric for pictures|Both kinds for every single byte|A slow, safe start and then fast transport.
+Q|Asha and Ben use a pair of keys each. How many private keys leave their owner?|None|One|Two|Four|Private keys never travel.
+Q|Which is a method for key exchange?|Diffie-Hellman|AES|SHA-256|DHCP|AES encrypts data, and SHA-256 makes fingerprints.
+Q|An RSA key has 2048 bits, an AES key 128. Which statement is right?|You cannot compare the numbers directly|RSA is sixteen times stronger here|AES with 128 bits is broken|The RSA key opens the AES key|The two kinds work differently, so their lengths mean different things.
+Q|Everyone can get Ben's public key. What can a stranger do with it?|Lock a message that only Ben can open|Read the messages Ben receives|Sign letters in the name of Ben|Work out his private key|The slot of the letter box does not open the box.
+
+=== 80 | Fingerprints and signatures | crypto | 1.3 | crypto
+GOAL: Prove that a file was not changed and who sent it, and store passwords safely.
+EASY: Police take fingerprints. A small print is enough to recognise a person, but you cannot rebuild a person from it. Computers can take fingerprints of files too. And with a trick from yesterday, they can also sign them.
+## The fingerprint: a hash
+A **hash** function reads any amount of data and gives a short value of fixed length. Three things make it useful:
+- The same data always gives the same hash.
+- The smallest change gives a completely different hash.
+- You cannot work back from the hash to the data.
+TABLE|Text;Beginning of its SHA-256 hash|Pay 100;`4189 0788`|Pay 900;`667b 9138`
+SEE: One digit is different, and the whole hash changes. You can check these values in the lab.
+The usual method is **SHA-256**. The older **MD5** and **SHA-1** are broken: people can make two different files with the same hash. This is called a **collision**.
+A hash is **not** encryption. There is no key, and there is no way back.
+## Passwords and salt
+A good website does not store your password. It stores the hash. When you log in, it hashes what you typed and compares.
+But two people with the password "summer" would get the same hash. Attackers also have long lists of ready-made hashes. So the site adds a random value to each password first, the **salt**:
+FLOW|Storing a password|Password: summer|Add salt: k7Qz|Hash it many times|Store salt and hash
+SEE: Another person with the same password gets another salt, so the stored hash looks different. The ready-made lists become useless.
+Hashing "many times" is called **key stretching**. It makes each guess slow. One login is still quick. A billion guesses are not. Methods made for this are **bcrypt**, **PBKDF2** and **Argon2**.
+## The signature
+A hash shows that a file was changed. But an attacker could change the file **and** the hash. So the sender locks the hash with their **private key**. That is a **digital signature**.
+SEQ|Signing a contract|Asha,Ben|Asha>Asha Makes the hash of the contract|Asha>Asha Locks the hash with her private key|Asha>Ben Contract and signature|Ben>Ben Opens the signature with Asha's public key|Ben>Ben Compares it with his own hash
+SEE: Read from top to bottom. In the last step Ben has two hashes. If they are equal, the contract is unchanged and really from Asha.
+So a signature gives you three things: **integrity**, proof of the sender, and **non-repudiation**. It does not hide the contract. Anyone can still read it.
+TABLE|You want to;You use;Whose key?|Send a secret to Ben;Encryption;Ben's public key|Prove it comes from Asha;Signature;Asha's private key|Check Asha's signature;Signature check;Asha's public key
+SEE: This table answers many exam questions. Ask first: do I want to hide something or prove something?
+> Hash: was it changed? Signature: was it changed, and who sent it? Encryption: who can read it?
+DO: Open the lab. Make a hash of your name, change one letter and compare. Then sign a message, change it and watch the check fail.
+T|Hash function|Turns any data into a short value of fixed length, with no way back.
+T|Salt|A random value added to a password before hashing, so that equal passwords look different.
+T|Digital signature|A hash locked with the sender's private key. It proves the origin and shows any change.
+T|Key stretching|Repeating the hash many times, so that every guess takes longer.
+Q|What happens to a SHA-256 hash if you change one letter of the text?|The whole hash changes|One letter of the hash changes|Nothing, the change is too small|The hash becomes one letter longer|Even a tiny change gives a completely different value.
+Q|Can you turn a hash back into the original file?|No, it only works in one direction|Yes, if you have the matching private key|Yes, with the private key|Yes, if the file was small|A hash has no key and no way back.
+Q|Two users have the same password. What makes their stored hashes different?|The salt|The user name length|The certificate|The time zone|Each user gets their own random value.
+Q|Which key does Asha use to sign a letter?|Her private key|Her public key|The receiver's public key|A key shared by everyone|Only she has it, so only she can have signed.
+Q|Which key checks Asha's signature?|Asha's public key|Asha's private key|The reader's private key|The reader's public key|Everyone can have it, so everyone can check.
+Q|What can a signature not do?|Hide the content|Show changes|Prove who signed|Support non-repudiation|The document stays readable. You need encryption to hide it.
+Q|Why is a slow method such as Argon2 good for passwords?|Each guess costs an attacker time|It makes the password itself longer|It can be reversed if you forget it|It works without any salt|One login still feels quick, but billions of guesses take far too long.
+Q|Two different files give the same hash. What is this called?|A collision|A salt|A handshake|A wildcard|MD5 and SHA-1 are no longer safe because collisions can be made.
+Q|You download a program and compare its hash with the one on the maker's site. They differ. What do you do?|Do not open it, and download it again from the maker|Open it, because small differences in a hash are quite normal|Rename the file and try again|Write the new hash on the site|The file is damaged or was changed.
+Q|An attacker can change both a file and the hash next to it. What solves this?|A digital signature|A longer file name|A second copy of the hash|A faster download|The attacker does not have the sender's private key.
+Q|Asha wants to send Ben a secret letter and prove it is from her. Which keys lock and sign?|Ben's public key locks, her private key signs|Her public key locks, Ben's private key signs|Her private key locks, Ben's public key signs|Ben's private key locks, her public key signs|Lock with the receiver's public key. Sign with your own private key.
+Q|A stolen list shows the same hash for 40 users. What does that tell you?|The site used no salt|The site used a very strong method|All users are the same person|The list is encrypted|Equal passwords gave equal hashes, so there was no random value.
+
+=== 81 | Whom do you trust? Certificates | crypto | 1.3
+GOAL: Explain why your browser believes a website is real, and what to do when a certificate must be cancelled.
+EASY: A stranger shows you a passport. You do not know the stranger. But you know the country that made the passport, and you trust that it checked. So you believe the name. On the Internet, a certificate is the passport, and the office that made it is called a certificate authority.
+## The gap from yesterday
+You can check a signature if you have the right public key. But how do you know that a public key really belongs to your bank? Anyone can make a key and write "bank" on it. A **certificate** closes this gap. It ties a public key to a name, and a trusted office signs it.
+TABLE|In the certificate;Example|Name;`shop.example`|Public key;A long number|Made by;The certificate authority|Valid from and until;3 March to 10 September|Signature;From the certificate authority
+SEE: The last line is the important one. It says: "We checked that this name and this key belong together."
+## The chain of trust
+STACK|Who signs whom|Root;signs itself, is built into your computer|Middle office;signed by the root|Website;signed by the middle office
+SEE: Start at the last line and go up. Your computer already trusts the root, so it believes everything signed below it.
+The offices are called **certificate authorities (CA)**. The top one is the **root**. Its key is so precious that it is kept in a safe without a network. The daily work is done by the middle office, the **intermediate CA**.
+Your device brings a list of about 150 trusted roots. That list is your **root of trust**: the place where trust begins. The whole system together is called **public key infrastructure (PKI)**.
+## Getting a certificate
+FLOW|From key to certificate|1. Make a pair of keys|2. Send a signing request with the public key|3. The CA checks that the name is yours|4. The CA signs|5. Put the certificate on the server
+SEE: The private key stays with you in every step. Only the public key travels to the CA.
+The message in step 2 is a **certificate signing request (CSR)**.
+$ openssl req -new -key shop.key -out shop.csr
+## Special kinds
+- **Wildcard**: `*.shop.example` is valid for `www.shop.example` and `mail.shop.example`. Handy, but if the key is stolen, all of them are affected.
+- **Self-signed**: you signed it yourself, like a home-made passport. Fine for a test at home. A browser warns strangers, and it is right.
+- **Third-party**: signed by a public CA that browsers already know. That is what a public website needs.
+## Cancelling a certificate
+A private key is stolen. The certificate still says "valid until September". So the CA must cancel it. This is **revocation**. A browser can find out in two ways:
+TABLE|Way;How it works;Like|**Certificate revocation list (CRL)**;A list of all cancelled ones, downloaded now and then;A printed list of stolen passports|**OCSP**;Ask about one certificate, right now;A quick phone call
+SEE: The list can be a little old. The phone call is fresh, but it tells the office which sites you visit.
+Because cancelling never works perfectly, certificates live shorter and shorter. Since March 2026, a public one may last 200 days at most. So renewing should be automatic. A forgotten renewal is one of the most common reasons for a dead website.
+> A certificate is worth as much as the office that signed it.
+DO: Open your bank's site and click the padlock. Find the name, the end date and the chain. Which root is at the top?
+T|Certificate authority|An office that checks who owns a name and signs the certificate for it.
+T|Root of trust|The starting point you trust without further proof, such as the root list in your device.
+T|Certificate signing request|A message with your name and public key that asks a CA for a certificate.
+T|Revocation|Cancelling a certificate before its end date.
+Q|What does a certificate tie together?|A name and a public key|A name and a private key|Two IP addresses|A password and a user|The CA confirms that this key belongs to this name.
+Q|Why does your browser trust a website it has never seen?|A CA that it already trusts signed the certificate|The website has a long and well-known name|The website sent its private key|The provider has checked the site|The chain leads to a root that is built into your device.
+Q|What is in a certificate signing request?|Your name and public key|Your name and private key|The key of the CA|The list of cancelled certificates|The private key stays with you.
+Q|Which certificate is valid for www.shop.example and mail.shop.example at the same time?|A wildcard certificate|A root certificate|A revoked certificate|A signing request|The star in *.shop.example stands for any one name.
+Q|A browser warns about a self-signed certificate. Why?|No trusted office has checked the name|The encryption is always weaker|The certificate has no public key|The site has too many visitors|Anyone can write any name on a home-made certificate.
+Q|A server's private key was stolen. What must happen to its certificate?|It must be revoked and replaced|It must be renamed|It can stay until its end date|It must be sent to all users|Otherwise the thief can pretend to be the server.
+Q|Which way asks about a single certificate at this moment?|OCSP|CRL|CSR|AES|It is like a quick phone call to the office.
+Q|What is a certificate revocation list?|A list of all cancelled certificates|A list of all trusted offices|A list of all visited websites|A list of all public keys|A browser downloads it and looks the certificate up.
+Q|Why is the key of a root CA kept offline?|If it leaks, everything below it loses its trust|A key on a network becomes weaker with each connection|It is needed only for private websites|The law forbids keys on a network|All certificates of the chain depend on it.
+Q|A web shop is suddenly "not secure" on Monday morning. Nothing was changed. What is the likely cause?|The certificate has expired|The public key was published|The root CA was moved offline|The visitors use too many browsers|Forgotten renewals are a classic. Automatic renewal prevents them.
+Q|What is the disadvantage of one wildcard certificate on 20 servers?|One stolen key affects all 20 names|It is valid for only one server|It cannot be renewed|It works without a public key|All servers share the same private key.
+Q|Where does trust begin on your laptop?|In its list of root certificates|In the first website you open|In the fastest DNS server|In your user name|Everything else is trusted because the chain ends there.
+
+=== 82 | TLS: all the pieces together | crypto | 1.3,3.2
+GOAL: Follow a secure connection step by step and name the tool behind each step.
+EASY: You call your bank. First you make sure it is really the bank. Then you agree on a secret language. Then you talk about money. And if a word is garbled, you notice. A secure website does the same, in less than a blink.
+You now have all the tools: two kinds of encryption, hashes, signatures and certificates. **TLS** puts them together. It is the S in HTTPS.
+SEQ|Opening a secure page|Browser,Server|Browser>Server Hello, here is my half of the key exchange|Server>Browser Here is my half|Server>Browser My certificate, and a signature|Browser>Browser Checks the certificate and signature|Browser>Server Page request, encrypted|Server>Browser Page, encrypted
+SEE: Read from top to bottom. After the first two messages both sides have the same secret. Everything after that is locked.
+## Which tool does what?
+TABLE|Step;Tool;Day|Agree on a secret in public;Key exchange;79|Prove that it is the real server;Certificate and signature;80, 81|Hide the page;Symmetric encryption, AES;78|Notice every change;A check value for each piece;80
+SEE: Every row is something you have already learned. TLS is not a new idea, but a good recipe.
+A **cipher suite** is the name of such a recipe. `TLS_AES_128_GCM_SHA256` says: AES with 128 bits hides the data, and SHA-256 makes the fingerprints. GCM is the way AES is used. It hides the data and notices changes at the same time.
+## Versions
+TABLE|Version;Year;Today|SSL 2 and 3;1995, 1996;Broken, switch off|TLS 1.0 and 1.1;1999, 2006;Outdated, switch off|TLS 1.2;2008;Fine if set up well|TLS 1.3;2018;Best: faster and simpler
+SEE: Newer is better here. TLS 1.3 threw out all weak methods, so there is less to set up wrongly.
+Old versions are dangerous even if you never use them. An attacker in the middle can say: "Sorry, I only speak the old language." If the server agrees, the attacker breaks the weak version. This is a **downgrade** attack. The cure is to switch the old versions off.
+## What TLS does not do
+- It does not say that a site is honest. A false shop can have a padlock too. The padlock says: "Nobody else is listening." It does not say: "This is a good person."
+- It protects data only on the way. On the server, the data must be protected again.
+Sometimes the client must show a certificate as well. This is **mutual TLS**. It is used between programs that must know each other, and it fits well with Zero Trust.
+> The padlock means a private line. It does not tell you who is honest.
+DO: Open three websites and look at the connection details in your browser. Which TLS version does each one use?
+T|TLS|The recipe that gives web traffic a private line, a check of the server and a warning if something is changed.
+T|Cipher suite|The named set of methods that both sides use for a TLS connection.
+T|Downgrade attack|Pushing two sides to use an old, weak version that can be broken.
+T|Mutual TLS|A TLS connection in which both sides show a certificate.
+Q|What does the padlock in the browser tell you?|The connection is private and the name was checked|The owner of the site was checked and is known to be honest|The site has never been attacked|The page contains no advertising|A false shop can have a valid certificate for its own name.
+Q|Which part of TLS proves that the server is real?|Its certificate and signature|The padlock icon in the browser|Its speed|The user's password|Only the real server has the private key that fits the certificate.
+Q|What encrypts the actual page in a TLS connection?|Symmetric encryption|Asymmetric encryption|A hash function|A revocation list|It is fast. The slow part is used only at the start.
+Q|Which version should a new server prefer?|TLS 1.3|TLS 1.0|SSL 3|TLS 1.1|It is the fastest and contains no weak methods.
+Q|An attacker makes two sides use an outdated version. What is this called?|Downgrade attack|Brute force|Revocation|Key stretching|Switching off the old versions stops it.
+Q|Why switch off SSL 3 even if no modern browser needs it?|Attackers can force a connection back to it|Every old version makes the new one slower as well|It makes certificates expire|It works only with wildcard names|What is not there cannot be used against you.
+Q|Two programs must both prove who they are. What fits?|Mutual TLS|A self-signed padlock|A deny list|A longer page|Both sides show a certificate.
+Q|A false shop has a valid certificate for shop-bargains.example. Is that possible?|Yes, it only proves control of that name|No, certificates are only for honest shops|Yes, but the padlock is then missing|No, unless the police agree|The CA checks the name, not the character of the owner.
+Q|Customer data travels by HTTPS and is then stored unprotected on the server. What is the problem?|TLS protects only the way, not the storage|HTTPS removes the encryption in the browser|The data is too large for TLS|The certificate must be longer|Data at rest needs its own protection.
+Q|What does a cipher suite name?|The set of methods used for a connection|The company that has signed the certificate|The room of the server|The user's rights|For example, how data is hidden and how changes are noticed.
+Q|After which step can a listener no longer read a TLS conversation?|After the key exchange|After the page has loaded|After the user logs out|After the certificate expires|From then on both sides use the shared secret.
+Q|One byte of an encrypted page is changed on the way. What happens?|The browser notices and rejects it|The browser shows the changed page|The server sends a new certificate|Nobody can ever notice it|Each piece carries a check value that no longer fits.
+
+=== 83 | Looking after keys, and hiding things | crypto | 1.3
+GOAL: Keep keys safe from birth to death, and know the ways of hiding data without encryption.
+EASY: The best lock in the world is useless if the key lies under the doormat. Most encryption is not broken by clever maths. Someone simply finds the key. So today is about where keys live.
+## The life of a key
+FLOW|From birth to death|Make it: truly random|Hand it out: safely|Use it: for one purpose|Change it: after some time|Destroy it: so nobody finds it
+SEE: Follow the arrows. A mistake in any one box makes the other boxes worthless.
+Changing keys regularly is called **rotation**. If a key was stolen and nobody noticed, the thief can use it only until the next change.
+## Safe places for keys
+TABLE|Place;What it is;Where you find it|**TPM**;A small chip that keeps keys for one computer;In your laptop, for disk encryption|**HSM**;A strong box that makes and guards keys for many;In banks and at certificate authorities|**Secure enclave**;A separate, locked corner of the processor;In phones, for fingerprints and payment|**Key management system**;A service that hands out, changes and logs keys;In the cloud and in large companies
+SEE: The first three are hardware. The key never leaves them. The program sends in the data and gets the result back.
+## A spare key with someone you trust
+What if the only person with the key leaves the company? **Key escrow** means that a copy is kept with a trusted third party, under strict rules. It saves your data. But it is also a second place where the key can be stolen.
+## Hiding without a key
+**Obfuscation** means making something hard to understand or to find. It is not encryption. But it is useful in the right place:
+TABLE|Method;What happens;Example|**Steganography**;A message is hidden inside something harmless;Text inside a holiday photo|**Tokenization**;A real value is replaced by a stand-in;The shop stores `tok_81`, the bank knows the card number|**Data masking**;Part of the value is covered;`•••• •••• •••• 4821` on a receipt
+SEE: The middle row is the strongest. A stolen token is useless, because the real number is not in the shop at all.
+Remember the difference: encrypted data can be opened by anyone with the key. A token contains nothing to open. You must ask the one place that knows what it stands for.
+## Tomorrow's computers
+A **quantum computer** works in a very different way. A large one could one day break RSA and ECC. AES with 256 bits and SHA-256 would survive. Large ones do not exist yet. But someone can record traffic today and open it later. This is called "harvest now, decrypt later".
+So new methods are being introduced, called **post-quantum cryptography**. Browsers already use one of them, ML-KEM, for the key exchange.
+> Do not ask only "is it encrypted?" Ask "where is the key?"
+DO: Make a list of your own important keys and codes, such as the recovery key of your laptop. Where is each one kept, and who else could find it?
+T|Key escrow|A copy of a key kept by a trusted third party, for emergencies.
+T|TPM|A chip in a computer that keeps keys safe and never hands them out.
+T|Obfuscation|Making something hard to understand or find, without real encryption.
+T|Tokenization|Replacing a sensitive value with a meaningless stand-in.
+Q|What is key escrow?|A trusted third party keeps a copy of the key|A key that is changed after every single message|A key made from two passwords|A key printed on the device|It helps when a key is lost, but it creates a second place to protect.
+Q|Which chip in a laptop usually keeps the key for disk encryption?|TPM|HSM|NIC|SFP|It is built into the computer and does not hand out the key.
+Q|A certificate authority needs a strong box that makes and guards its keys. What does it use?|An HSM|A shared folder|A browser|A deny list|It is special hardware for the most valuable keys.
+Q|A receipt shows only the last four digits of a card. What is this?|Data masking|Steganography|Encryption|Key exchange|Part of the value is covered. Nothing is locked with a key.
+Q|A secret text is hidden in the colours of a photo. What is this?|Steganography|Tokenization|Hashing|Rotation|Nobody suspects that there is a message at all.
+Q|Why is a stolen token less harmful than a stolen encrypted card number?|There is no key that turns it back|It is always longer than the number|It expires after one second|It can be read only by the shop|The real number is stored somewhere else.
+Q|Why should keys be changed regularly?|A stolen key is then useful only for a short time|Keys wear out and encrypt a little worse with every use|Old keys use more electricity|Users can remember new keys better|This is called rotation.
+Q|Where do most failures of encryption come from?|Poorly kept keys|Maths that is broken every week|Disks that are too fast|Too many public keys|It is easier to find a key than to break AES.
+Q|What is "harvest now, decrypt later"?|Recording traffic today to open it with future computers|Stealing the keys first and collecting the messages much later|Making backups only once a year|Sending the key after the message|This is why companies move to post-quantum methods early.
+Q|Which would a large quantum computer endanger most?|RSA and ECC|AES with 256 bits|SHA-256|A locked door|The mathematical problems behind these two become easy for it.
+Q|A program contains its secret key in its own code, only written backwards. What is that?|Obfuscation, which does not protect the key|Strong encryption, since nobody reads text backwards|A digital signature|Key escrow with the user|Anyone who studies the program will find it.
+Q|An administrator with the only copy of a key leaves the company. What would have helped?|Key escrow|A shorter key|A self-signed certificate|A public key on the website|A guarded copy lets the company open its own data.
+
+=== 84 | Checkpoint: choose the right tool | crypto | 1.3 | crypto
+GOAL: Decide in seconds whether a problem needs a hash, encryption, a signature or a certificate.
+EASY: A carpenter does not ask, "Which tool is best?" They ask, "What do I want to do?" A saw is not better than a hammer. Today you practise that question for the tools of this week.
+## The question that decides
+TABLE|I want to;Tool|Hide a large amount of data;Symmetric encryption|Hide something for a person I never met;Their public key|Agree on a secret in public;Key exchange|See if a file was changed;Hash|Prove who sent it;Digital signature|Believe that a public key is real;Certificate|Store passwords;Hash with salt, made slow|Cancel a certificate;Revocation list or OCSP
+SEE: Cover the second column and go through the rows until each answer comes at once.
+## Three cases
+**Case 1.** A clinic sends X-ray pictures to a specialist. The pictures are large and secret, and the specialist must be sure who sent them.
+FLOW|How the clinic does it|Lock the pictures with a new AES key|Lock that key with the specialist's public key|Sign with the clinic's private key|Send all three parts
+SEE: Fast encryption for the big part, the slow kind only for the small key, and a signature as proof.
+**Case 2.** A website stores passwords as MD5 without salt. A list is stolen. Within hours, most passwords are known. The fix: hash with Argon2 and a salt, and ask all users for a new password.
+**Case 3.** A shop's server is stolen, together with its private key. The shop revokes the certificate and gets a new one with a **new** pair of keys. If it kept the old pair, the thief could still use it.
+## Common traps
+- A hash does not hide anything that can be guessed. The hash of a phone number is broken by trying all phone numbers.
+- Encryption alone does not prove who sent something.
+- "Encoded" is not "encrypted". **Base64** looks like a secret, but anyone can turn it back.
+$ echo "cGFzc3dvcmQ=" | base64 -d
+$ password
+> Say first what you want: hide, check, prove or trust. The tool then follows.
+DO: Open the lab and do every experiment once. Then write one sentence for each: what did I prove, and to whom?
+T|Encoding|Writing data in another form, such as Base64. Anyone can turn it back, so it protects nothing.
+T|Hybrid encryption|Fast symmetric encryption for the data, and a key pair to pass on the key.
+T|Dictionary attack|Trying a list of common passwords or words instead of every possibility.
+Q|You want to know if a backup file was changed since yesterday. What do you compare?|Its hash values|Its file names|Its public keys|Its owners|Equal hashes mean equal content.
+Q|A mail contains the text "cGFzc3dvcmQ=". What is it most likely?|Base64, which anyone can read back|Strong AES encryption|A digital signature|A password hash with a salt at the end|It is only another way of writing. No key is needed.
+Q|You need to send 40 GB safely to a new partner. What is the sensible way?|AES for the data, their public key for the AES key|Their public key for all 40 GB, because it is the safest kind|A hash of the data without the data|Your private key for all 40 GB|This mixture is called hybrid encryption.
+Q|A server with its private key was stolen. Which step is wrong?|Get a new certificate for the same old key pair|Cancel the old certificate at the certificate authority|Make a new pair of keys|Check what else was on the server|The thief has the old private key and could keep using it.
+Q|A company publishes only the hash of each customer's phone number. Is that safe?|No, all phone numbers can be tried|Yes, a hash can never be used|Yes, if the hash is long|No, because hashes contain the number|There are few enough phone numbers to try them all.
+Q|A letter arrives encrypted with your public key. What do you know about the sender?|Nothing, anyone can have that key|It must be a friend|It was signed by a CA|The sender knows your private key|You need a signature to know who sent it.
+Q|Which storage is right for passwords?|Argon2 with a salt for each user|MD5 without salt|AES with the key in the same table|Base64|Slow, one-way and different for each user.
+Q|Your browser says a certificate comes from an "unknown issuer". Which piece is missing?|A chain to a trusted root|A longer private key|A salt|A faster server|Nobody your device trusts has signed it.
+Q|A contract must be readable for all, but nobody may change it unnoticed. What fits?|A digital signature|Full disk encryption|Tokenization|Key escrow|Reading is allowed, so nothing needs to be hidden.
+Q|Two people have never met and share no secret. How can they start a private talk?|With a key exchange|With a shared password sent by mail|With a hash of the date|With a deny list|They work out the same secret while others may listen.
+Q|A laptop is often taken on trains. Which protection helps most if it is lost?|Full disk encryption|A wildcard certificate|A digital signature|OCSP|Without the key, the finder sees only ciphertext.
+Q|A shop wants no card numbers in its own systems at all. What does it use?|Tokenization|Steganography|Key stretching|A self-signed certificate|The payment service keeps the real number, and the shop holds only a stand-in.

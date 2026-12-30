@@ -1,0 +1,282 @@
+=== 99 | Before the attack: looking around | attacks | 2.5,2.4 | capture
+GOAL: Recognise how an attacker collects information, and see it in your own logs.
+EASY: Before a burglary, someone often walks through the street. They look at which lamps are on and where the ladder stands. Sometimes they ring the bell to see if anyone opens. They have not stolen anything yet. But a good neighbour notices.
+This first step is called **reconnaissance**. From today you learn how attacks look from the defender's side: what happens, what you see, what stops it.
+Important: testing or scanning systems that are not yours, without written permission, is a crime in most countries. Practise only on your own devices or in the labs.
+## Two ways to look
+TABLE|Way;In plain words;Can you see it?|**Passive**;Only read what is public: website, job adverts, social media;No|**Active**;Touch the systems: knock on ports, try names;Yes, in your logs
+SEE: The first burglar only looks from the street. The second one rings the bell.
+A job advert says: "You know our Fortinet firewall, version 7.2." That is passive information, and it is free.
+## Knocking on doors: the port scan
+You know ports from day 23. A **port scan** tries many of them and notes who answers. In your log it looks like this:
+$ 10:14:02 DENY tcp 203.0.113.9 -> 10.0.20.5:21
+$ 10:14:02 DENY tcp 203.0.113.9 -> 10.0.20.5:22
+$ 10:14:02 DENY tcp 203.0.113.9 -> 10.0.20.5:23
+$ 10:14:03 ALLOW tcp 203.0.113.9 -> 10.0.20.5:443
+One address, many ports, within a second. No human types that fast. One line alone would mean nothing. The **pattern** gives it away.
+The attacker then asks the open port: "Who are you?" Many programs answer with their name and version. This greeting is called a **banner**.
+## Which names exist?
+A login page says "Wrong password" for one name and "Unknown user" for another. Now the attacker knows which names exist. This is **user enumeration**. The cure costs nothing: always say "Name or password is wrong".
+FLOW|What the attacker has now|Addresses: from public records|Open doors: from the scan|Programs: from the banners|Names: from the login page|Plan
+SEE: No box needed a break-in. Every box you close makes the plan harder.
+## What you can do
+- Show less: no versions, few open ports, careful job adverts.
+- Notice more: an alarm if one address tries 20 ports in a minute.
+- Scan yourself first. Then you know what others see.
+A scan is not yet an attack. On the Internet it happens all day long. But a scan from **inside** your network is an alarm at once.
+> Attackers begin with looking. That is your first chance to see them.
+DO: Search for your own name and town on the web, as a stranger would. What could someone use to write you a believable false message?
+T|Reconnaissance|Collecting information about a target before an attack.
+T|Port scan|Trying many ports on a device to see which ones answer.
+T|Banner|The greeting of a program that often shows its name and version.
+T|User enumeration|Finding out which user names exist, for example from different error messages.
+Q|One address tries 40 ports on your server within two seconds. What is this?|A port scan|A slow website|A backup|A DNS lookup|Many ports from one source in a short time is the typical pattern.
+Q|An attacker reads your job adverts to learn which firewall you use. What kind of looking is this?|Passive reconnaissance|Active reconnaissance|User enumeration|SQL injection|Nothing in your network was touched, so your logs show nothing.
+Q|A login page says "Unknown user" for some names and "Wrong password" for others. What does it reveal?|Which user names exist|How long passwords are|Which server is used|Where the users live|Use one and the same message for both cases.
+Q|What is the best error message for a failed login?|Name or password is wrong|This user does not exist|The password is too short|Only the last letter was wrong|It gives no hint about which part was right.
+Q|A server greets every visitor with "Apache 2.4.1". What is this greeting called?|Banner|Salt|Token|Macro|It tells an attacker exactly which holes to look for.
+Q|You see a port scan that comes from a PC in your own office. How do you judge it?|Serious, the PC may be under foreign control|Normal, all PCs scan their network|Harmless, since it is inside|Unimportant, because scans are not attacks|Scans from the Internet are everyday noise. From inside, they are an alarm.
+Q|When may you scan a system that belongs to someone else?|Only with written permission|If you are curious but careful|If it is on the public Internet|If you use a free tool|Without permission it is a crime in most countries.
+Q|Why should you scan your own network from outside?|To see what attackers see|To make the firewall faster|To find lost passwords|To test the monitor|You find open doors before others do.
+Q|A log shows one blocked packet to port 22. Is this a port scan?|One packet alone does not show it|Yes, every blocked packet is a scan|Yes, because port 22 is secret|No, port 22 cannot be scanned|Only the pattern of many tries tells you.
+Q|Which kind of looking can your logs show?|Active|Passive|Both|Neither|Reading public pages elsewhere leaves no trace with you.
+Q|What does the first step of an attack usually look like?|Collecting information|Encrypting all files|Asking for money|Deleting the logs|The more an attacker knows, the better the plan.
+Q|Which measure makes reconnaissance harder?|Showing no version numbers|Printing the network map on the website|Giving each error its own message|Opening more ports than needed|What is not shown cannot be used.
+
+=== 100 | Attacks inside the local network | attacks | 2.5 | switch
+GOAL: Explain what an attacker can do once they are on your network, and which switch settings stop it.
+EASY: In a small village, everybody believes everybody. Someone calls "I am the postman", and people hand over their letters. The local network is such a village. Its rules come from a time when only friends were inside.
+You know all the parts from weeks 2 and 6. Today you see them together, through the eyes of an attacker.
+## Listening: sniffing
+**Sniffing** means recording traffic that is meant for others. On a switch you normally see only your own traffic. So the attacker first has to get the others' traffic to come by.
+## Lying: spoofing
+**Spoofing** means using a false address. Here are the four classic lies:
+TABLE|Attack;The lie;What stops it|**ARP spoofing**;"I am the gateway";Dynamic ARP Inspection|**MAC flooding**;Thousands of invented addresses, until the switch sends everything everywhere;Port security|**Rogue DHCP**;"Take your settings from me";DHCP snooping|**VLAN hopping**;"I am a switch, give me all VLANs";Fixed access ports, unused native VLAN
+SEE: The last column holds settings you already know from day 40. Now you see what each one is for.
+SEQ|ARP spoofing|Laptop,Attacker,Gateway|Attacker>Laptop I am the gateway|Attacker>Gateway I am the laptop|Laptop>Attacker Data for the Internet|Attacker>Gateway Passes it on
+SEE: Read from top to bottom. The laptop notices nothing, because everything still works. But every byte passes the attacker.
+## How you notice it
+$ C:\> arp -a
+$ 192.168.1.1    3c-5a-b4-11-22-66    dynamic
+$ 192.168.1.66   3c-5a-b4-11-22-66    dynamic
+Two different IP addresses have the same MAC address. One of them is the gateway. That is the fingerprint of ARP spoofing. Other signs:
+- One switch port suddenly shows hundreds of MAC addresses.
+- Computers get a gateway address that nobody knows.
+- Many users see certificate warnings at the same time.
+## The best answer
+Do not trust the village. If all traffic is encrypted, a listener hears only noise. If each port asks for a login first, a stranger does not even get in. You know this as **802.1X**.
+> On the local network, anyone can claim anything. The switch must check it.
+DO: Look at `arp -a` on your own computer. Does each MAC address appear only once? Then replay the attack in the switch lab.
+T|Sniffing|Recording network traffic that is meant for others.
+T|MAC flooding|Filling the switch's table with invented addresses, so that it sends traffic everywhere.
+T|VLAN hopping|Getting from one VLAN into another without going through a router.
+T|Port security|A switch setting that limits how many and which devices may use a port.
+Q|Two IP addresses in your ARP table have the same MAC address. One is the gateway. What do you suspect?|ARP spoofing|MAC flooding|A slow DNS server|A full disk|Another device claims to be the gateway.
+Q|One access port shows 4,000 MAC addresses within a minute. What is going on?|MAC flooding|ARP spoofing|A normal office PC|A certificate error|The table is being filled, so the switch sends frames to all ports.
+Q|Which setting limits the number of devices on a port?|Port security|DHCP snooping|Spanning tree|Trunk mode|It also helps against flooding with invented addresses.
+Q|New PCs get an unknown gateway address. What do you look for?|A rogue DHCP server|A broken monitor|A hacktivist website|An expired certificate|Someone answers faster than the real server.
+Q|What does DHCP snooping do?|It allows DHCP answers only from trusted ports|It encrypts the addresses of all devices|It gives each user a fixed address|It records all websites that are visited|A false server on a normal port is then ignored.
+Q|Why can an attacker on a switch not simply read everybody's traffic?|The switch sends it only to the right port|All traffic on a switch is encrypted|Switches delete the traffic at once|A network card cannot receive data|So the attacker must first trick the switch or the devices.
+Q|What does the user notice during ARP spoofing?|Usually nothing|The screen goes dark|The network cable gets warm|All files disappear|The attacker passes the traffic on, so everything still works.
+Q|An attacker's PC pretends to be a switch and asks for a trunk. What is the goal?|To reach other VLANs|To get a faster processor|To save electricity|To repair spanning tree|This is VLAN hopping. Fixed access ports prevent it.
+Q|What protects your data best, even if someone is sniffing?|Encryption|A longer cable|A second switch|A different IP address|The listener gets data that cannot be read.
+Q|Which protection asks every device to log in before the port works?|802.1X|802.1Q|802.3af|802.11|802.1Q marks VLANs. 802.3af brings power through the cable.
+Q|What does spoofing mean?|Using a false address or identity|Recording the traffic of other people|Locking files for money|Trying all passwords|It is a lie about who you are.
+Q|Which setting checks ARP messages against a list of known addresses?|Dynamic ARP Inspection|Root Guard|PortFast|Spanning Tree Protocol|It drops messages that claim a wrong pair of addresses.
+
+=== 101 | The man in the middle | attacks | 2.5 | dns
+GOAL: Explain how someone gets between two sides, and why encryption with a checked certificate stops it.
+EASY: Two people pass notes in class. The child between them reads each note, changes a word and passes it on. Both think they are talking to each other. That is the whole attack.
+The exam calls it an **on-path attack**. The older name is "man in the middle".
+## Many ways to the same place
+TABLE|Trick;How the attacker gets in between|ARP spoofing;Inside the same network, as on day 100|False Wi-Fi;You connect to the attacker's access point|**DNS cache poisoning**;The name leads to a wrong address|Changed hosts file;The PC asks nobody and uses a false entry
+SEE: The way in is different each time. The result is the same: the traffic passes the wrong hands.
+**DNS cache poisoning** is clever. You learned on day 31 that a resolver remembers answers. If an attacker puts a false answer into this memory, everyone who asks gets the wrong address, for hours.
+SEQ|A poisoned answer|You,Resolver,Attacker|You>Resolver Where is bank.example?|Attacker>Resolver It is at 203.0.113.66|Resolver>You At 203.0.113.66|You>Attacker Connects
+SEE: Read from top to bottom. You typed the right name. You did nothing wrong, and still you are at the wrong place.
+## What stops it?
+Now comes the good news. The false server has no certificate for `bank.example`. Your browser shows a large warning. That is why you must **never** click such a warning away.
+**DNSSEC** helps as well. It signs the answers, so a false one is noticed.
+## Two more tricks from the middle
+**Downgrade**: the attacker pushes both sides to use an old, weak version. You know this from day 82. Another form turns a secure page into one without encryption. A rule called **HSTS** tells the browser: "Use this site only with encryption."
+**Replay**: the attacker records a message and sends it again later. They need not understand it. If "open the garage" was recorded, playing it again opens the garage.
+FLOW|How to stop a replay|Server: here is a fresh random number|You: answer that includes this number|Server: accepts it once|Old recording: does not fit
+SEE: The random number is new each time. So yesterday's recording is worthless today. The exam calls such a number a **nonce**.
+> You cannot always see who is in the middle. The certificate check can.
+DO: Turn on "An attacker forges replies" in the DNS lab and look up a name. Which line shows you the lie?
+T|On-path attack|Someone sits between two sides and can read or change what they send.
+T|DNS cache poisoning|A false answer is placed in the memory of a DNS server, so many users go to a wrong address.
+T|Replay attack|A recorded message is sent again to get the same effect a second time.
+T|Nonce|A random number that is used only once, so that old messages do not work again.
+Q|You type the right address of your bank, but land on a false server. Everybody in the office has the same problem. What is likely?|DNS cache poisoning|A forgotten password|A broken keyboard|A full mailbox|The shared resolver gives a false answer to everyone.
+Q|Your browser warns that the certificate of your bank is not valid. What do you do?|Stop and do not log in|Click on "continue anyway"|Log in quickly and log out|Try a shorter password|This warning is often the only sign of someone in the middle.
+Q|What does an attacker do in an on-path attack?|Sits between two sides and passes data on|Fills the disk of one side|Tries all passwords one by one|Breaks the door of the server room|They can read the data and even change it.
+Q|A recorded radio signal opens a garage door a second time. Which attack is this?|Replay|Downgrade|Port scan|Injection|The message was real, but it was old.
+Q|How does a nonce stop a replay?|It is new each time, so old messages do not fit|It makes the message longer than allowed|It hides the sender's name|It deletes the recording at the attacker|The recording contains yesterday's number.
+Q|What does DNSSEC add to DNS answers?|A signature|A password|A faster cable|A second name|A forged answer has no valid signature.
+Q|An attacker makes two computers agree on TLS 1.0 although both can do more. What is this?|Downgrade attack|Replay attack|Cache poisoning|MAC flooding|The old version is easier to break.
+Q|What does HSTS tell a browser?|Use this site only with encryption|Save the password of this site|Load this site in the night|Trust every certificate of this site|An attacker can then not push it to an open connection.
+Q|Why does cache poisoning affect many users at once?|They share the same resolver|They have the same password|They use the same keyboard|They sit in the same room|The false answer stays in the shared memory until its time runs out.
+Q|One PC goes to a wrong address, all others to the right one. DNS is fine. Where do you look?|In the hosts file of this PC|At the root servers|In the certificate authority|At the switch's power supply|An entry in this file is used before DNS is asked.
+Q|Which Wi-Fi puts an attacker in the middle?|A false access point with a known name|One that is protected with WPA3 and a password|One with a weak signal|One without any users|You connect to it yourself, and all your traffic passes through.
+Q|What makes HTTPS strong against someone in the middle?|The checked certificate together with encryption|The encryption alone, no matter who holds the key|The short names of the websites|The speed of the server|Encryption alone is not enough. You must know with whom you encrypt.
+
+=== 102 | Too much at once: DDoS | attacks | 2.5 | tcp
+GOAL: Recognise an attack that only wants to block a service, and know who can help.
+EASY: One prank caller is annoying. Ten thousand callers at the same time block every line, and real customers get no answer. Nothing was stolen and nothing was broken. Still, the shop is closed.
+An attack on **availability** is called **denial of service (DoS)**. If it comes from thousands of computers at once, it is a **distributed** one: **DDoS**.
+## Where do the thousands come from?
+Attackers take over badly protected devices: cameras, routers, old PCs. Together they form a **botnet**. The owners notice nothing. On day 90 you saw why this is so easy.
+FLOW|A botnet at work|Attacker gives one order|Thousands of cameras and routers|All send at once|Your website is blocked
+SEE: Follow the arrows. You see thousands of senders, but not the one who gave the order.
+## Three kinds
+TABLE|Kind;In the shop;On the network|Fill the line;The street is so full that nobody reaches the door;More traffic than your Internet line can carry|Fill the memory;People reserve all tables and never come;**SYN flood**, which you know from day 25|Tire the program;Each caller asks for a very long calculation;Thousands of slow search requests
+SEE: Each row attacks something else: the road, the tables or the cook. So each one needs a different protection.
+## A small push, a large wave: amplification
+The attacker sends a tiny question to an open server on the Internet. As sender they write **your** address. The server sends a huge answer, to you. That is why it is also called a **reflected** attack. It works with DNS and NTP, because UDP does not check who is asking.
+## How it looks
+- The line is full, or the server is at its limit: **resource consumption** is far above normal.
+- Requests come from countries where you have no customers.
+- Thousands of half-open connections wait.
+But be careful. A big sale or a television show looks similar. Compare: real visitors look around. Attackers ask for the same page a thousand times.
+## Who helps?
+If the line itself is full, your firewall cannot help. The flood has already passed through your line. Help must come from **before** your line: your provider, or a special service that takes in the traffic and lets only the clean part through.
+Sometimes a DDoS is a distraction. While all look at the website, someone steals data at the back.
+> Against a full street, a stronger door does not help.
+DO: Start the "flood" case in the TCP lab. Watch what a normal user experiences, then turn on the protection.
+T|DDoS|An attack in which very many computers overload a service at the same time.
+T|Botnet|Many hacked devices that follow the orders of one attacker.
+T|Amplification|A small question with a false sender causes a large answer to the victim.
+T|Resource consumption|How much of the processor, memory or line is in use. A sudden jump can show an attack.
+Q|Which wish of security does a DDoS harm?|Availability|Confidentiality|Integrity|Non-repudiation|Nothing is read or changed, but nobody can use the service.
+Q|What is a botnet?|Many hacked devices under one attacker's control|A group of servers that share the work of a website|A list of blocked addresses|A program that repairs cameras|The owners of the devices usually notice nothing.
+Q|Your Internet line is completely full of attack traffic. Who can help?|Your provider, before the traffic reaches your line|Your own firewall, which can block the traffic behind the line|The antivirus on the PCs|A new switch in the office|At your firewall it is too late, because the line is already full.
+Q|A small DNS question with a false sender causes a huge answer to a victim. What is this called?|Amplification|Encryption|Port scan|Tailgating|The victim gets answers to questions it never asked.
+Q|Why does amplification use UDP?|UDP does not check the sender first|UDP is always encrypted|UDP is used only by attackers|UDP cannot carry large answers|There is no handshake that would expose the false address.
+Q|Thousands of connections stop after the first of three steps. What is this?|SYN flood|Replay|ARP spoofing|Directory traversal|The server keeps a place for each of them until its memory is full.
+Q|Your shop has ten times more visitors than normal. How do you tell a sale from an attack?|Look at what the visitors do|Count the cables|Ask for their passwords|Restart the server each minute|Buyers look around. Attackers repeat the same request.
+Q|Few requests arrive, but each one starts a very expensive search. The server stops. Which kind is it?|An attack on the program|An attack that fills the line|A physical attack|A normal busy day|A little traffic is enough if every request is costly.
+Q|During a DDoS, what else should you watch?|Signs of a second, quiet attack|The weather at the data centre|The price of a new server|The colours of the website|The noise may be meant to distract you.
+Q|What makes a camera part of a botnet most often?|Its factory password was never changed|It records all day and all night without a break|It is mounted outside|It has a long cable|Attackers try the known passwords automatically.
+Q|What is the difference between DoS and DDoS?|DDoS comes from many sources|DDoS steals data|DoS works only at night|DoS needs a virus|The first D stands for distributed.
+Q|What should you prepare before an attack comes?|A contact and a plan with your provider|A second firewall of the same kind behind the first|A letter to the attacker|A new name for the company|In the middle of an attack, nobody has time to look for a phone number.
+
+=== 103 | Attacks you can touch and hear | attacks | 2.5
+GOAL: Spot tricks at doors, card readers and Wi-Fi, and stop them politely.
+EASY: Someone with two coffee cups stands at the office door and smiles. You hold the door open, of course. You just let in a stranger. Not every attack comes through a cable.
+## At the door
+TABLE|Attack;What happens;What helps|**Tailgating**;Someone slips in behind you;Close the door, ask for the card|**Piggybacking**;You let them in out of politeness;The same, and a friendly rule for all|**Shoulder surfing**;Someone reads your PIN or screen;Cover it, use a privacy filter|**Skimming**;A false reader sits on a cash machine and copies cards;Pull at the reader, cover your hand|**Forced entry**;A window or door is broken;Alarm, camera, strong locks|**Card cloning**;A door card is copied from close by;Modern cards, a protective cover
+SEE: In the first two rows, the only tool of the attacker is your good manners.
+How do you say no politely? "Sorry, I am not allowed to. The reception will help you, I will show you the way." You are friendly, and still nobody gets in.
+## What you see
+A server room was opened at 02:40. The guard's list shows nobody. A cable is plugged in where none was before. These are physical traces, and they belong in the log like all others. **Surveillance** pictures and door logs together tell the story.
+## In the air: Wi-Fi
+Think back to days 53 and 54.
+- **Evil twin**: a false access point with the same name as the real one. Your phone connects by itself, because it knows the name.
+- **Deauthentication**: someone sends false "please disconnect" messages. All devices drop out again and again. Often this pushes them to the evil twin.
+- **Jamming**: strong radio noise on the same channel. Nobody hears anybody any more.
+FLOW|Evil twin, step by step|False Wi-Fi with a known name|Real Wi-Fi is disturbed|Your phone looks for the name|It finds the false one|Your traffic passes the attacker
+SEE: The second box is the push. That is why sudden disconnections are a warning sign.
+WPA3 protects against false disconnect messages. A company Wi-Fi with 802.1X and a checked certificate protects against the twin. For everyone else: use HTTPS, and delete old Wi-Fi names from your phone.
+> Politeness is not a security control. A rule for everybody is.
+DO: Look at the list of saved Wi-Fi networks on your phone. Delete every open one, such as "Airport Free" or "Hotel Guest".
+T|Tailgating|Following an authorised person through a secured door without permission.
+T|Shoulder surfing|Watching someone type or read secret information.
+T|Skimming|Copying card data with a hidden reader.
+T|Evil twin|A false Wi-Fi access point that uses the name of a real one.
+Q|A stranger walks in right behind an employee without showing a card. What is this?|Tailgating|Skimming|Jamming|Card cloning|The door was opened for one person, and two went in.
+Q|What is a polite and safe answer to a stranger at the door?|I will take you to the reception|Come in, you look friendly|I open it if you hurry|Use my card, but bring it back|You help, and nobody gets in without a check.
+Q|On a cash machine, the card slot is loose. What do you suspect?|Skimming|Shoulder surfing|An evil twin|A power failure|A false reader may have been put over the real one.
+Q|In a train, someone reads the salary list on your laptop. Which attack is this?|Shoulder surfing|Tailgating|Forced entry|Deauthentication|A privacy filter makes the screen dark from the side.
+Q|All laptops in one room lose the Wi-Fi every few seconds. Which attack fits?|Deauthentication|Card cloning|SQL injection|Skimming|False messages tell the devices to disconnect.
+Q|What is an evil twin?|A false access point with a known name|A second user with the same password|A copy of a hard disk|A double entry in DNS|Devices connect on their own, because they know the name.
+Q|Why should you delete old open Wi-Fi names from your phone?|It would connect to any network with that name|Every saved name makes the connection a little slower|They slow down phone calls|They block new contacts|Anyone can set up a network called "Airport Free".
+Q|The whole channel is full of noise, and no device can connect. What is it?|Jamming|Tailgating|Evil twin|Skimming|Strong radio noise covers everything else.
+Q|Which record shows best who entered the server room at 02:40?|The door log together with the camera pictures|The list of all people who have a card for this room|The list of saved Wi-Fi names|The certificate of the website|The two complete and check each other.
+Q|Which control stops two people from entering with one card?|An access vestibule|A privacy filter|A wildcard certificate|A longer PIN|Only one of the two doors opens at a time.
+Q|How does a company Wi-Fi protect its users against an evil twin?|The devices check a certificate of the network|The name of the network is hidden from all strangers|The access points are painted red|The signal is weaker than normal|A false access point cannot show the right certificate.
+Q|A door card is copied from half a metre away. What helps?|Modern cards that use encryption|A more colourful card|A longer string for the card|A second name on the card|Old cards only send a fixed number, which can be copied.
+
+=== 104 | Attacks on passwords and logins | attacks | 2.5,4.5
+GOAL: Tell four password attacks apart by their traces, and stop attacks on the second proof.
+EASY: There are two ways to try a key. You can try a thousand keys on one door. Or you can try one common key on a thousand doors. The second way hardly attracts attention. That is the most important idea of today.
+## Four attacks
+TABLE|Attack;What is tried;Trace in the log|**Brute force**;Many passwords, one user;Hundreds of failures for one name|**Dictionary attack**;A list of common words, one user;The same, but shorter|**Password spraying**;One common password, many users;One failure each for hundreds of names|**Credential stuffing**;Names and passwords stolen elsewhere;Many names, and some logins work at once
+SEE: Compare rows 1 and 3. They are exact opposites. The second kind does not lock any account.
+$ 09:00:01 login failed  user=asha   from=203.0.113.9
+$ 09:00:02 login failed  user=ben    from=203.0.113.9
+$ 09:00:03 login failed  user=clara  from=203.0.113.9
+$ 09:00:04 login OK      user=david  from=203.0.113.9
+Different names, one source, one try each: this is **password spraying**. And look at the last line. David had the password "Summer2026!". Act on David's account at once.
+## Account lockout: help and harm
+After ten wrong tries, many systems lock an account. This is **account lockout**. It stops brute force. But it does not notice spraying. And an attacker can lock out all users on purpose.
+## Signs after a stolen login
+- **Impossible travel**: a login in Delhi at 9:00 and one in Paris at 9:30. Nobody flies that fast.
+- **Concurrent sessions**: the same user is active on two devices in two countries.
+- A login at 3 a.m. by someone who never works at night.
+One caution: a VPN can look like impossible travel. Ask before you lock.
+## The second proof under attack
+**Multi-factor authentication (MFA)** asks for two different things, such as a password **and** your phone. It stops most attacks above. So attackers look for an **MFA bypass**, a way around it:
+TABLE|Trick;How it works;What helps|**Push fatigue**;30 questions at night, until you tap "Yes";You must type a number that the login page shows|False login page;It passes your code on within seconds;**Passkeys**, which work only on the real page|Token theft;The wristband from day 88 is copied;Short sessions, known devices|SIM swap;Your phone number is moved to a new card;No codes by SMS
+SEE: Read the last column. The strongest answer is the passkey, because there is no code you could give away.
+FLOW|If you get a question you did not ask for|Tap No|Change the password|Tell the IT team
+SEE: The question means that someone already has your password. So "No" alone is not enough.
+> Many passwords, one user: brute force. One password, many users: spraying.
+DO: Turn on a second proof for your most important account. Choose a passkey or an app rather than SMS.
+T|Password spraying|Trying one common password on very many accounts.
+T|Credential stuffing|Trying names and passwords that were stolen from another site.
+T|Impossible travel|Two logins of one user from places that are too far apart for the time between them.
+T|MFA bypass|A way around the second proof at login, such as tiring the user with questions.
+Q|The log shows one failed login for each of 300 users, all from one address. What is it?|Password spraying|Brute force|Skimming|Replay|One common password is tried on many accounts.
+Q|The log shows 900 failed logins for one user in ten minutes. What is it?|Brute force|Password spraying|Impossible travel|Shoulder surfing|Many passwords are tried on one account.
+Q|Why does account lockout hardly stop spraying?|Each account sees only one or two failures|The attacker knows how to open every lock|Lockout works only for administrators|Spraying uses no passwords|No account reaches the limit.
+Q|Names and passwords from a hacked game site are tried at your shop. What is this called?|Credential stuffing|Dictionary attack|Password spraying|Key stretching|It works because people use the same password everywhere.
+Q|A user logs in from Delhi at 9:00 and from Paris at 9:30. What is this sign called?|Impossible travel|Account lockout|Push fatigue|Amplification|One of the two logins is probably not the user, unless a VPN is involved.
+Q|Your phone asks you to confirm a login that you did not start. What does this mean?|Someone probably knows your password|Your phone needs an update|The server wishes you good night|Your account was deleted|Tap No, change the password and report it.
+Q|What stops push fatigue best?|Typing a number that the login page shows|Asking the question again until the user reacts|Making the button larger|Asking only at night|You cannot approve by mistake, because you do not see the number.
+Q|Why do passkeys resist false login pages?|They work only on the real site|They are longer than passwords|They are sent by SMS|They change each minute|The device checks the address, so there is no code to give away.
+Q|Someone convinces the phone company to move your number to a new card. What do they get?|Your codes by SMS|Your fingerprint|Your passkeys|Your Wi-Fi password|So SMS is the weakest second proof.
+Q|The spraying log shows "login OK" for David at the end. What do you do first?|Lock David's sessions and reset the password|Lock the accounts of all users whose login had failed|Delete the log|Block all users for a week|The attacker is in and must be thrown out at once.
+Q|One user is active in two countries at the same time. What is this sign called?|Concurrent sessions|Dictionary attack|Account lockout|Token rotation|Perhaps someone copied the session or knows the password.
+Q|How can an attacker misuse account lockout?|Lock out all users on purpose|Read all passwords|Make the server faster|Create new accounts|Wrong tries for every name are enough to stop the work.
+
+=== 105 | Checkpoint: read the traces | attacks | 2.5 | capture
+GOAL: Name an attack from a few lines of a log, and say what to do in the next ten minutes.
+EASY: Footprints in the snow tell a story. Two feet or four? Going in or coming out? Today you read footprints. You need no new knowledge, only a calm eye.
+## Four traces
+TABLE|Trace;What you see|A;One address tries 60 ports in three seconds|B;200 users have one failed login each|C;The gateway and a PC have the same MAC address|D;50,000 half-open connections on the web server
+SEE: Name the attack in each row before you read on.
+A is a **port scan**. B is **password spraying**. C is **ARP spoofing**. D is a **SYN flood**.
+## The story of one evening
+$ 21:02 DENY tcp 203.0.113.9 -> 10.0.20.5:22
+$ 21:05 login failed  user=asha  from=203.0.113.9
+$ 21:06 login OK      user=ravi  from=203.0.113.9
+$ 21:09 login OK      user=ravi  from=198.51.100.4
+$ 21:30 upload 4.1 GB user=ravi  to=203.0.113.9
+FLOW|What the lines tell|Looking around|Trying names|One password fits|Ravi is active in two places|Data leaves
+SEE: Each box matches one line above. No single line is proof. Together they are a story.
+## The next ten minutes
+- **Stop the leak**: end Ravi's sessions and block the address.
+- **Keep the traces**: save the logs before you restart anything.
+- **Look wider**: did other users log in from the same address?
+- **Tell someone**: you should not solve this alone.
+Do not write to the attacker, and do not attack back. It is illegal, and it often hits an innocent owner of a hacked computer.
+## False alarms
+Not every trace is an attack. A vulnerability scanner of your own IT team looks exactly like trace A. A VPN looks like a login from another country. So first ask: is there a harmless reason? Then check it quickly.
+> One line is a hint. A pattern is a story. Look for the pattern.
+DO: Write the report for that evening in five sentences: what, when, who, how you know it, and what you did.
+T|Pattern|Several events that belong together and tell more than each one alone.
+T|False positive|An alarm without a real attack.
+T|Containment|Quick steps that stop an attack from spreading or continuing.
+Q|Sixty ports are tried from one address in three seconds. What is it?|A port scan|A SYN flood|Password spraying|Skimming|Many doors, one visitor, very fast.
+Q|Two hundred users have one failed login each within a minute. What is it?|Password spraying|Brute force|DNS poisoning|Tailgating|One password was tried on many names.
+Q|A user uploads 4 GB at night to the address that just guessed the password. What do you do first?|End the session and block the address|Write a friendly mail to the user|Restart all the servers|Wait until the upload is finished|Every minute more data is lost.
+Q|Why do you save the logs before you restart a server?|A restart can destroy traces|A restart makes logs unreadable for ever|Logs are needed to start the server|The attacker asks for them|Without traces, you never learn what happened.
+Q|May you attack the attacker's address in return?|No, it is illegal and may hit an innocent person|Yes, as long as you only switch off the attacking computer|Yes, if the boss is angry|No, but only during office hours|The address often belongs to another victim.
+Q|The "port scan" comes from the scanner of your own IT team. What is the alarm called?|False positive|Containment|Zero-day|Pattern|The alarm was right about the signs, but there was no attack.
+Q|A login from abroad looks strange. Which harmless reason should you check?|The user works through a VPN|The user has a new keyboard|The user has changed the font|The user has two monitors|A VPN makes the login appear at another place.
+Q|What does 50,000 half-open connections point to?|A SYN flood|ARP spoofing|A port scan|Credential stuffing|The first step of the handshake is repeated, and the rest never comes.
+Q|The gateway has the same MAC address as a PC in the office. Which setting would have stopped this?|Dynamic ARP Inspection|A longer password|A wildcard certificate|HSTS|The switch would have dropped the false ARP messages.
+Q|Why is one log line rarely enough?|It can have a harmless reason|Logs contain only errors|Lines are written in secret code|Attackers write the logs themselves|Several lines that fit together make a story.
+Q|Ravi's account was used by an attacker. What must you also check?|If other accounts logged in from the same address|Only the hard disk of Ravi's own laptop, and nothing else|If the monitor is clean|If the website has a new design|The attacker may have found more than one password.
+Q|What is containment?|Stopping the attack from going on or spreading|Finding out which weakness the attackers had used|Buying a new firewall|Writing the final report|Think of closing the fire doors before you look for the cause.

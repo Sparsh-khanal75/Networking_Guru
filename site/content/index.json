@@ -177,27 +177,27 @@
   "Final review"
  ],
  "report": {
-  "days": 70,
-  "questions": 840,
-  "terms": 210,
-  "words": 29753,
+  "days": 112,
+  "questions": 1344,
+  "terms": 366,
+  "words": 47497,
   "answerPositions": [
-   201,
-   226,
-   194,
-   219
+   322,
+   368,
+   313,
+   341
   ],
-  "longestIsCorrect": 0.398,
+  "longestIsCorrect": 0.376,
   "security": [
    {
     "id": "1",
     "weight": 16,
-    "questions": 12
+    "questions": 180
    },
    {
     "id": "2",
     "weight": 24,
-    "questions": 23
+    "questions": 359
    },
    {
     "id": "3",
@@ -248,20 +248,23 @@
    "C4": 109,
    "4.1": 20,
    "4.4": 8,
-   "2.5": 16,
+   "2.5": 172,
    "4.7": 2,
-   "1.1": 5,
-   "1.3": 7,
-   "2.3": 2,
+   "1.1": 65,
+   "1.3": 91,
+   "2.3": 50,
    "4.5": 4,
-   "2.4": 2,
+   "2.4": 86,
    "4.8": 6,
    "3.2": 2,
    "3.4": 2,
    "C3": 80,
    "C5": 45,
    "3.1": 1,
-   "2.6": 3
+   "2.6": 15,
+   "1.2": 24,
+   "2.1": 24,
+   "2.2": 12
   }
  },
  "days": [
@@ -1143,6 +1146,526 @@
    "lab": "tickets",
    "goal": "Solve a case with more than one fault, and write a report others can use.",
    "words": 466
+  },
+  {
+   "day": 71,
+   "week": 11,
+   "title": "What security protects",
+   "skill": "concepts",
+   "tags": [
+    "1.1"
+   ],
+   "lab": null,
+   "goal": "Name the three things security protects, and say which one an incident has harmed.",
+   "words": 429
+  },
+  {
+   "day": 72,
+   "week": 11,
+   "title": "Kinds of controls",
+   "skill": "concepts",
+   "tags": [
+    "1.1"
+   ],
+   "lab": null,
+   "goal": "Sort any protection by what it is made of and by what it does.",
+   "words": 451
+  },
+  {
+   "day": 73,
+   "week": 11,
+   "title": "Defense in depth and Zero Trust",
+   "skill": "concepts",
+   "tags": [
+    "1.1",
+    "3.2"
+   ],
+   "lab": null,
+   "goal": "Explain why one strong wall is not enough, and what \"never trust, always verify\" means.",
+   "words": 483
+  },
+  {
+   "day": 74,
+   "week": 11,
+   "title": "Least privilege and risk words",
+   "skill": "concepts",
+   "tags": [
+    "1.1",
+    "4.5"
+   ],
+   "lab": null,
+   "goal": "Give people only what they need, and use the words threat, vulnerability and risk correctly.",
+   "words": 401
+  },
+  {
+   "day": 75,
+   "week": 11,
+   "title": "Changing things safely",
+   "skill": "concepts",
+   "tags": [
+    "1.2"
+   ],
+   "lab": null,
+   "goal": "Take a change from the first idea to the final note without surprising anyone.",
+   "words": 442
+  },
+  {
+   "day": 76,
+   "week": 11,
+   "title": "What a change does to systems",
+   "skill": "concepts",
+   "tags": [
+    "1.2"
+   ],
+   "lab": null,
+   "goal": "Foresee the technical side effects of a change, from a restart to a forgotten connection.",
+   "words": 430
+  },
+  {
+   "day": 77,
+   "week": 11,
+   "title": "Checkpoint: one company, many gaps",
+   "skill": "concepts",
+   "tags": [
+    "1.1",
+    "1.2"
+   ],
+   "lab": null,
+   "goal": "Look at a small company, find what is wrong and choose a fitting control for each gap.",
+   "words": 355
+  },
+  {
+   "day": 78,
+   "week": 12,
+   "title": "Locking data with one key",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": "crypto",
+   "goal": "Explain how one shared key locks and opens data, and choose how much of a computer to encrypt.",
+   "words": 487
+  },
+  {
+   "day": 79,
+   "week": 12,
+   "title": "Two keys: one public, one private",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": "crypto",
+   "goal": "Explain how two strangers can agree on a secret while everybody listens.",
+   "words": 431
+  },
+  {
+   "day": 80,
+   "week": 12,
+   "title": "Fingerprints and signatures",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": "crypto",
+   "goal": "Prove that a file was not changed and who sent it, and store passwords safely.",
+   "words": 488
+  },
+  {
+   "day": 81,
+   "week": 12,
+   "title": "Whom do you trust? Certificates",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": null,
+   "goal": "Explain why your browser believes a website is real, and what to do when a certificate must be cancelled.",
+   "words": 583
+  },
+  {
+   "day": 82,
+   "week": 12,
+   "title": "TLS: all the pieces together",
+   "skill": "crypto",
+   "tags": [
+    "1.3",
+    "3.2"
+   ],
+   "lab": null,
+   "goal": "Follow a secure connection step by step and name the tool behind each step.",
+   "words": 430
+  },
+  {
+   "day": 83,
+   "week": 12,
+   "title": "Looking after keys, and hiding things",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": null,
+   "goal": "Keep keys safe from birth to death, and know the ways of hiding data without encryption.",
+   "words": 471
+  },
+  {
+   "day": 84,
+   "week": 12,
+   "title": "Checkpoint: choose the right tool",
+   "skill": "crypto",
+   "tags": [
+    "1.3"
+   ],
+   "lab": "crypto",
+   "goal": "Decide in seconds whether a problem needs a hash, encryption, a signature or a certificate.",
+   "words": 364
+  },
+  {
+   "day": 85,
+   "week": 13,
+   "title": "Known weaknesses and how bad they are",
+   "skill": "threats",
+   "tags": [
+    "2.1"
+   ],
+   "lab": null,
+   "goal": "Read an entry for a known weakness and decide what to repair first.",
+   "words": 409
+  },
+  {
+   "day": 86,
+   "week": 13,
+   "title": "Who attacks, and why",
+   "skill": "threats",
+   "tags": [
+    "2.2"
+   ],
+   "lab": null,
+   "goal": "Tell the different kinds of attackers apart by what they want and what they can do.",
+   "words": 400
+  },
+  {
+   "day": 87,
+   "week": 13,
+   "title": "Danger in your inbox",
+   "skill": "threats",
+   "tags": [
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "Recognise the ways an attack arrives in a message, a picture or a file.",
+   "words": 412
+  },
+  {
+   "day": 88,
+   "week": 13,
+   "title": "Danger in browser and network",
+   "skill": "threats",
+   "tags": [
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "Find the weak spots in browsers, remote access and the tools that are already on a computer.",
+   "words": 426
+  },
+  {
+   "day": 89,
+   "week": 13,
+   "title": "Danger through others: suppliers, sticks and people",
+   "skill": "threats",
+   "tags": [
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "See how attackers reach you through a supplier, a USB stick or a friendly face.",
+   "words": 411
+  },
+  {
+   "day": 90,
+   "week": 13,
+   "title": "Danger in things, buildings and the air",
+   "skill": "threats",
+   "tags": [
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "Find the weak spots in cameras, machines, doors and radio signals.",
+   "words": 442
+  },
+  {
+   "day": 91,
+   "week": 13,
+   "title": "Checkpoint: how did they get in?",
+   "skill": "threats",
+   "tags": [
+    "2.1",
+    "2.2",
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "Read four short stories and name the attacker, the motive, the way in and the best protection.",
+   "words": 299
+  },
+  {
+   "day": 92,
+   "week": 14,
+   "title": "Old, forgotten and never updated",
+   "skill": "vulns",
+   "tags": [
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Find systems that are open to attack simply because nobody looks after them.",
+   "words": 367
+  },
+  {
+   "day": 93,
+   "week": 14,
+   "title": "Mistakes inside programs",
+   "skill": "vulns",
+   "tags": [
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Explain three typical mistakes of programmers without writing a program yourself.",
+   "words": 434
+  },
+  {
+   "day": 94,
+   "week": 14,
+   "title": "The ten biggest dangers for web programs",
+   "skill": "vulns",
+   "tags": [
+    "2.4",
+    "2.5"
+   ],
+   "lab": null,
+   "goal": "Know the OWASP Top 10 and explain the three most important ones with an example.",
+   "words": 463
+  },
+  {
+   "day": 95,
+   "week": 14,
+   "title": "Left open by mistake",
+   "skill": "vulns",
+   "tags": [
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Find typical wrong settings, unknown programs and files that the whole world can read.",
+   "words": 397
+  },
+  {
+   "day": 96,
+   "week": 14,
+   "title": "Weak spots in cloud, virtual machines and phones",
+   "skill": "vulns",
+   "tags": [
+    "2.4",
+    "3.1"
+   ],
+   "lab": null,
+   "goal": "Say what can go wrong between virtual machines, in the cloud and on a phone.",
+   "words": 411
+  },
+  {
+   "day": 97,
+   "week": 14,
+   "title": "AI, login services and unknown holes",
+   "skill": "vulns",
+   "tags": [
+    "2.4",
+    "2.6"
+   ],
+   "lab": null,
+   "goal": "Name the weak spots of AI helpers and central logins, and prepare for holes that nobody knows yet.",
+   "words": 404
+  },
+  {
+   "day": 98,
+   "week": 14,
+   "title": "Checkpoint: inspect a company",
+   "skill": "vulns",
+   "tags": [
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Walk through a company, find ten weak spots and put them in the right order.",
+   "words": 317
+  },
+  {
+   "day": 99,
+   "week": 15,
+   "title": "Before the attack: looking around",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "2.4"
+   ],
+   "lab": "capture",
+   "goal": "Recognise how an attacker collects information, and see it in your own logs.",
+   "words": 475
+  },
+  {
+   "day": 100,
+   "week": 15,
+   "title": "Attacks inside the local network",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": "switch",
+   "goal": "Explain what an attacker can do once they are on your network, and which switch settings stop it.",
+   "words": 374
+  },
+  {
+   "day": 101,
+   "week": 15,
+   "title": "The man in the middle",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": "dns",
+   "goal": "Explain how someone gets between two sides, and why encryption with a checked certificate stops it.",
+   "words": 388
+  },
+  {
+   "day": 102,
+   "week": 15,
+   "title": "Too much at once: DDoS",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": "tcp",
+   "goal": "Recognise an attack that only wants to block a service, and know who can help.",
+   "words": 413
+  },
+  {
+   "day": 103,
+   "week": 15,
+   "title": "Attacks you can touch and hear",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": null,
+   "goal": "Spot tricks at doors, card readers and Wi-Fi, and stop them politely.",
+   "words": 379
+  },
+  {
+   "day": 104,
+   "week": 15,
+   "title": "Attacks on passwords and logins",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "4.5"
+   ],
+   "lab": null,
+   "goal": "Tell four password attacks apart by their traces, and stop attacks on the second proof.",
+   "words": 481
+  },
+  {
+   "day": 105,
+   "week": 15,
+   "title": "Checkpoint: read the traces",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": "capture",
+   "goal": "Name an attack from a few lines of a log, and say what to do in the next ten minutes.",
+   "words": 354
+  },
+  {
+   "day": 106,
+   "week": 16,
+   "title": "Harmful programs and their tricks",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": null,
+   "goal": "Tell a virus, a worm and a trojan apart, and recognise what each one wants.",
+   "words": 417
+  },
+  {
+   "day": 107,
+   "week": 16,
+   "title": "Ransomware, and attacks without a file",
+   "skill": "attacks",
+   "tags": [
+    "2.5"
+   ],
+   "lab": null,
+   "goal": "Follow a ransomware attack from the first click to the ransom note, and find the points where you can stop it.",
+   "words": 424
+  },
+  {
+   "day": 108,
+   "week": 16,
+   "title": "Tricks played on people",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "2.3"
+   ],
+   "lab": null,
+   "goal": "Name each kind of false message, and check a voice or video that seems real.",
+   "words": 422
+  },
+  {
+   "day": 109,
+   "week": 16,
+   "title": "Attacks on programs",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Explain five attacks on programs with everyday pictures, and name the cure for each.",
+   "words": 475
+  },
+  {
+   "day": 110,
+   "week": 16,
+   "title": "Signs that someone is inside",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "4.8"
+   ],
+   "lab": null,
+   "goal": "Collect the signs of a break-in, and recognise when someone has cleaned up behind them.",
+   "words": 491
+  },
+  {
+   "day": 111,
+   "week": 16,
+   "title": "Attacks on AI, and mistakes of AI",
+   "skill": "ai",
+   "tags": [
+    "2.6"
+   ],
+   "lab": null,
+   "goal": "Explain how AI can be tricked, what it gets wrong by itself, and how to use it with care.",
+   "words": 430
+  },
+  {
+   "day": 112,
+   "week": 16,
+   "title": "Checkpoint: five weeks of attacks",
+   "skill": "attacks",
+   "tags": [
+    "2.5",
+    "2.6",
+    "2.4"
+   ],
+   "lab": null,
+   "goal": "Follow one attack through the whole company, and place a control at every step.",
+   "words": 384
   }
  ]
 }

@@ -12,7 +12,7 @@ The reader knows how to use a phone and a browser, and nothing else.
 
 ## Weeks
 
-Weeks 1 to 10 are written. Every seventh day is a checkpoint with cases. Topics follow the official SY0-801 objectives, version 2.0.
+Weeks 1 to 16 are written. Every seventh day is a checkpoint with cases. Topics follow the official SY0-801 objectives, version 2.0.
 
 | Week | Days | Topics | Objectives |
 |---|---|---|---|

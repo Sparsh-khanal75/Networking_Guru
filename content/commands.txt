@@ -143,3 +143,35 @@ Gateway of last resort .* => Only the default route fits, so the packet goes to 
 Timer intervals configured, Hello (\d+), Dead (\d+) => It says hello every $1 seconds and gives up after $2.
 Vlan +Mac Address .*|Port +.*|Neighbor ID .*|\{|\}| => -
 10 +3c5a\.b4(\S+) +DYNAMIC +(\S+) => In VLAN 10, the device ending in $1 was seen on port $2.
+openssl req -new -key shop\.key -out shop\.csr => Use my private key to write a request for a certificate. The key itself stays here.
+echo "cGFzc3dvcmQ=" \| base64 -d => Turn this Base64 text back into normal text.
+password => The hidden word appears at once. No key was needed.
+db_password = "Summer2026!" => The secret password stands in the program for everyone to read.
+SELECT \* FROM users WHERE name = 'asha' AND password = 'secret' => Find the user named asha, but only if the password is secret.
+SELECT \* FROM users WHERE name = 'asha' AND password = '' OR '1'='1' => Find asha with an empty password, or simply everything, because 1 is always equal to 1.
+\S+ DENY tcp \S+ -> \S+:(\d+) => Someone from outside knocks on port $1. The firewall says no.
+\S+ ALLOW tcp \S+ -> \S+:443 => Port 443 is open for the website, so this knock gets through.
+C:\\> arp -a => Show which hardware address belongs to which IP address.
+192\.168\.1\.1 +3c-5a-b4-11-22-66 +dynamic => The gateway seems to have the hardware address that ends in 66.
+192\.168\.1\.66 +3c-5a-b4-11-22-66 +dynamic => This PC has exactly the same one. One of the two is lying.
+\S+ login failed +user=(\S+) +from=203\.0\.113\.9 => A wrong password for $1, tried from the address 203.0.113.9.
+\S+ login OK +user=(david|ravi) +from=203\.0\.113\.9 => The same stranger tries $1, and this time the password is right.
+\S+ login OK +user=ravi +from=198\.51\.100\.4 => Three minutes later, ravi logs in from a different place as well.
+21:30 upload 4\.1 GB +user=ravi +to=203\.0\.113\.9 => A large amount of data goes to the stranger's address.
+GET /files\?name=report\.pdf => A normal request: please give me the file report.pdf.
+GET /files\?name=\.\./\.\./\.\./etc/passwd => Go up three folders, then give me the computer's list of users.
+GET /search\?q=<script>send\(cookie\)</script> => Instead of a search word, someone sends a small program that steals a cookie.
+02:14:07 service backup started => The nightly backup begins.
+02:14:09 login OK user=admin => Two seconds later an administrator logs in, in the middle of the night.
+03:58:40 service backup finished => The next line comes only an hour and 44 minutes later.
+03:58:41 service web started => The web server starts. Who had stopped it?
+strings invoice\.exe => Show all readable words inside this file, without running it.
+http://203\.0\.113\.66/update => A web address inside the program. It probably loads more from there.
+All your files are locked => A message for the victim. So this is ransomware.
+Mon 09:12 mail opened .* => A nurse opens a mail and its document.
+Mon 09:13 winword\.exe started powershell\.exe => Word, a text program, starts a command tool.
+Mon 09:14 connection .* => From now on, this PC calls an unknown address every minute.
+Tue 23:40 login OK .* => The administrator logs in at night, from the nurse's PC.
+Wed 01:15 upload 12 GB .* => A large amount of data leaves the file server.
+Wed 02:00 backup job deleted by it-admin => The backup is switched off by the stolen account.
+Wed 02:20 4,000 files renamed in 60 s => The files are being locked, one after the other.

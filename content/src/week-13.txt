@@ -1,0 +1,274 @@
+=== 85 | Known weaknesses and how bad they are | threats | 2.1
+GOAL: Read an entry for a known weakness and decide what to repair first.
+EASY: A car maker finds out that a brake can fail. It gives the problem a number and publishes it. Every garage in the world now knows which cars are meant and how urgent it is. Software has the same system. Hundreds of new entries appear every week, so the real skill is choosing.
+## A number for every weakness
+A **CVE** is the public number of one known weakness, such as `CVE-2021-44228`. The first part is the year, the second a running number. Thanks to the number, everyone talks about the same thing.
+A weakness that is attacked before the maker has a repair is called a **zero-day**. The maker had zero days to prepare.
+## How bad is it?
+The **CVSS** score goes from 0 to 10. It answers questions such as: can it be used over the network? Does the attacker need a login? How much damage is possible?
+TABLE|Score;Level|9.0 to 10;Critical|7.0 to 8.9;High|4.0 to 6.9;Medium|0.1 to 3.9;Low
+SEE: Higher is worse. The score describes the weakness itself, not your own company.
+## Why the score is not enough
+TABLE|Weakness;Score;Where;Attacked now?;Order|A;9.8;Test machine without a network;No;Third|B;7.5;Web shop on the Internet;Yes;First|C;8.1;Internal file server;No;Second
+SEE: A has the highest score but comes last. Nobody can reach that machine. B is being attacked today.
+To set the right order, you **prioritize** with three questions:
+- **Likelihood**: is someone already using it? Public lists show weaknesses that are under attack.
+- **Reach**: can an attacker get to it from the Internet?
+- **Damage**: what depends on this machine?
+## Knowing what is coming
+**Threat intelligence** is useful knowledge about attackers: who is active, how they work, which addresses they use. It comes from many places:
+- A **threat feed** is a stream of fresh warnings that your tools read by themselves.
+- Open sources are public: news, blogs, warnings from the authorities. This is called **OSINT**.
+- Companies of one branch, such as banks, share what they see with each other.
+FLOW|The life cycle of intelligence|1. What do we need to know?|2. Collect|3. Clean and sort|4. Analyse|5. Tell the right people|6. Was it useful?
+SEE: After the last box it starts again. Box 1 is the most important: without a question, you only collect noise.
+> The score says how bad a weakness could be. You must find out how bad it is for you.
+DO: Search the web for CVE-2021-44228. Note its score, the program it affects, and whether it was attacked.
+T|CVE|A public number for one known weakness, so that everyone means the same one.
+T|CVSS|A score from 0 to 10 for how severe a weakness is.
+T|Zero-day|A weakness that is attacked before a repair exists.
+T|Threat feed|A stream of current warnings, such as harmful addresses, that tools can read.
+Q|What does the number CVE-2021-44228 stand for?|One publicly known weakness|One known criminal group|A version of a program|A score of how bad an attack was|The number makes sure that everyone means the same weakness.
+Q|A weakness has a CVSS score of 9.8. Which level is that?|Critical|High|Medium|Low|From 9.0 upwards, the level is critical.
+Q|Weakness B scores 7.5 and is being attacked on your web shop. A scores 9.8 on a machine without a network. What do you repair first?|B, because it is reachable and under attack|A, because the higher score always has to come first|A, because it is not used|Neither, until the next year|Reach and real attacks matter more than the bare number.
+Q|Attackers use a weakness that the maker does not know yet. What is it called?|Zero-day|Legacy|Backout|Threat feed|There is no repair, because the maker had zero days to make one.
+Q|What does a CVSS score not tell you?|How important the machine is in your company|How severe the weakness is in general|If the attack works over a network|If the attacker needs a login|Only you know what depends on the machine.
+Q|What is a threat feed?|A stream of fresh warnings for your tools|A list of all staff with weak passwords|A program that repairs weaknesses|A yearly report on paper|A firewall can use it to block harmful addresses at once.
+Q|What is the first step in the life cycle of threat intelligence?|Decide what you need to know|Collect as much as possible|Send a report to everyone|Buy three threat feeds|Without a question, you collect noise.
+Q|Two weaknesses have the same score. One is on a public list of attacked weaknesses. What does this change?|It is more likely to be used, so it comes first|It is well known, so it is surely repaired everywhere|Its score falls to zero|It needs no attention|Likelihood is a good reason to move something up.
+Q|An analyst reads news, blogs and public warnings to learn about attackers. What is this called?|OSINT|CVSS|Key escrow|Fail forward|It is short for intelligence from open sources.
+Q|Why do banks tell each other about attacks they have seen?|The next bank can prepare for the same attack|A bank that shares its data can no longer be attacked|The attackers ask them to|It replaces their own firewalls|Attackers often try the same trick at many companies.
+Q|What does "likelihood" mean when you judge a weakness?|How probable it is that someone uses it|How much damage it would do to the company|How old the affected machine is|How many staff read the report|Together with the damage, it makes the risk.
+Q|A report about attackers arrives six months late. Which quality is missing?|It is no longer current|It has too few pages|It has no CVE number|It comes from a public source|Attackers change addresses and tools quickly, so old warnings help little.
+
+=== 86 | Who attacks, and why | threats | 2.2
+GOAL: Tell the different kinds of attackers apart by what they want and what they can do.
+EASY: A teenager who sprays a wall, a pickpocket and a spy all break the law. But they want different things, and you protect yourself against each in a different way. It is the same with attackers on the Internet.
+TABLE|Attacker;Wants;Skill and money|**Unskilled attacker**;Fun, fame, to try things out;Low, uses ready-made tools|**Hacktivist**;To spread a political message;Low to medium|**Organized crime**;Money;High, works like a company|**Nation-state**;Secrets, influence, war;Very high, has years of time|**Insider**;Revenge or money, or nothing at all;Already has a key|**Competitor**;Your plans and customers;Medium, may pay others|**Terrorist group**;Fear and damage;Differs a lot
+SEE: Look at the second column first. If you know what someone wants, you know what they will go for.
+## The most common and the most patient
+**Organized crime** is the everyday danger. These groups have staff, holidays and even a help desk. They look for easy victims. Good basic protection often sends them next door.
+A **state-sponsored** group is patient. It gets in quietly and stays for months or years. Such a hidden, long attack is called an **advanced persistent threat (APT)**. "Persistent" means that they do not give up.
+## The danger with a key
+An **insider** already has access. There are two kinds:
+- **On purpose**: someone is angry after losing a promotion and copies the customer list.
+- **Unintentional**: someone sends a file to the wrong address or clicks on a false link.
+The second kind is far more common. That is why training matters, and why **least privilege** helps in both cases.
+## Motives
+TABLE|Motive;Example|**Financial gain**;Locking files and asking for money|**Extortion**;"Pay, or we publish your data"|**Espionage**;Reading the mail of a ministry|**Intellectual property**;Stealing the plans of a new engine|**Ideology**;Attacking a company because of its politics|**Notoriety**;Being famous among other attackers|**Revenge**;Deleting files on the last day of work
+SEE: One attack can have two motives. A gang that steals plans and asks for money has both the first and the fourth.
+## How dangerous is a group?
+Three things decide it: **resources** (money, people, time), **sophistication** (how clever their methods are) and whether they are **internal or external**.
+You will rarely know for sure who it was. Attackers leave false tracks on purpose. So use the kind of attacker to plan your protection, not to point at someone.
+> First ask what they want. Then protect that.
+DO: Choose a hospital, a small shop and a maker of aircraft. Which attacker is most likely for each, and what would they want?
+T|Threat actor|The person or group behind an attack.
+T|Advanced persistent threat|A skilled group, often backed by a state, that stays hidden in a network for a long time.
+T|Insider threat|Danger from someone who already has access, on purpose or by mistake.
+T|Hacktivist|Someone who attacks computers to spread a political or social message.
+Q|A group locks a company's files and demands money. Which kind of attacker is most likely?|Organized crime|Hacktivist|Competitor|Unskilled attacker|Money is the aim, and the method is professional.
+Q|A website is replaced by a political slogan. Who was probably behind it?|A hacktivist|A nation-state spy|An insider by mistake|A competitor|They want attention for a message, not money.
+Q|Spies stay unnoticed in the network of a ministry for two years. What is this called?|Advanced persistent threat|Unintentional insider|Zero-day|Defense in depth|Hidden, patient and well equipped are its marks.
+Q|An employee sends a salary list to the wrong address. What is this?|An unintentional insider threat|Espionage by a competitor|Hacktivism|Organized crime|There was no bad intention, but the harm is real.
+Q|Which attacker uses mostly ready-made tools without understanding them?|The unskilled attacker|The nation-state|The advanced persistent threat|Organized crime|They can still do damage, because the tools are good.
+Q|An angry administrator deletes files on the last day of work. What is the motive?|Revenge|Espionage|Ideology|Notoriety|The aim is to hurt the former employer.
+Q|What makes an insider especially dangerous?|They already have access and know the place|They always know more about computers than outsiders|They have the most expensive tools|They come from another country|Many protections only look outwards.
+Q|Which company should worry most about the theft of intellectual property?|A maker of new medicines|A car park|A hairdresser|A library|Its research is worth a great deal to competitors and states.
+Q|Good basic protection often makes criminals go elsewhere. Why?|They look for easy money|They are afraid of all passwords|They may attack only once a year|They only attack broken computers|If your door is locked, the next one may be open.
+Q|What describes a state-sponsored group best?|Much money, much time, great skill|Little time, simple tools and quick money|Only one person, no plan|Always wants quick cash|It can prepare for months and does not need a quick success.
+Q|Why should you be careful before saying who carried out an attack?|Attackers lay false tracks|Attackers always sign their work|The address shows the exact person|Only insiders can attack|A language or an address can be faked.
+Q|Which measure helps against both kinds of insider?|Least privilege|A higher fence|A wildcard certificate|A faster Internet line|Someone who can open little can also harm little, by intent or by mistake.
+
+=== 87 | Danger in your inbox | threats | 2.3
+GOAL: Recognise the ways an attack arrives in a message, a picture or a file.
+EASY: A burglar rarely breaks through a wall. They ring the bell and say, "Parcel for you." You open the door yourself. Most computer attacks start the same way: with a friendly message.
+The way an attack comes in is called a **threat vector**. Over the next days you will meet them all. Today: everything that lands in front of you as a message.
+## Every kind of message
+TABLE|Way in;Typical text;Why it works|E-mail;"Your invoice is overdue";Looks like daily work|**SMS** and **RCS**;"Your parcel is waiting, click here";Short, on the phone, no way to check|**Instant messaging**;"Hi mum, this is my new number";Feels personal|**Collaboration** tools;"Please sign in again to see this file";Seems to come from inside the company
+SEE: The second column changes every year. The last column stays: each one uses trust or hurry.
+**RCS** is the newer form of SMS, with pictures and a sender logo. The logo looks trustworthy, but that alone does not prove who it is.
+## Pictures and codes
+A **QR code** is a link you cannot read. Someone can stick a false one over the real one on a parking meter. Your phone then opens a false payment page. Check the address before you type anything.
+Another trick is a false **CAPTCHA**. You know the real one: "Click on all traffic lights." The false one says: "To prove you are human, press these keys." The keys start a harmful command. A real CAPTCHA **never** asks you to press keys or paste a command.
+## Files
+TABLE|File;What can hide in it|Word or Excel file;A **macro**: a small program inside the document|**PDF**;A link to a false login page|**RTF**, an old text format;Code that attacks an old Word version|ZIP with a password;Anything. The virus scanner cannot look inside
+SEE: The last row is sneaky. The password is in the mail, so you can open it, but the scanner cannot.
+Office programs now block macros from the Internet. That is why a false document says: "Please click Enable content." Do not.
+## How to stop at the door
+FLOW|Before you click|Did I expect this?|Is there hurry or fear?|What is the real address?|If in doubt: ask by another way
+SEE: Go through the boxes in order. The last one helps most: call the person on a number you already know.
+> A message that makes you hurry is a message to read twice.
+DO: Open your spam folder, without clicking on links. Find three messages and name the trick in each: trust, hurry or fear.
+T|Threat vector|The way by which an attack reaches its victim.
+T|Macro|A small program inside an office document. It can be useful or harmful.
+T|CAPTCHA|A small test that shows you are human. False ones ask you to run a command.
+Q|What is a threat vector?|The way an attack comes in|The person who attacks|The damage after an attack|The score of a weakness|An e-mail, a USB stick and an open port are examples.
+Q|A page says: "To prove you are human, press Windows + R and paste this text." What is it?|A false CAPTCHA that runs a harmful command|A new and stricter kind of CAPTCHA|A normal update of the browser|A check by your Internet provider|A real test never asks you to run something on your computer.
+Q|A sticker with a new QR code is on a parking meter. What is the risk?|It leads to a false payment page|It makes the meter run faster|It copies your fingerprint|It turns off the camera|You cannot read a QR code, so check the address it opens.
+Q|A Word file says "Click Enable content to read this". What happens if you click?|A macro in the file can run|The file becomes smaller|The text is encrypted|The sender gets a receipt only|The macro may load harmful software.
+Q|Why do attackers send a ZIP file with a password in the mail text?|Scanners cannot look inside it|It makes the file load faster|The law demands a password|It proves who the sender is|You can open it, but the protection at the door cannot.
+Q|An SMS says your parcel is waiting and gives a link. What is safest?|Open the shop's own app or site yourself|Click the link quickly before it expires|Answer and ask if the message is real|Forward it to all your friends|You then use an address that you already trust.
+Q|A chat message from "a colleague" asks you to sign in again to open a file. Why is this dangerous?|It seems to come from inside, so you trust it|A chat cannot be encrypted, so everyone reads the link|Files in a chat are always harmful|Signing in twice deletes the file|The account of the colleague may have been stolen.
+Q|What do most harmful messages have in common?|They create hurry, fear or trust|They are always badly written|They arrive only at night|They contain no links at all|Good language is no proof any more, since attackers use good tools.
+Q|You get a strange payment request from your boss by mail. What do you do?|Call the boss on a number you know|Answer the mail and ask|Pay at once, bosses do not wait|Ask the number in the mail|If the mail is false, everything in it is false too.
+Q|What can hide behind a link in a PDF?|A false login page|A faster printer|A new IP address for you|A longer battery life|The PDF looks harmless, but the page asks for your password.
+Q|Why is an old text format such as RTF still used in attacks?|It can use weaknesses in old Word versions|It cannot be checked by any scanner at the door|It is always encrypted|It contains no text|Updated programs are protected, old ones are not.
+Q|A message in RCS shows the logo of your bank. Is it real?|Not certain, the logo alone proves nothing|Yes, logos cannot be copied|Yes, because the phone company checks every single sender|No, banks never have logos|Go to the bank's own app instead of using the message.
+
+=== 88 | Danger in browser and network | threats | 2.3
+GOAL: Find the weak spots in browsers, remote access and the tools that are already on a computer.
+EASY: You close the front door. But the window in the bathroom is open, and the ladder is in the garden. Attackers love things that are already there. Today you look for open windows and ladders on a computer.
+## The browser knows everything
+Your whole working day goes through the browser. So it is a rich target:
+- A **browser extension** is a small helper you add. It may read every page you open. Even a good one can be sold to a bad owner and change overnight.
+- A **password manager** is a very good idea. But it holds all keys in one place. Protect it with a long password and a second proof.
+- A **session token** is like a wristband at a festival. After login, the site gives your browser one, so you need not log in for every page. Whoever steals the band gets in without a password.
+FLOW|Stealing the wristband|You log in with password and code|The site gives your browser a token|A harmful program copies the token|The attacker is in, with no login at all
+SEE: Follow the arrows. The attacker never needed your password or your code. Logging out makes the token useless.
+## Doors for remote work
+Some programs let you control a computer from far away. **Remote desktop** shows you the screen of another PC. **VNC** does the same. If such a door stands open to the Internet, attackers will knock within hours.
+TABLE|Open door;Port|Remote desktop (RDP);3389|VNC;5900|SSH;22|Telnet, old and unencrypted;23
+SEE: You know these numbers from week 4. None of these ports should be open to the whole Internet. Put them behind a VPN.
+Other weak spots in the network are default passwords, open ports nobody needs, and Wi-Fi without good protection.
+## Living off the land
+A soldier who eats what grows in the forest needs no supplies. Attackers do this too. They use tools that every Windows already has, such as **PowerShell**. This is called **living off the land**.
+Why? The virus scanner looks for strange programs. PowerShell is not strange. So do not only ask **what** runs. Ask **who** started it, **when** and **why**. PowerShell started by Word at 3 a.m. is an alarm.
+## The device itself
+- A program that is not updated has known holes.
+- A device nobody manages gets no updates at all.
+- Work files on a private laptop leave the company's protection.
+> Do not only look for foreign tools. Look for normal tools at unusual moments.
+DO: Open the list of extensions in your browser. Remove each one you did not use this month. What may the others read?
+T|Session token|A value that shows a website you are already logged in. Whoever has it is treated as you.
+T|Browser extension|A small extra program inside the browser. It can often read the pages you visit.
+T|Living off the land|Attacking with tools that are already on the computer, so nothing looks foreign.
+Q|An attacker is in your mail account, but your password and code are still secret. What was probably stolen?|The session token|The IP address|The screen lock|The public key|With the token, the site believes you are already logged in.
+Q|What should you do if you fear that a session token was stolen?|Log out of all devices|Clean the keyboard|Restart the router|Buy a new monitor|This makes the old tokens useless. Then change the password.
+Q|A useful browser extension was sold to a new owner. Why is this a risk?|It can now read your pages for someone else|It loses its rights and stops working on most pages|It changes your Internet provider|It makes the computer older|The rights you gave it stay, but the owner is a stranger.
+Q|Remote desktop is open to the whole Internet. What is the best first step?|Close it and put it behind a VPN|Give it a nicer picture|Allow more users to log in|Move it to another room|Fewer people can then reach the door at all.
+Q|What does "living off the land" mean?|Using tools that are already there|Attacking farms and food companies|Hiding in the server room|Buying tools from other criminals|Such tools do not look foreign, so scanners often miss them.
+Q|Word starts PowerShell at 3 a.m. How do you judge this?|Very suspicious, Word has no reason to do so|Normal, PowerShell is part of Windows|Normal, all updates come at night|Harmless, because no new file appeared|The tool is normal, but the starter and the time are not.
+Q|Is a password manager a good idea, although it holds all passwords?|Yes, if it is protected with a second proof|No, paper on the monitor is safer|No, one short password for all is better|Yes, and it needs no protection|Unique, long passwords are worth much more than the small risk.
+Q|Which port belongs to remote desktop on Windows?|3389|5900|22|53|VNC uses 5900, SSH uses 22 and DNS uses 53.
+Q|Which of these makes a browser extension less risky?|Few rights and a known maker|A large and colourful icon|A long list of functions|Being offered free of charge|What it is not allowed to read, it cannot pass on.
+Q|A laptop is not managed by anyone. What is the main danger?|It gets no updates and no checks|It uses too much electricity|It cannot connect to Wi-Fi|It has too many cables|Known holes stay open, and nobody notices.
+Q|Why do attackers like PowerShell so much?|It is on every Windows PC and very powerful|It hides every command from the logs of the computer|It was forbidden by Microsoft|It makes the PC silent|A trusted tool that can do almost everything is ideal for them.
+Q|A new camera was put on the network with the password "admin". Which weak spot is this?|Default password|Session token|Living off the land|Threat feed|Such passwords are in public lists. Change them before you connect a device.
+
+=== 89 | Danger through others: suppliers, sticks and people | threats | 2.3
+GOAL: See how attackers reach you through a supplier, a USB stick or a friendly face.
+EASY: You lock your house well. But the cleaning company has a key, and its van is not locked. Now your safety depends on a van you have never seen. Companies depend on hundreds of such vans.
+## The supply chain
+Your **supply chain** is everyone who delivers something to you: programs, devices, services. An attacker who cannot reach you tries one of them.
+TABLE|Way in;What happens|**Managed service provider**;It looks after the computers of 100 customers. One break-in opens 100 doors|Software maker;A harmful piece is hidden in a normal update|**SaaS**, a program used in the browser;Your data is at the provider, so its leak is your leak|**Contractor**;A person from outside gets an account, and nobody ever removes it|Device maker;A device is changed before it reaches you
+SEE: In each row you did nothing wrong. That is why you must choose and check your suppliers.
+This is not theory. In 2020, a harmful piece was hidden in an update of the program SolarWinds. About 18,000 customers installed it, because updates are a good thing to do.
+FLOW|One break-in, many victims|Attacker gets into a software maker|Hides code in the next update|The maker signs the update|Thousands install it|Attacker chooses the best victims
+SEE: Look at the third box. The signature was real, because the attack came before the signing.
+## The found USB stick
+A **malicious USB** stick lies in the car park, with "Salaries" written on it. Curious people plug it in. Some sticks carry a harmful file. Others pretend to be a **keyboard** and type commands in one second.
+Never plug in a stick you found. Give it to the IT team.
+## The friendly face
+People are the oldest way in. The attacker plays a role. This is **impersonation**:
+- "I am from the IT team, I need your password quickly."
+- "I am the new technician, can you let me into the server room?"
+- "This is your boss. Buy ten gift cards, I will explain later."
+All use the same levers: **authority**, **hurry**, **fear** and **helpfulness**. You do not have to be stupid to fall for it. You only have to be busy.
+A **watering hole** attack uses your habits. Lions wait where the animals drink. Attackers infect a website that all people of one trade visit, and wait.
+> You are only as safe as the people you give a key to.
+DO: List five companies that hold your data or have access to your devices. What could happen to you if one of them is hacked?
+T|Supply chain|All companies and people whose products or services you rely on.
+T|Managed service provider|A company that looks after the computers of many other companies.
+T|Impersonation|Pretending to be someone else to gain trust.
+T|Watering hole|A website that a certain group visits often, infected to catch that group.
+Q|A company that looks after 80 clinics is hacked. Why is this so serious?|It has access to all 80 networks|Clinics have no computers of their own|Its own website is offline|Clinics must pay for the repair|One break-in at a managed service provider opens many doors.
+Q|A harmful piece of code comes with a normal, signed update. Which kind of attack is this?|Supply chain attack|Watering hole attack|Brute force attack|Insider by mistake|The attacker got in at the maker, before the update was signed.
+Q|You find a USB stick in the car park. What do you do?|Give it to the IT team without plugging it in|Plug it in briefly, but only to find out whose it is|Plug it in on a colleague's PC|Take it home and try it there|It may act as a keyboard and type commands at once.
+Q|A caller says he is from the IT team and needs your password. What do you do?|Refuse and call the IT team yourself|Give it, because IT may ask for it|Give only the first half|Ask him to call again tomorrow|Real IT staff never need your password.
+Q|Attackers infect a forum that only pilots use. What is this called?|Watering hole|Malicious USB|Session theft|Tailgating|They wait where their victims come by themselves.
+Q|A contractor finished work six months ago. The account still works. What went wrong?|Access was not removed at the end|The password was too long|The contractor was too friendly|The account was used too rarely|Every account from outside needs an end date.
+Q|Why did a signature not protect against the harmful SolarWinds update?|The code was hidden before the maker signed it|The update had no signature, but nobody noticed that|The customers ignored a warning|Signatures work only for documents|A signature proves who sent it, not that the sender was not hacked.
+Q|Which lever does this sentence use: "Your account will be deleted in ten minutes"?|Hurry and fear|Helpfulness|Friendship|Curiosity|Under pressure, people check less.
+Q|Some USB sticks are harmful although they contain no file. How?|They pretend to be a keyboard|They make the PC too warm|They delete themselves at once|They change the time zone|The PC trusts keyboards, so the stick can type commands.
+Q|Your customer data is with a SaaS provider that gets hacked. Who has the problem?|You too, because it is your customers' data|Only the provider, because the data is on its servers|Only the customers|Nobody, if there is a contract|You chose the provider, and your customers trusted you.
+Q|What helps most against a false boss who wants gift cards?|A rule: check every unusual payment by phone|A filter that blocks every mail with the word "boss"|A longer e-mail address|A sign at the front door|A fixed rule takes the pressure away from one person.
+Q|What should you ask a supplier before you give them access?|How they protect it and when it ends|How many cars they own|Which browser they like best|How old their office is|Access from outside needs limits and an end.
+
+=== 90 | Danger in things, buildings and the air | threats | 2.3
+GOAL: Find the weak spots in cameras, machines, doors and radio signals.
+EASY: When you think of a computer, you think of a laptop. But a doorbell with a camera is a computer too. So are a printer, a lift and a pump in a water plant. Each of them can be attacked, and hardly anyone looks after them.
+## Small devices everywhere
+**IoT** means everyday things with a network connection: a **camera**, a lamp, a heating control, a **printer**. Their problems are always the same:
+- The password from the factory is never changed.
+- There are no updates, or nobody installs them.
+- Nobody knows that the device exists.
+A printer sounds harmless. But it stores copies of what it printed, and it stands in the same network as the servers.
+## Machines that move things
+**Operational technology (OT)** controls real machines: pumps, robots, power stations. Here, the order of the three wishes is different.
+TABLE|;Office computer;Machine in a factory|Most important;Keep data secret;Keep running, hurt nobody|Lifetime;About 4 years;20 years and more|Updates;Every month;Perhaps once a year, in a planned break|Restart;Annoying;May stop the whole plant
+SEE: Compare the columns. You cannot treat a pump like a laptop. So you separate its network instead.
+## Doors and bodies
+An attacker who stands in your server room needs no clever trick. So buildings need care too.
+- An **access vestibule** is a small room with two doors. The second opens only when the first is closed. So only one person gets in at a time.
+- A **biometric** check uses your body: finger, face or eye. It is convenient, but not perfect. You also cannot change your finger if its data is stolen.
+- Some door cards can be copied by walking past you with a reader.
+## Signals in the air
+Radio does not stop at your wall.
+TABLE|Signal;Reach;What can happen|**Bluetooth**;About 10 metres;Strangers connect, or steal data from an old phone|**NFC**, used for card payments;A few centimetres;Someone holds a reader close to your pocket|Wi-Fi;Up to 100 metres;A false access point with a well-known name
+SEE: The shorter the reach, the closer the attacker must come. But a strong antenna can stretch the first and the last row.
+Switch off what you do not use. A device that does not answer cannot be attacked by radio.
+FLOW|A plan for all small devices|Find them all|Change the password|Update them|Put them in their own network|Remove what nobody needs
+SEE: The first box is the hardest. You cannot protect a device that you do not know about.
+> Everything with a plug and a network is a computer, and someone must look after it.
+DO: Look at the device list in your home router. Can you name every entry? Find out who each unknown one is.
+T|IoT|Everyday things with a network connection, such as cameras, lamps and door locks.
+T|Operational technology|Computers that control real machines, such as pumps, robots and power stations.
+T|Access vestibule|A small room with two doors, of which only one opens at a time.
+T|Biometric|Using a part of the body, such as a finger or face, to prove who someone is.
+Q|Which wish of security comes first for the control of a water pump?|Availability|Confidentiality|Non-repudiation|Accounting|It must keep running safely. Its data is hardly secret.
+Q|A machine from 2004 cannot be updated. How do you protect it?|Put it in its own separate network|Connect it to the office Wi-Fi|Restart it every day at noon|Install a modern browser on it|If nobody can reach it, its old weaknesses matter less.
+Q|Why can a printer be interesting for an attacker?|It stores documents and stands inside the network|It has more computing power than most of the servers|It is always connected to the power|It prints false money|It is a computer that hardly anyone watches.
+Q|What does an access vestibule prevent?|Two people entering on one card|Someone copying a card from close by|The copying of files|Noise from the machines|Only one of the two doors opens at a time.
+Q|What is a special problem if biometric data is stolen?|You cannot change your finger|You must buy a new phone|The data is too large to delete|It is valid for one day only|A password can be replaced, a body part cannot.
+Q|How close must an attacker usually be for NFC?|A few centimetres|About 10 metres|About 100 metres|It works from anywhere|That is why it is used for payments.
+Q|You do not use Bluetooth on your work phone. What is sensible?|Switch it off|Leave it visible for others|Give it a funny name|Connect it to every speaker|What does not answer cannot be attacked.
+Q|A Wi-Fi called "Hotel Guest" has a strong signal in the car park, although the hotel is closed. What may it be?|A false access point|A biometric reader|An access vestibule|A broken printer|Anyone can copy a well-known name.
+Q|What is the first step in protecting small devices?|Know which ones you have|Buy newer ones|Paint a number on them|Print their manuals|Unknown devices get no updates and no checks.
+Q|What do many harmful networks of hacked cameras have in common?|The factory password was never changed|The cameras were too expensive|They filmed in black and white|They were not connected|Attackers try the known factory passwords automatically.
+Q|Why can you not simply install updates on a factory robot at noon?|A restart may stop the whole plant|Robots do not contain any software|Updates work only on Sundays|Noon is a bad time for the Internet|Changes to such machines need a planned break.
+Q|Smart lamps are in the same network as the salary server. What is the better design?|Give the lamps their own network|Give the lamps a fixed address only|Remove the salary server|Connect the lamps by cable to the server|A hacked lamp then cannot reach the server.
+
+=== 91 | Checkpoint: how did they get in? | threats | 2.1,2.2,2.3
+GOAL: Read four short stories and name the attacker, the motive, the way in and the best protection.
+EASY: A detective asks the same questions every time: Who? Why? How did they get in? What could have stopped them? Today you are the detective.
+## Four cases
+TABLE|Case;What happened|1;A nurse clicks on "Your shift plan" in a mail. Next day all files are locked, and a note demands money|2;A maker of turbines finds a hidden visitor. It has been copying plans for 14 months|3;A town's website shows a slogan against a new road|4;A former employee logs in from home and deletes the customer list
+SEE: For each case, name the attacker, the motive and the way in. Then read on.
+TABLE|Case;Attacker;Motive;Way in|1;Organized crime;Money;Message|2;Nation-state or competitor;Espionage;Not known yet|3;Hacktivist;Ideology;Weak web server|4;Insider;Revenge;Old account
+SEE: Compare with your own answers. Case 2 is an **advanced persistent threat (APT)**: skilled, patient and hidden. For the way in, "not known yet" is an honest answer. Good detectives do not guess.
+## The best protection for each
+- Case 1: training, blocked macros and a backup that the attacker cannot reach.
+- Case 2: watch what leaves the network, and look for normal tools at unusual times.
+- Case 3: update the web server. The score was 7.5 and it was on the Internet, so it should have come first.
+- Case 4: remove accounts on the last day of work.
+## A chain, not a moment
+FLOW|Case 1, step by step|Mail arrives|Nurse clicks|Program starts|It spreads to the server|Files are locked
+SEE: There are five boxes, so there were five chances to stop it. The click was only one of them.
+Never blame only the person who clicked. If one click can stop a hospital, the other layers were missing.
+> Ask at every step: what could have stopped it here?
+DO: Take a real attack from the news. Write one line each: who, why, how they got in, and what would have stopped it.
+T|Attack chain|The steps of an attack, one after the other. Breaking any of them stops it.
+T|Initial access|The moment and the way in which an attacker first gets in.
+T|Attack surface|All the places where someone could try to get in.
+Q|A former employee deletes data with an account that still works. Which protection was missing?|Removing accounts on the last day|A stronger Wi-Fi signal|A public list of weaknesses|A second web server|Without the account, there was no way in.
+Q|Plans for a turbine are copied quietly for 14 months. Which motive fits best?|Espionage|Notoriety|Revenge|Fun|The visitor wanted knowledge and did not want to be noticed.
+Q|What does the word attack surface mean?|All places where someone could get in|The size of the server room|The number of attackers per day|The damage in money|Each closed port and removed device makes it smaller.
+Q|One click by a nurse stops a whole hospital. What is the right conclusion?|Several layers of protection were missing|Only the nurse is to blame|Hospitals should not use e-mail|The click could not happen elsewhere|People make mistakes, so one mistake must not be enough.
+Q|A web server has a hole with score 7.5 and stands on the Internet. A PC without a network has one with 9.8. Which comes first?|The web server|The PC without a network|Both must wait|The one with the older number|Reach and likelihood decide, not only the score.
+Q|Someone calls the help desk as "the director on holiday" and asks for a new password. Which trick is this?|Impersonation|Watering hole|Living off the land|Zero-day|The caller plays a role and uses authority.
+Q|An attacker uses only PowerShell and other built-in tools. What should the defenders look at?|Who starts the tools, when and why|The colour of the program's icon|The size of the hard disk|The age of the computer|The tools are normal, so only their use can look strange.
+Q|A company was attacked through the firm that repairs its heating. What was the way in?|Supply chain|Biometrics|CAPTCHA|SMS|The access of a supplier was used.
+Q|Which attacker is most likely to give up if your basic protection is good?|A criminal looking for easy money|A state-sponsored spy|An angry insider|An advanced persistent threat|There are easier victims elsewhere.
+Q|A case report says: "The way in is not known yet." How do you judge that?|It is honest, and the search goes on|It is useless and should be deleted|It proves that there was no attack|It means that an insider did it|Guesses lead the search in the wrong direction.
+Q|Which step of an attack chain should you break?|Any one, since each can stop it|Only the last one|Only the first one|None, a chain cannot be broken|The earlier the better, but every step is a chance.
+Q|How does a threat feed help in case 1?|The mail filter may already know the harmful address|It gives the clinic the key to unlock the files afterwards|It trains the nurse in the evening|It pays the attackers|Others may have seen the same attack a day earlier.
