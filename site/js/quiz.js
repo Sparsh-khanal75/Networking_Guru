@@ -1,5 +1,5 @@
 // Question runner used by daily assessments, adaptive practice and mock exams.
-import { esc, fmt, pct, $, index, loadAll } from './ui.js';
+import { esc, fmt, pct, $, index, hue, loadAll } from './ui.js';
 import * as store from './store.js';
 
 const KEY = 'packet-shield:session';
@@ -29,7 +29,7 @@ export const leave = () => { clearInterval(clock); removeEventListener('keydown'
 const options = (q, chosen, reveal) => `<fieldset class="opts"><legend class="sr">Choose one answer</legend>${q.o.map((o, i) => {
   const cls = reveal ? (i === q.a ? 'right' : i === chosen ? 'wrong' : 'dim') : '';
   const note = reveal ? (i === q.a ? 'Correct' : i === chosen ? 'Your answer' : '') : '';
-  return `<label class="opt ${cls}"><input type="radio" name="opt" value="${i}" ${chosen === i ? 'checked' : ''} ${reveal ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${fmt(o)}</span>${note ? `<em>${note}</em>` : ''}</label>`;
+  return `<label class="opt c${[0, 1, 5, 3][i]} ${cls}"><input type="radio" name="opt" value="${i}" ${chosen === i ? 'checked' : ''} ${reveal ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${fmt(o)}</span>${note ? `<em>${note}</em>` : ''}</label>`;
 }).join('')}</fieldset>`;
 
 let act = {};
@@ -118,7 +118,7 @@ function result(root) {
   const missed = qs.map((q, i) => [q, R.picks[i]]).filter(([q, p]) => p !== q.a);
   root.innerHTML = `<div class="quiz"><p class="crumb">${esc(R.title)}</p><h1 tabindex="-1">${n} of ${qs.length} correct</h1>
     <p>${score >= 0.85 ? 'Solid. These questions will come back later, spaced further apart.' : score >= 0.6 ? 'Good base. The ones you missed will return tomorrow in Practice.' : 'Reread the lesson before moving on. The ones you missed will return tomorrow in Practice.'}</p>
-    <div class="list">${Object.entries(group).map(([k, [a, b]]) => `<div class="mrow"><span>${esc(index().skills[k])}</span>${store && meterHTML(a / b, `${a} of ${b}`)}<span class="mono">${a}/${b}</span></div>`).join('')}</div>
+    <div class="list">${Object.entries(group).map(([k, [a, b]]) => `<div class="mrow ${hue(k)}"><span><i class="chip"></i>${esc(index().skills[k])}</span>${store && meterHTML(a / b, `${a} of ${b}`)}<span class="mono">${a}/${b}</span></div>`).join('')}</div>
     <p class="row">${R.kind === 'day' ? (index().days[R.day] ? `<a class="btn" href="#day-${R.day + 1}">Go to day ${R.day + 1}</a>` : '<a class="btn" href="#practice">Open practice</a>') : '<a class="btn" href="#practice">Back to practice</a>'}<a class="btn ghost" href="#today">Today</a></p>
     ${missed.length ? `<h2>What you missed</h2><div class="list">${missed.map(([q, p]) => `<details class="miss"><summary>${fmt(q.q)}</summary><p>${p == null ? 'You did not answer.' : `You chose: ${fmt(q.o[p])}`}</p><p><b>${fmt(q.o[q.a])}</b></p><p>${fmt(q.why)}</p><p class="small"><a href="#day-${q.id.split('-')[0]}">Reread day ${q.id.split('-')[0]}</a></p></details>`).join('')}</div>` : ''}</div>`;
   $('h1', root).focus({ preventScroll: true });

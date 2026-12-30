@@ -1,5 +1,5 @@
 // Router and page views.
-import { esc, fmt, $, $$, pct, meter, loadIndex, index, loadDay, loadWeek, loadAll, readyWeeks, estimate, lessonBody } from './ui.js';
+import { esc, fmt, $, $$, pct, meter, loadIndex, index, loadDay, loadWeek, loadAll, readyWeeks, estimate, lessonBody, hue, PHASE_HUES } from './ui.js';
 import * as store from './store.js';
 import * as quiz from './quiz.js';
 import subnet from './labs/subnet.js';
@@ -11,7 +11,22 @@ import capture from './labs/capture.js';
 import tickets from './labs/tickets.js';
 
 const LABS = [journey, subnet, sw, tickets, tcp, capture, dns];
-const LATER = [['Route lookup', 44, 'Longest prefix match against a real routing table.'], ['ACL and firewall rules', 51, 'Order rules, send test packets and find the shadowed line.'], ['Cryptography bench', 80, 'Hash, encrypt and tamper with messages in the browser.'], ['SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
+const LATER = [['route', 'Route lookup', 44, 'Longest prefix match against a real routing table.'], ['acl', 'ACL and firewall rules', 51, 'Order rules, send test packets and find the shadowed line.'], ['crypto', 'Cryptography bench', 80, 'Hash, encrypt and tamper with messages in the browser.'], ['soc', 'SOC console', 146, 'Triage alerts from real-looking logs and map them to ATT&CK.']];
+// Small line drawings, one for each lab.
+const ART = {
+  journey: '<path d="M52 59h166"/><rect x="26" y="44" width="30" height="30" rx="3"/><rect x="82" y="50" width="30" height="18" rx="3"/><circle cx="146" cy="59" r="15"/><rect x="194" y="40" width="30" height="38" rx="3"/><path d="M200 50h18M200 59h18M200 68h18"/>',
+  subnet: '<rect x="40" y="30" width="170" height="22"/><path d="M125 30v22"/><rect x="40" y="62" width="82" height="22"/><path d="M81 62v22"/><rect x="128" y="62" width="82" height="22" fill="currentColor"/>',
+  switch: '<rect x="45" y="40" width="160" height="38" rx="4"/><path d="M60 52h14v14H60zM84 52h14v14H84zM108 52h14v14h-14zM132 52h14v14h-14zM156 52h14v14h-14zM180 52h14v14h-14zM67 78v18M139 78v18M115 40V22"/>',
+  tickets: '<rect x="55" y="24" width="140" height="72" rx="5"/><path d="M55 40h140M70 56l12 9-12 9M92 76h30"/>',
+  tcp: '<path d="M75 20v80M175 20v80M75 34l100 12M165 40l10 6-11 5M175 58L75 70M85 63l-10 7 11 4M75 82l100 12M165 88l10 6-11 5"/>',
+  capture: '<path d="M30 59h26l10-28 16 56 16-44 12 26 10-10h22"/><circle cx="178" cy="54" r="22"/><path d="M194 70l20 20"/>',
+  dns: '<circle cx="125" cy="28" r="9"/><circle cx="80" cy="60" r="9"/><circle cx="170" cy="60" r="9"/><circle cx="55" cy="94" r="8"/><circle cx="105" cy="94" r="8"/><path d="M118 34L87 54M132 34l31 20M75 68l-15 19M85 68l14 18"/>',
+  route: '<circle cx="60" cy="59" r="13"/><path d="M73 59h32M105 59l45-28h40M105 59h85M105 59l45 28h40M182 25l9 6-9 6M182 53l9 6-9 6M182 81l9 6-9 6"/>',
+  acl: '<rect x="65" y="22" width="120" height="18"/><rect x="65" y="50" width="120" height="18" fill="currentColor"/><rect x="65" y="78" width="120" height="18"/><path d="M46 26l4 5 8-9M46 54l10 10M56 54L46 64M46 82l4 5 8-9"/>',
+  crypto: '<rect x="98" y="54" width="54" height="40" rx="4"/><path d="M108 54V42a17 17 0 0 1 34 0v12M125 68v12"/>',
+  soc: '<path d="M125 18l38 14v26c0 20-16 34-38 42-22-8-38-22-38-42V32zM108 58l12 12 22-24"/>'
+};
+const picture = id => `<svg viewBox="0 0 250 118" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ART[id]}</svg>`;
 const TOTAL = 168, main = $('main');
 const st = () => store.state();
 const doneDay = n => st().days[n]?.done;
@@ -27,8 +42,8 @@ const skillStats = qs => { const g = {}; qs.forEach(q => (g[q.sk] ||= []).push(q
 // The course drawn as one packet: phases are header fields, weeks are columns, days are cells.
 function courseMap() {
   const now = nextDay(), I = index();
-  return `<div class="map"><div class="phases">${I.phases.map((p, i) => `<a href="#week-${p.from}" class="f${i % 5}" style="grid-column:span ${p.to - p.from + 1}"><b>${esc(p.name)}</b><span>Weeks ${p.from} to ${p.to}</span></a>`).join('')}</div>
-    <div class="cells" role="img" aria-label="${I.days.filter(d => doneDay(d.day)).length} of ${TOTAL} days completed, ${I.days.length} days ready to study">${Array.from({ length: 24 }, (_, w) => `<div>${Array.from({ length: 7 }, (_, d) => { const n = w * 7 + d + 1, r = ready(n), s = score(n); return `<i class="${doneDay(n) ? (s >= 0.8 ? 'd3' : s >= 0.6 ? 'd2' : 'd1') : r ? 'rdy' : ''} ${n === now ? 'now' : ''}" title="Day ${n}${r ? ': ' + esc(r.title) : ', not written yet'}${doneDay(n) ? ', ' + pct(s) : ''}"></i>`; }).join('')}</div>`).join('')}</div>
+  return `<div class="map"><div class="phases">${I.phases.map((p, i) => `<a href="#week-${p.from}" class="${PHASE_HUES[i]}" style="grid-column:span ${p.to - p.from + 1}"><b>${esc(p.name)}</b><span>Weeks ${p.from} to ${p.to}</span></a>`).join('')}</div>
+    <div class="cells" role="img" aria-label="${I.days.filter(d => doneDay(d.day)).length} of ${TOTAL} days completed, ${I.days.length} days ready to study">${Array.from({ length: 24 }, (_, w) => `<div class="${PHASE_HUES[I.phases.findIndex(p => w + 1 <= p.to)]}">${Array.from({ length: 7 }, (_, d) => { const n = w * 7 + d + 1, r = ready(n), s = score(n); return `<i class="${doneDay(n) ? (s >= 0.8 ? 'd3' : s >= 0.6 ? 'd2' : 'd1') : r ? 'rdy' : ''} ${n === now ? 'now' : ''}" title="Day ${n}${r ? ': ' + esc(r.title) : ', not written yet'}${doneDay(n) ? ', ' + pct(s) : ''}"></i>`; }).join('')}</div>`).join('')}</div>
     <p class="small legend"><span><i class="now"></i>Next</span><span><i class="rdy"></i>Ready to study</span><span><i class="d1"></i>Under 60%</span><span><i class="d2"></i>60 to 79%</span><span><i class="d3"></i>80% or more</span></p></div>`;
 }
 
@@ -41,10 +56,10 @@ const views = {
     main.innerHTML = `<section class="hero"><h1 tabindex="-1">Understand the network. Defend the system.</h1>${courseMap()}
       <dl class="nums"><div><dt>Study days</dt><dd>${TOTAL}</dd></div><div><dt>Questions planned</dt><dd>${(TOTAL * 12).toLocaleString('en')}</dd></div><div><dt>Weeks</dt><dd>24</dd></div><div><dt>Written so far</dt><dd>${I.report.days} days</dd></div></dl></section>
       ${run ? `<p class="note">You have an assessment in progress: ${esc(run.title)}. <a href="#quiz">Continue it</a></p>` : ''}
-      <div class="cols wide"><section class="panel today">${d ? `<p class="small">Day ${n}, about ${estimate(d)} minutes</p><h2>${esc(d.title)}</h2><p>${esc(d.goal)}</p>
+      <div class="cols wide"><section class="panel today ${d ? hue(d.skill) : 'c0'}">${d ? `<p class="small">Day ${n}, about ${estimate(d)} minutes</p><h2>${esc(d.title)}</h2><p>${esc(d.goal)}</p>
         <ol class="steps">${steps.map(([l, v], i) => `<li class="${v ? 'ok' : i === left ? 'cur' : ''}">${l}<span>${v ? 'Done' : i === left ? 'Next' : ''}</span></li>`).join('')}</ol>
         <p class="row"><a class="btn" href="#day-${n}">${s.read ? 'Continue' : 'Start'} day ${n}</a>${d.lab ? `<a class="btn ghost" href="#lab-${d.lab}">Open lab</a>` : ''}</p>` : `<h2>You have finished every lesson written so far</h2><p>Keep what you learned with adaptive practice. The next weeks are being written.</p><p class="row"><a class="btn" href="#practice">Practise now</a></p>`}</section>
-      <section class="panel"><h2>Where to focus</h2>${weak.length ? `<p>Practice gives these topics more questions.</p><div class="list">${weak.map(([k, m]) => `<a class="mrow" href="#practice-${k}"><span>${esc(I.skills[k])}</span>${meter(m.score, `Mastery ${pct(m.score)}`)}<span class="mono">${pct(m.score)}</span></a>`).join('')}</div>` : `<p>${Object.keys(st().q).length ? 'No weak topic so far. Topics below 80% will appear here after six answers.' : 'Answer a few questions, and your weakest topics will appear here. Practice then favours them.'}</p>`}
+      <section class="panel"><h2>Where to focus</h2>${weak.length ? `<p>Practice gives these topics more questions.</p><div class="list">${weak.map(([k, m]) => `<a class="mrow ${hue(k)}" href="#practice-${k}"><span><i class="chip"></i>${esc(I.skills[k])}</span>${meter(m.score, `Mastery ${pct(m.score)}`)}<span class="mono">${pct(m.score)}</span></a>`).join('')}</div>` : `<p>${Object.keys(st().q).length ? 'No weak topic so far. Topics below 80% will appear here after six answers.' : 'Answer a few questions, and your weakest topics will appear here. Practice then favours them.'}</p>`}
         <p>${due ? `<b>${due}</b> question${due > 1 ? 's are' : ' is'} due for review.` : 'Nothing is due for review today.'}</p><p class="row"><a class="btn ghost" href="#practice">Open practice</a></p></section></div>`;
   },
 
@@ -57,7 +72,7 @@ const views = {
       $('#cl').innerHTML = I.weeks.map((w, i) => {
         const ds = hit.filter(d => d.week === i + 1), has = I.days.some(d => d.week === i + 1);
         if (q && !ds.length) return '';
-        return `<section id="w${i + 1}" class="week"><h2>Week ${i + 1}: ${esc(w)}</h2>${has ? `<div class="list">${ds.map(d => `<a class="drow" href="#day-${d.day}"><span class="mono">${d.day}</span><span><b>${esc(d.title)}</b><small>${esc(I.skills[d.skill])}</small></span><span class="mono">${doneDay(d.day) ? pct(score(d.day)) : st().days[d.day]?.read ? 'Read' : ''}</span></a>`).join('')}</div>` : '<p class="soft">Not written yet.</p>'}</section>`;
+        return `<section id="w${i + 1}" class="week ${PHASE_HUES[I.phases.findIndex(p => i + 1 <= p.to)]}"><h2><span>Week ${i + 1}</span>${esc(w)}</h2>${has ? `<div class="list">${ds.map(d => `<a class="drow ${hue(d.skill)}" href="#day-${d.day}"><span class="mono">${d.day}</span><span><b>${esc(d.title)}</b><small>${esc(I.skills[d.skill])}</small></span><span class="mono">${doneDay(d.day) ? pct(score(d.day)) : st().days[d.day]?.read ? 'Read' : ''}</span></a>`).join('')}</div>` : '<p class="soft">Not written yet.</p>'}</section>`;
       }).join('') || '<p>No lesson matches. Try a shorter word.</p>';
     };
     draw('');
@@ -69,8 +84,8 @@ const views = {
     const meta = ready(n);
     if (!meta) { main.innerHTML = `<h1 tabindex="-1">Day ${esc(n)} is not written yet</h1><p>The course is written through day ${index().report.days}.</p><p><a class="btn" href="#course">Open course</a></p>`; return; }
     const d = await loadDay(n), s = () => st().days[n] || {}, L = LABS.find(l => l.id === d.lab);
-    main.innerHTML = `<article class="lesson"><p class="crumb"><a href="#week-${d.week}">Week ${d.week}: ${esc(index().weeks[d.week - 1])}</a></p><h1 tabindex="-1">${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p>
-      <p class="small">Day ${n}, about ${estimate(meta)} minutes. ${d.tags.map(objLabel).map(esc).join('. ')}.</p>
+    main.innerHTML = `<article class="lesson ${hue(d.skill)}"><header class="banner"><p class="crumb"><a href="#week-${d.week}">Week ${d.week}: ${esc(index().weeks[d.week - 1])}</a></p><h1 tabindex="-1">${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p>
+      <p class="small">Day ${n}, about ${estimate(meta)} minutes. ${d.tags.map(objLabel).map(esc).join('. ')}.</p></header>
       ${lessonBody(d.body)}
       <section class="panel"><h2>Do it</h2><p>${fmt(d.task)}</p>${L ? `<p><a class="btn ghost" href="#lab-${L.id}">Open ${esc(L.title)}</a></p>` : ''}<label class="inline"><input type="checkbox" id="tk" ${s().task ? 'checked' : ''}> I have done this</label></section>
       <h2>Words to keep</h2><dl class="terms">${d.terms.map(([t, x]) => `<div><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
@@ -86,7 +101,7 @@ const views = {
     const secReady = I.security.domains.filter(d => I.report.security.find(x => x.id === d.id).questions >= d.weight * 1.5).length;
     main.innerHTML = `<h1 tabindex="-1">Practice</h1><p>Each session draws from what you have studied. Weak topics, recent mistakes and questions due for review come up more often.</p>
       <section class="panel"><h2>Adaptive session</h2>${seen.length ? `<p>${due.length} due for review, ${seen.length} questions seen so far.</p><p class="row"><button class="btn" data-n="15">Practise 15 questions</button><button class="btn ghost" data-n="30">Practise 30</button></p>` : `<p>Finish your first daily assessment to unlock this. It needs a few answers to know what to repeat.</p><p class="row"><a class="btn" href="#day-${nextDay() || 1}">Open day ${nextDay() || 1}</a></p>`}<p class="soft" id="mix"></p></section>
-      <section><h2>By topic</h2><div class="list">${order.map(([k, m]) => `<div class="mrow three" id="sk-${k}"><span>${esc(I.skills[k])}</span>${meter(m.score || 0, m.n ? `Mastery ${pct(m.score)}` : 'Not started')}<span class="mono">${m.n ? pct(m.score) : 'New'}</span><button class="btn ghost sm" data-s="${k}">Practise ${Math.min(12, m.of)}</button></div>`).join('')}</div></section>
+      <section><h2>By topic</h2><div class="list">${order.map(([k, m]) => `<div class="mrow three ${hue(k)}" id="sk-${k}"><span><i class="chip"></i>${esc(I.skills[k])}</span>${meter(m.score || 0, m.n ? `Mastery ${pct(m.score)}` : 'Not started')}<span class="mono">${m.n ? pct(m.score) : 'New'}</span><button class="btn ghost sm" data-s="${k}">Practise ${Math.min(12, m.of)}</button></div>`).join('')}</div></section>
       <section class="panel"><h2>Mock exams</h2><p><b>Networking mock.</b> 60 questions in 60 minutes from the lessons written so far, weighted by the CCNA domains that have enough questions. No feedback until the end.</p><p class="row"><button class="btn" id="nx">Start networking mock</button></p>
         <p><b>Security+ mock.</b> ${I.security.questions} questions in ${I.security.minutes} minutes, weighted like the real exam. ${secReady === 5 ? '' : 'It opens when the security weeks are written, because a mock without all five domains would mislead you.'}</p>${secReady === 5 ? '<p class="row"><button class="btn" id="sx">Start Security+ mock</button></p>' : ''}
         ${st().exams.length ? `<h3>Past results</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>${[...st().exams].reverse().slice(0, 10).map(e => `<tr><td>${new Date(e.t).toLocaleDateString()}</td><td>${esc(e.name)}</td><td>${+e.right}/${+e.of} (${pct(e.right / e.of)})</td></tr>`).join('')}</tbody></table></div>` : ''}</section>`;
@@ -109,9 +124,10 @@ const views = {
   },
 
   labs() {
+    const tile = (id, c, title, about, foot, tag, href) => `<${tag} class="tile ${c}" ${href}>${picture(id)}<div><h2>${esc(title)}</h2><p>${esc(about)}</p><p class="small">${foot}</p></div></${tag}>`;
     main.innerHTML = `<h1 tabindex="-1">Labs</h1><p>Reading about a protocol is not enough. Each lab makes you predict, then shows you what happens.</p>
-      <div class="list">${LABS.map(l => `<a class="drow" href="#lab-${l.id}"><span class="mono">Day ${l.from}</span><span><b>${esc(l.title)}</b><small>${esc(l.about)}</small></span><span class="mono">${st().labs[l.id]?.done ? 'Used' : ''}</span></a>`).join('')}</div>
-      <h2>Coming with later weeks</h2><div class="list">${LATER.map(([t, d, a]) => `<div class="drow soft"><span class="mono">Day ${d}</span><span><b>${t}</b><small>${a.replace('&', '&amp;')}</small></span><span></span></div>`).join('')}</div>`;
+      <div class="tiles">${LABS.map((l, i) => tile(l.id, 'c' + i % 8, l.title, l.about, `From day ${l.from}${st().labs[l.id]?.done ? '. You have used this' : ''}`, 'a', `href="#lab-${l.id}"`)).join('')}</div>
+      <h2>Coming with later weeks</h2><div class="tiles">${LATER.map(([id, t, d, x], i) => tile(id, 'c' + (LABS.length + i) % 8, t, x, `Arrives with day ${d}`, 'div', '')).map(x => x.replace('class="tile', 'class="tile later')).join('')}</div>`;
   },
   lab(id) {
     const L = LABS.find(l => l.id === id);
@@ -127,7 +143,7 @@ const views = {
     const secOf = q => /^\d/.test(q.tag) ? q.tag[0] : '', ccOf = q => q.tag;
     const head = '<thead><tr><th>Domain</th><th>Exam weight</th><th>Questions written</th><th>You answered</th><th>Mastery</th></tr></thead>';
     main.innerHTML = `<h1 tabindex="-1">Progress</h1><dl class="nums"><div><dt>Days completed</dt><dd>${days} of ${TOTAL}</dd></div><div><dt>Answers given</dt><dd>${n.toLocaleString('en')}</dd></div><div><dt>Correct overall</dt><dd>${n ? pct(tot[0] / n) : 'None yet'}</dd></div></dl>
-      <h2>Mastery by topic</h2><p>Your latest answer to a question counts most, so this moves when you improve.</p><div class="list">${Object.entries(sk).map(([k, m]) => `<a class="mrow" href="#practice-${k}"><span>${esc(I.skills[k])}<small>${m.n} of ${m.of} questions seen</small></span>${meter(m.score || 0, m.n ? `Mastery ${pct(m.score)}` : 'Not started')}<span class="mono">${m.n ? pct(m.score) : 'New'}</span></a>`).join('')}</div>
+      <h2>Mastery by topic</h2><p>Your latest answer to a question counts most, so this moves when you improve.</p><div class="list">${Object.entries(sk).map(([k, m]) => `<a class="mrow ${hue(k)}" href="#practice-${k}"><span><i class="chip"></i>${esc(I.skills[k])}<small>${m.n} of ${m.of} questions seen</small></span>${meter(m.score || 0, m.n ? `Mastery ${pct(m.score)}` : 'Not started')}<span class="mono">${m.n ? pct(m.score) : 'New'}</span></a>`).join('')}</div>
       <h2>CCNA 200-301 v2.0</h2><div class="scroll"><table class="num">${head}<tbody>${dom(I.ccna.domains, ccOf)}</tbody></table></div>
       <h2>Security+ SY0-801</h2><div class="scroll"><table class="num">${head}<tbody>${dom(I.security.domains, secOf)}</tbody></table></div><p class="small">Security questions arrive with weeks 11 to 24. The few listed now come from networking lessons.</p>
       <h2>Reset</h2><div id="rs"><p class="row"><button class="btn ghost" id="r1">Reset all progress</button></p></div>`;
@@ -138,7 +154,7 @@ const views = {
     const T = (await loadAll()).flatMap(d => d.terms.map(([t, x]) => [t, x, d.day])).sort((a, b) => a[0].localeCompare(b[0]));
     main.innerHTML = `<h1 tabindex="-1">Glossary and references</h1><p>${T.length} terms, each linked to the lesson that explains it.</p><p><label class="field search">Search terms<input id="gs" type="search" placeholder="MTU, duplex, prefix"></label></p><dl class="terms" id="gl"></dl>
       <h2>Primary references</h2><p>Check exam details here before you book. This course paraphrases the objectives and is not affiliated with any of these organisations.</p><div class="list">${[['CompTIA Security+', 'https://www.comptia.org/certifications/security', 'Official SY0-801 objectives and exam details'], ['Cisco CCNA v2.0 exam topics', 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics', 'First testing date: February 3, 2027'], ['Wireshark documentation', 'https://www.wireshark.org/docs/', 'User guide and display filter reference'], ['MITRE ATT&CK', 'https://attack.mitre.org/', 'Tactics and techniques seen in real intrusions'], ['NIST Cybersecurity Framework 2.0', 'https://www.nist.gov/cyberframework', 'Govern, Identify, Protect, Detect, Respond, Recover'], ['OWASP Top 10:2025', 'https://owasp.org/Top10/2025/', 'The most critical web application risks']].map(([t, u, x]) => `<a class="drow two" href="${u}" target="_blank" rel="noopener"><span><b>${esc(t)}</b><small>${x}</small></span></a>`).join('')}</div>`;
-    const draw = q => $('#gl').innerHTML = T.filter(t => (t[0] + t[1]).toLowerCase().includes(q)).map(([t, x, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(x)} <a href="#day-${d}">Day ${d}</a></dd></div>`).join('') || '<p>No term matches. Try fewer letters.</p>';
+    const draw = q => $('#gl').innerHTML = T.filter(t => (t[0] + t[1]).toLowerCase().includes(q)).map(([t, x, d]) => `<div><dt class="${hue(ready(d).skill)}">${esc(t)}</dt><dd>${esc(x)} <a href="#day-${d}">Day ${d}</a></dd></div>`).join('') || '<p>No term matches. Try fewer letters.</p>';
     draw(''); $('#gs').oninput = e => draw(e.target.value.trim().toLowerCase());
   }
 };
@@ -157,7 +173,7 @@ async function route() {
   try {
     if (!index()) await loadIndex();
     if (id !== seq) return;
-    main.classList.toggle('narrow', ['day', 'quiz', 'practice', 'progress', 'course', 'week', 'labs', 'glossary'].includes(name));
+    main.classList.toggle('narrow', ['day', 'quiz', 'practice', 'progress', 'course', 'week', 'glossary'].includes(name));
     await views[name](arg, /^\d+$/.test(arg) ? +arg : arg);
   } catch (e) {
     console.error(e);
@@ -175,6 +191,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#menu').getAttribute('aria-expanded') === 'true') { $('#menu').setAttribute('aria-expanded', 'false'); $('#menu').focus(); }
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const s = $('input[type=search]'); if (s) { e.preventDefault(); s.focus(); } }
 });
+if (window.claude) $('nav.top').append(document.createElement('claude-share'));
 foot();
 route();
 store.connect().then(() => { if (/^#?(today|progress|practice)?$/.test(location.hash)) route(); });
